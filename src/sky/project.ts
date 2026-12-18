@@ -77,6 +77,48 @@ function bearingToCardinal(deg: number): string {
   return dirs[idx] ?? 'N'
 }
 
+/** Place aircraft callsign lines inside the dome, including near the horizon ring. */
+export function aircraftDomeLabelPos(
+  x: number,
+  y: number,
+): {
+  line1: { x: number; y: number }
+  line2: { x: number; y: number }
+  textAnchor: 'start' | 'middle' | 'end'
+} {
+  const dist = Math.hypot(x, y)
+  if (dist < HORIZON_R * 0.55) {
+    const textAnchor: 'start' | 'end' = x < -36 ? 'end' : 'start'
+    const dx = textAnchor === 'end' ? -16 : 16
+    return {
+      line1: { x: x + dx, y: y - 10 },
+      line2: { x: x + dx, y: y + 3 },
+      textAnchor,
+    }
+  }
+
+  const ux = -x / (dist || 1)
+  const uy = -y / (dist || 1)
+  const inset = 24
+  const cx = x + ux * inset
+  const cy = y + uy * inset
+  const tangential = Math.abs(x) > Math.abs(y)
+  if (tangential) {
+    const textAnchor: 'start' | 'end' = x > 0 ? 'end' : 'start'
+    const nudge = textAnchor === 'end' ? -6 : 6
+    return {
+      line1: { x: cx + nudge, y: cy - 8 },
+      line2: { x: cx + nudge, y: cy + 5 },
+      textAnchor,
+    }
+  }
+  return {
+    line1: { x: cx, y: cy - 10 },
+    line2: { x: cx, y: cy + 4 },
+    textAnchor: 'middle',
+  }
+}
+
 /** Rotate horizon azimuth so `headingDeg` points to top of screen (overhead mode). */
 export function rotateAzimuthForHeading(azimuthDeg: number, headingDeg: number): number {
   return (azimuthDeg - headingDeg + 360) % 360

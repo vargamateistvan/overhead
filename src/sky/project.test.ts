@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  aircraftDomeLabelPos,
   altAzToSvg,
   aircraftElevationDeg,
   haversineDistanceM,
@@ -48,5 +49,14 @@ describe('aircraftElevationDeg', () => {
 describe('haversineDistanceM', () => {
   it('is zero for same point', () => {
     expect(haversineDistanceM(37.77, -122.42, 37.77, -122.42)).toBeCloseTo(0, 0)
+  })
+})
+
+describe('aircraftDomeLabelPos', () => {
+  it('pulls labels inward near the horizon ring', () => {
+    const x = 0
+    const y = -HORIZON_R + 20
+    const labels = aircraftDomeLabelPos(x, y)
+    expect(labels.line1.y).toBeGreaterThan(y)
   })
 })

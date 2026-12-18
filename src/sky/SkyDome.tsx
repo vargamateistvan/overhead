@@ -6,7 +6,7 @@ import { CompassRose } from './CompassRose'
 import { DomeBezel } from './DomeBezel'
 import { HORIZON_R } from './constants'
 import type { AltFilter } from './project'
-import { matchesAltFilter } from './project'
+import { aircraftDomeLabelPos, matchesAltFilter } from './project'
 
 type ConstSegment = { id: string; points: { az: number; el: number }[]; visible: boolean }
 
@@ -50,7 +50,6 @@ export function SkyDome({
 }: Props) {
   const daylight = sunAlt > 0
   const filteredAc = aircraft.filter((ac) => matchesAltFilter(ac.altFt, altFilter))
-  const showLabelsForAc = filteredAc.length <= 8
 
   return (
     <main className="flex h-full w-full items-center justify-center pointer-events-auto">
@@ -287,8 +286,7 @@ export function SkyDome({
                 const rad = ((heading - 90) * Math.PI) / 180
                 const tx = pos.x - Math.cos(rad) * 48
                 const ty = pos.y - Math.sin(rad) * 48
-                const showFull =
-                  focused || (showLabelsForAc && ac.elevationDeg >= 20)
+                const labels = aircraftDomeLabelPos(pos.x, pos.y)
                 return (
                   <g
                     key={ac.hex}
@@ -323,29 +321,27 @@ export function SkyDome({
                       fill={color}
                       filter={focused || selected ? 'url(#glow-emerald)' : 'url(#glow-amber)'}
                     />
-                    {showFull ? (
-                      <>
-                        <text
-                          x={pos.x + 16}
-                          y={pos.y - 10}
-                          fill={focused || selected ? color : '#F1F5F9'}
-                          fontFamily="JetBrains Mono"
-                          fontSize={11}
-                          fontWeight={600}
-                        >
-                          {aircraftCallsign(ac)}
-                        </text>
-                        <text
-                          x={pos.x + 16}
-                          y={pos.y + 3}
-                          fill="#CBD5E1"
-                          fontFamily="JetBrains Mono"
-                          fontSize={10}
-                        >
-                          {aircraftSubtitle(ac)} · {ac.altFt.toLocaleString()} ft
-                        </text>
-                      </>
-                    ) : null}
+                    <text
+                      x={labels.line1.x}
+                      y={labels.line1.y}
+                      textAnchor={labels.textAnchor}
+                      fill={focused || selected ? color : '#F1F5F9'}
+                      fontFamily="JetBrains Mono"
+                      fontSize={11}
+                      fontWeight={600}
+                    >
+                      {aircraftCallsign(ac)}
+                    </text>
+                    <text
+                      x={labels.line2.x}
+                      y={labels.line2.y}
+                      textAnchor={labels.textAnchor}
+                      fill="#CBD5E1"
+                      fontFamily="JetBrains Mono"
+                      fontSize={10}
+                    >
+                      {aircraftSubtitle(ac)} · {ac.altFt.toLocaleString()} ft
+                    </text>
                   </g>
                 )
               })}
