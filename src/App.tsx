@@ -14,13 +14,14 @@ import {
 } from './data/aircraft'
 import { formatCatalogAgeLine } from './data/catalogFreshness'
 import { useAircraftPoll } from './data/useAircraftPoll'
+import { filterSatellitesByTier } from './data/satellites'
 import { useSatellites } from './data/useSatellites'
 import { useGeolocation } from './sensors/useGeolocation'
 import { useOrientation } from './sensors/useOrientation'
 import { SkyDome } from './sky/SkyDome'
 import { formatAzEl } from './sky/project'
 import { useSkyProjection } from './sky/useSkyProjection'
-import type { AppLayers, SkyTarget, ViewMode } from './types'
+import type { AppLayers, SatelliteTierFilter, SkyTarget, ViewMode } from './types'
 
 function formatCoords(lat: number, lon: number): string {
   const ns = lat >= 0 ? 'N' : 'S'
@@ -49,6 +50,7 @@ export default function App() {
     planets: true,
     satellites: true,
   })
+  const [satelliteFilter, setSatelliteFilter] = useState<SatelliteTierFilter>('all')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [lockedId, setLockedId] = useState<string | null>(null)
   const [pausedAt] = useState(() => new Date())
@@ -63,6 +65,28 @@ export default function App() {
     simTime,
     live,
   )
+  const visibleSatellites = useMemo(
+    () => (layers.satellites ? filterSatellitesByTier(satTargets, satelliteFilter) : []),
+    [satTargets, layers.satellites, satelliteFilter],
+  )
+
+  const cycleSatelliteLayer = () => {
+    if (!layers.satellites) {
+      setLayers((l) => ({ ...l, satellites: true }))
+      setSatelliteFilter('all')
+      return
+    }
+    if (satelliteFilter === 'all') {
+      setSatelliteFilter('primary')
+      return
+    }
+    if (satelliteFilter === 'primary') {
+      setSatelliteFilter('minor')
+      return
+    }
+    setLayers((l) => ({ ...l, satellites: false }))
+    setSatelliteFilter('all')
+  }
   const aircraftPinIds = useMemo(() => {
     const ids = [selectedId, lockedId].filter((id): id is string => Boolean(id?.startsWith('ac-')))
     return [...new Set(ids)]
@@ -162,6 +186,9 @@ export default function App() {
         onLiveToggle={() => setLive((v) => !v)}
         onHudToggle={() => setHudHidden((v) => !v)}
         onLayerToggle={(key) => setLayers((l) => ({ ...l, [key]: !l[key] }))}
+        satelliteFilter={satelliteFilter}
+        satellitesOn={layers.satellites}
+        onSatelliteCycle={cycleSatelliteLayer}
         onViewModeToggle={() => setViewMode((m) => (m === 'overhead' ? 'aim' : 'overhead'))}
         onAimPermission={() => void requestPermission()}
         onSearch={searchPlace}
@@ -174,7 +201,7 @@ export default function App() {
         layers={layers}
         stars={stars}
         planets={planets}
-        satellites={satTargets}
+        satellites={visibleSatellites}
         aircraft={aircraft}
         constellations={constellations}
         selectedId={effectiveSelected}

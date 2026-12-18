@@ -18,6 +18,7 @@ import {
   DOME_GRID_STRONG,
   HORIZON_R,
 } from './constants'
+import { isPrimarySatellite } from '../data/satellites'
 import { aircraftDomeLabelPos } from './project'
 
 type ConstSegment = { id: string; points: { az: number; el: number }[]; visible: boolean }
@@ -258,8 +259,12 @@ export function SkyDome({
                 if (!pos.visible) return null
                 const isIss = s.id === 'sat-25544'
                 const selected = selectedId === s.id
-                const showLabel = isIss || s.satelliteLabeled === true || selected
-                const dotR = showLabel ? 2.8 : 1.4
+                const isPrimary = isPrimarySatellite(s)
+                const dotR = isPrimary ? 2.6 : 1.1
+                const labelSize = selected ? 9 : isPrimary ? 9 : 5.5
+                const labelWeight = selected || isPrimary ? 600 : 500
+                const labelDx = isIss ? 11 : isPrimary ? 9 : 5
+                const label = isPrimary || selected ? s.label : satelliteShortLabel(s.label)
                 return (
                   <g key={s.id} className="sky-target" tabIndex={0} onClick={() => onSelect(s.id)}>
                     {isIss ? (
@@ -273,20 +278,31 @@ export function SkyDome({
                         cy={pos.y}
                         r={dotR}
                         fill={DOME_ACCENT}
-                        opacity={showLabel ? 1 : 0.55}
-                        filter={showLabel ? 'url(#glow-cyan)' : undefined}
+                        opacity={isPrimary ? 1 : 0.55}
+                        filter={isPrimary ? 'url(#glow-cyan)' : undefined}
                       />
                     )}
-                    {showLabel ? (
+                    <text
+                      x={pos.x + labelDx}
+                      y={pos.y - (isPrimary ? 2 : 1)}
+                      fill={DOME_ACCENT_SOFT}
+                      fillOpacity={isPrimary ? 1 : 0.75}
+                      fontSize={labelSize}
+                      fontFamily="JetBrains Mono"
+                      fontWeight={labelWeight}
+                    >
+                      {label}
+                    </text>
+                    {!isPrimary && s.badge ? (
                       <text
-                        x={pos.x + (isIss ? 12 : 10)}
-                        y={pos.y - 2}
-                        fill={DOME_ACCENT_SOFT}
-                        fontSize={10}
+                        x={pos.x + labelDx}
+                        y={pos.y + 7}
+                        fill="#64748B"
+                        fillOpacity={0.9}
+                        fontSize={4.5}
                         fontFamily="JetBrains Mono"
-                        fontWeight={600}
                       >
-                        {s.label}
+                        {s.badge}
                       </text>
                     ) : null}
                   </g>
@@ -379,4 +395,15 @@ export function SkyDome({
       </div>
     </main>
   )
+}
+
+/** Compact dome label for bulk TLE satellites (Starlink, etc.). */
+function satelliteShortLabel(name: string): string {
+  const starlink = /^STARLINK[-\s]?/i.exec(name)
+  if (starlink) {
+    const rest = name.slice(starlink[0].length).trim()
+    return rest ? `SL ${rest}` : 'SL'
+  }
+  if (name.length > 16) return `${name.slice(0, 14)}…`
+  return name
 }

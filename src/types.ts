@@ -2,6 +2,9 @@ export type SkyKind = 'aircraft' | 'star' | 'planet' | 'satellite' | 'sun' | 'mo
 
 export type LayerKey = 'aircraft' | 'stars' | 'constellations' | 'planets' | 'satellites'
 
+/** Which satellite tiers to draw when the satellites layer is on. */
+export type SatelliteTierFilter = 'all' | 'primary' | 'minor'
+
 export interface Observer {
   lat: number
   lon: number
@@ -44,7 +47,7 @@ export interface SkyTarget {
   headingDeg?: number
   altFt?: number
   speedKt?: number
-  /** Satellites: show name on the dome (bright / stations); bulk TLE sets use dots only. */
+  /** Satellites: bright / station tier (vs bulk TLE “small” tier). */
   satelliteLabeled?: boolean
 }
 

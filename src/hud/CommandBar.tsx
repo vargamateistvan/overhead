@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { AppLayers, PlaceInfo, ViewMode } from '../types'
+import type { AppLayers, PlaceInfo, SatelliteTierFilter, ViewMode } from '../types'
 
 type Props = {
   place: PlaceInfo
@@ -16,6 +16,9 @@ type Props = {
   onLiveToggle: () => void
   onHudToggle: () => void
   onLayerToggle: (key: keyof AppLayers) => void
+  satellitesOn: boolean
+  satelliteFilter: SatelliteTierFilter
+  onSatelliteCycle: () => void
   onViewModeToggle: () => void
   onAimPermission: () => void
   onSearch: (q: string) => Promise<boolean>
@@ -39,6 +42,9 @@ export function CommandBar(props: Props) {
     onLiveToggle,
     onHudToggle,
     onLayerToggle,
+    satellitesOn,
+    satelliteFilter,
+    onSatelliteCycle,
     onViewModeToggle,
     onAimPermission,
     onSearch,
@@ -208,10 +214,12 @@ export function CommandBar(props: Props) {
             />
             <LayerChip
               layer="satellites"
-              label="Satellites"
+              label={satelliteLayerLabel(satellitesOn, satelliteFilter)}
+              labelCompact={satelliteLayerLabelCompact(satellitesOn, satelliteFilter)}
               icon="satellite_alt"
-              active={layers.satellites}
-              onClick={() => onLayerToggle('satellites')}
+              active={satellitesOn}
+              ariaLabel={satelliteLayerAria(satellitesOn, satelliteFilter)}
+              onClick={onSatelliteCycle}
             />
           </div>
         </nav>
@@ -433,18 +441,42 @@ function LocationForm({
   )
 }
 
+function satelliteLayerLabel(on: boolean, tier: SatelliteTierFilter): string {
+  if (!on) return 'Satellites'
+  if (tier === 'primary') return 'Satellites · Bright'
+  if (tier === 'minor') return 'Satellites · Small'
+  return 'Satellites · All'
+}
+
+function satelliteLayerLabelCompact(on: boolean, tier: SatelliteTierFilter): string {
+  if (!on) return 'Sats'
+  if (tier === 'primary') return 'Sats · Bright'
+  if (tier === 'minor') return 'Sats · Small'
+  return 'Sats · All'
+}
+
+function satelliteLayerAria(on: boolean, tier: SatelliteTierFilter): string {
+  if (!on) return 'Satellites off. Activate to show all satellites.'
+  const tierName = tier === 'primary' ? 'bright only' : tier === 'minor' ? 'small only' : 'all'
+  return `Satellites on, ${tierName}. Click to change filter.`
+}
+
 function LayerChip({
   label,
+  labelCompact,
   icon,
   active,
   variant,
+  ariaLabel,
   onClick,
 }: {
   layer: string
   label: string
+  labelCompact?: string
   icon: string
   active: boolean
   variant?: 'aircraft'
+  ariaLabel?: string
   onClick: () => void
 }) {
   const activeClass =
@@ -454,14 +486,21 @@ function LayerChip({
     <button
       type="button"
       aria-pressed={active}
-      aria-label={label}
+      aria-label={ariaLabel ?? label}
       onClick={onClick}
       className={`hud-layer-chip ${active ? activeClass : ''}`}
     >
       <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
         {icon}
       </span>
-      <span className="hidden sm:inline">{label}</span>
+      {labelCompact ? (
+        <>
+          <span className="inline sm:hidden">{labelCompact}</span>
+          <span className="hidden sm:inline">{label}</span>
+        </>
+      ) : (
+        <span className="hidden sm:inline">{label}</span>
+      )}
     </button>
   )
 }
