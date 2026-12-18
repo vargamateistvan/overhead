@@ -1,0 +1,32 @@
+name: Refresh satellite catalog
+
+on:
+  schedule:
+    - cron: '0 */12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download CelesTrak OMM groups
+        run: |
+          mkdir -p public/catalog
+          curl -sL "https://celestrak.org/NORAD/elements/gp.php?GROUP=stations&FORMAT=json" -o public/catalog/stations.json
+          curl -sL "https://celestrak.org/NORAD/elements/gp.php?GROUP=visual&FORMAT=json" -o public/catalog/visual.json
+          node scripts/merge-catalog.mjs
+
+      - name: Commit catalog if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add public/catalog/
+          git diff --staged --quiet || git commit -m "chore: refresh CelesTrak catalog"
+
+      - name: Push catalog updates
+        run: git push

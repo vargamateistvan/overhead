@@ -1,0 +1,338 @@
+import type { AircraftState, SkyTarget } from '../types'
+import type { AppLayers } from '../types'
+import { DomeBezel } from './DomeBezel'
+import { HORIZON_R } from './constants'
+import type { AltFilter } from './project'
+import { matchesAltFilter } from './project'
+
+type ConstSegment = { id: string; points: { az: number; el: number }[]; visible: boolean }
+
+type ProjectFn = (az: number, el: number) => { x: number; y: number; visible: boolean }
+
+type Props = {
+  layers: AppLayers
+  altFilter: AltFilter
+  stars: SkyTarget[]
+  planets: SkyTarget[]
+  satellites: SkyTarget[]
+  aircraft: AircraftState[]
+  constellations: ConstSegment[]
+  selectedId: string | null
+  project: ProjectFn
+  sunAlt: number
+  onSelect: (id: string) => void
+  onHeadingDrag?: (deltaDeg: number) => void
+}
+
+export function SkyDome({
+  layers,
+  altFilter,
+  stars,
+  planets,
+  satellites,
+  aircraft,
+  constellations,
+  selectedId,
+  project,
+  sunAlt,
+  onSelect,
+  onHeadingDrag,
+}: Props) {
+  const daylight = sunAlt > 0
+  const filteredAc = aircraft.filter((ac) => matchesAltFilter(ac.altFt, altFilter))
+  const showLabelsForAc = filteredAc.length <= 12
+
+  return (
+    <main className="lg:absolute lg:inset-0 z-10 flex-1 flex items-center justify-center p-gutter-sm min-h-0">
+      <div className="relative w-full max-w-[min(983px,96vh)] aspect-square flex items-center justify-center">
+        <svg
+          viewBox="-470 -470 940 940"
+          className="w-full h-full select-none touch-none"
+          role="img"
+          aria-label="Polar overhead sky dome"
+          onPointerDown={(e) => {
+            if (!onHeadingDrag) return
+            const startX = e.clientX
+            const onMove = (ev: PointerEvent) => {
+              const dx = ev.clientX - startX
+              onHeadingDrag(dx * 0.25)
+            }
+            const onUp = () => {
+              window.removeEventListener('pointermove', onMove)
+              window.removeEventListener('pointerup', onUp)
+            }
+            window.addEventListener('pointermove', onMove)
+            window.addEventListener('pointerup', onUp)
+          }}
+        >
+          <defs>
+            <radialGradient id="modern-dome-bg" cx="50%" cy="50%" r="50%">
+              <stop
+                offset="0%"
+                stopColor={daylight ? '#1a2840' : '#0F2042'}
+                stopOpacity={daylight ? 0.65 : 0.55}
+              />
+              <stop offset="65%" stopColor="#070E20" stopOpacity={0.85} />
+              <stop offset="100%" stopColor="#040711" stopOpacity={0.98} />
+            </radialGradient>
+            <linearGradient id="sweep-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#22D3EE" stopOpacity={0.22} />
+              <stop offset="100%" stopColor="#22D3EE" stopOpacity={0} />
+            </linearGradient>
+            <filter id="glow-cyan" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="4" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <filter id="glow-amber" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="3.5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <filter id="glow-emerald" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <circle cx={0} cy={0} r={416} fill="none" stroke="#22D3EE" strokeWidth={1} opacity={0.22} />
+          <circle cx={0} cy={0} r={410} fill="url(#modern-dome-bg)" stroke="#1E293B" strokeWidth={1.5} />
+
+          <DomeBezel />
+
+          <g fill="none" stroke="#1E293B" strokeWidth={1} strokeDasharray="4 6">
+            {[342, 274, 205, 137, 68].map((r) => (
+              <circle key={r} cx={0} cy={0} r={r} />
+            ))}
+          </g>
+
+          <g stroke="#1E293B" strokeWidth={1} opacity={0.7}>
+            <line x1={0} y1={-410} x2={0} y2={410} />
+            <line x1={-410} y1={0} x2={410} y2={0} />
+          </g>
+          <circle cx={0} cy={0} r={8} fill="none" stroke="#22D3EE" strokeWidth={1} opacity={0.45} />
+          <circle cx={0} cy={0} r={2} fill="#22D3EE" opacity={0.8} />
+
+          <g className="radar-sweep-arm">
+            <path
+              d={`M 0,0 L 0,-${HORIZON_R} A ${HORIZON_R},${HORIZON_R} 0 0,1 215,-349 Z`}
+              fill="url(#sweep-grad)"
+              opacity={0.45}
+            />
+            <line x1={0} y1={0} x2={0} y2={-HORIZON_R} stroke="#22D3EE" strokeWidth={1.2} opacity={0.45} />
+          </g>
+
+          {layers.constellations ? (
+            <g id="layer-constellations" stroke="#334155" strokeWidth={1.1} fill="none" strokeLinecap="round">
+              {constellations.map((seg) => {
+                if (!seg.visible) return null
+                const pts = seg.points
+                  .map((p) => project(p.az, p.el))
+                  .filter((p) => p.visible)
+                if (pts.length < 2) return null
+                return (
+                  <polyline
+                    key={seg.id}
+                    points={pts.map((p) => `${p.x},${p.y}`).join(' ')}
+                  />
+                )
+              })}
+            </g>
+          ) : null}
+
+          {layers.stars ? (
+            <g id="layer-stars">
+              {stars.map((star) => {
+                const pos = project(star.azimuthDeg, star.elevationDeg)
+                if (!pos.visible) return null
+                const selected = selectedId === star.id
+                const mag = star.badge ? Number.parseFloat(star.badge) : 99
+                const showLabel = selected || (Number.isFinite(mag) && mag < 1.5)
+                const r = Number.isFinite(mag) ? Math.max(1.2, 4 - mag) : 2
+                return (
+                  <g
+                    key={star.id}
+                    className="sky-target"
+                    tabIndex={0}
+                    onClick={() => onSelect(star.id)}
+                    onKeyDown={(e) => e.key === 'Enter' && onSelect(star.id)}
+                  >
+                    <circle cx={pos.x} cy={pos.y} r={r} fill={selected ? '#F1F5F9' : '#94A3B8'} opacity={0.9} />
+                    {showLabel ? (
+                      <text x={pos.x + 8} y={pos.y + 3} fill="#CBD5E1" fontSize={11}>
+                        {star.label}
+                      </text>
+                    ) : null}
+                  </g>
+                )
+              })}
+            </g>
+          ) : null}
+
+          {layers.planets ? (
+            <g id="layer-planets">
+              {planets.map((p) => {
+                const pos = project(p.azimuthDeg, p.elevationDeg)
+                if (!pos.visible) return null
+                const isSun = p.kind === 'sun'
+                const isMoon = p.kind === 'moon'
+                const color = isSun ? '#FBBF24' : isMoon ? '#A5F3FC' : '#22D3EE'
+                return (
+                  <g
+                    key={p.id}
+                    className="sky-target"
+                    tabIndex={0}
+                    onClick={() => onSelect(p.id)}
+                  >
+                    {!isSun ? (
+                      <circle
+                        cx={pos.x}
+                        cy={pos.y}
+                        r={7}
+                        fill="none"
+                        stroke={color}
+                        strokeWidth={1}
+                        opacity={0.5}
+                      />
+                    ) : null}
+                    <circle
+                      cx={pos.x}
+                      cy={pos.y}
+                      r={isSun ? 5 : 3.8}
+                      fill={color}
+                      filter={isSun ? undefined : 'url(#glow-cyan)'}
+                    />
+                    <text x={pos.x + 11} y={pos.y + 2} fill={color} fontSize={11} fontWeight={600}>
+                      {p.label}
+                    </text>
+                    {p.badge ? (
+                      <text x={pos.x + 11} y={pos.y + 14} fill="#64748B" fontSize={10} fontFamily="JetBrains Mono">
+                        {p.badge}
+                      </text>
+                    ) : null}
+                  </g>
+                )
+              })}
+            </g>
+          ) : null}
+
+          {layers.satellites ? (
+            <g id="layer-satellites">
+              {satellites.map((s) => {
+                const pos = project(s.azimuthDeg, s.elevationDeg)
+                if (!pos.visible) return null
+                const isIss = s.id === 'sat-25544'
+                return (
+                  <g key={s.id} className="sky-target" tabIndex={0} onClick={() => onSelect(s.id)}>
+                    {isIss ? (
+                      <g transform={`translate(${pos.x}, ${pos.y}) rotate(20)`} filter="url(#glow-cyan)">
+                        <rect x={-8} y={-1.5} width={16} height={3} fill="#67E8F9" rx={0.5} />
+                        <rect x={-2} y={-6} width={4} height={12} fill="#22D3EE" rx={0.5} />
+                      </g>
+                    ) : (
+                      <circle cx={pos.x} cy={pos.y} r={2.8} fill="#22D3EE" filter="url(#glow-cyan)" />
+                    )}
+                    <text
+                      x={pos.x + (isIss ? 12 : 10)}
+                      y={pos.y - 2}
+                      fill="#22D3EE"
+                      fontSize={10}
+                      fontFamily="JetBrains Mono"
+                      fontWeight={600}
+                    >
+                      {s.label}
+                    </text>
+                  </g>
+                )
+              })}
+            </g>
+          ) : null}
+
+          {layers.aircraft ? (
+            <g id="layer-aircraft">
+              {filteredAc.map((ac) => {
+                const pos = project(ac.azimuthDeg, ac.elevationDeg)
+                if (!pos.visible) return null
+                const id = `ac-${ac.hex}`
+                const selected = selectedId === id
+                const color = selected ? '#34D399' : '#FBBF24'
+                const heading = ac.trackDeg
+                const rad = ((heading - 90) * Math.PI) / 180
+                const tx = pos.x - Math.cos(rad) * 48
+                const ty = pos.y - Math.sin(rad) * 48
+                const showFull = selected || showLabelsForAc || ac.elevationDeg > 35
+                return (
+                  <g
+                    key={ac.hex}
+                    className="sky-target"
+                    tabIndex={0}
+                    onClick={() => onSelect(id)}
+                  >
+                    <line
+                      x1={pos.x}
+                      y1={pos.y}
+                      x2={tx}
+                      y2={ty}
+                      stroke={color}
+                      strokeWidth={1.2}
+                      strokeDasharray="3 3"
+                      opacity={selected ? 0.75 : 0.4}
+                    />
+                    {selected ? (
+                      <circle
+                        cx={pos.x}
+                        cy={pos.y}
+                        r={20}
+                        fill="none"
+                        stroke="#34D399"
+                        strokeWidth={1.2}
+                        strokeDasharray="4 3"
+                      />
+                    ) : null}
+                    <path
+                      d="M 0,-12 L 1.8,-4 L 11,3 L 11,5 L 1.8,2 L 1.5,8 L 5,11 L 5,12.5 L 0,11 L -5,12.5 L -5,11 L -1.5,8 L -1.8,2 L -11,5 L -11,3 L -1.8,-4 Z"
+                      transform={`translate(${pos.x}, ${pos.y}) rotate(${heading})`}
+                      fill={color}
+                      filter={selected ? 'url(#glow-emerald)' : 'url(#glow-amber)'}
+                    />
+                    {showFull ? (
+                      <>
+                        <text
+                          x={pos.x + 16}
+                          y={pos.y - 10}
+                          fill={selected ? color : '#F1F5F9'}
+                          fontFamily="JetBrains Mono"
+                          fontSize={11}
+                          fontWeight={600}
+                        >
+                          {ac.callsign}
+                        </text>
+                        <text
+                          x={pos.x + 16}
+                          y={pos.y + 3}
+                          fill="#CBD5E1"
+                          fontFamily="JetBrains Mono"
+                          fontSize={10}
+                        >
+                          {ac.model ? `${ac.model} · ` : ''}
+                          {ac.altFt.toLocaleString()} ft
+                        </text>
+                      </>
+                    ) : null}
+                  </g>
+                )
+              })}
+            </g>
+          ) : null}
+        </svg>
+      </div>
+    </main>
+  )
+}

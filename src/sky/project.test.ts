@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest'
+import {
+  altAzToSvg,
+  aircraftElevationDeg,
+  haversineDistanceM,
+  isAboveHorizon,
+  matchesAltFilter,
+} from './project'
+import { HORIZON_R } from './constants'
+
+describe('altAzToSvg', () => {
+  it('places zenith at origin', () => {
+    const { x, y } = altAzToSvg(0, 90)
+    expect(x).toBeCloseTo(0, 5)
+    expect(y).toBeCloseTo(0, 5)
+  })
+
+  it('places horizon at HORIZON_R', () => {
+    const north = altAzToSvg(0, 0)
+    expect(north.y).toBeCloseTo(-HORIZON_R, 1)
+  })
+})
+
+describe('isAboveHorizon', () => {
+  it('culls below horizon', () => {
+    expect(isAboveHorizon(0)).toBe(false)
+    expect(isAboveHorizon(0.1)).toBe(true)
+  })
+})
+
+describe('matchesAltFilter', () => {
+  it('filters altitude buckets', () => {
+    expect(matchesAltFilter(4000, 'low')).toBe(true)
+    expect(matchesAltFilter(10000, 'mid')).toBe(true)
+    expect(matchesAltFilter(30000, 'high')).toBe(true)
+    expect(matchesAltFilter(30000, 'low')).toBe(false)
+  })
+})
+
+describe('aircraftElevationDeg', () => {
+  it('increases with aircraft altitude', () => {
+    const low = aircraftElevationDeg(0, 5000, 20_000)
+    const high = aircraftElevationDeg(0, 35_000, 20_000)
+    expect(high).toBeGreaterThan(low)
+  })
+})
+
+describe('haversineDistanceM', () => {
+  it('is zero for same point', () => {
+    expect(haversineDistanceM(37.77, -122.42, 37.77, -122.42)).toBeCloseTo(0, 0)
+  })
+})

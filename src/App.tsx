@@ -1,0 +1,173 @@
+import { useMemo, useState } from 'react'
+import { CommandBar } from './hud/CommandBar'
+import { Inspector } from './hud/Inspector'
+import { SummaryStrip } from './hud/SummaryStrip'
+import { computeConstellationSegments, computePlanetsAndLuminaries, computeStars, sunAltitude } from './data/celestial'
+import { useAircraftPoll } from './data/useAircraftPoll'
+import { useSatellites } from './data/useSatellites'
+import { useGeolocation } from './sensors/useGeolocation'
+import { useOrientation } from './sensors/useOrientation'
+import { SkyDome } from './sky/SkyDome'
+import { formatAzEl } from './sky/project'
+import type { AltFilter } from './sky/project'
+import { useSkyProjection } from './sky/useSkyProjection'
+import type { AppLayers, SkyTarget, ViewMode } from './types'
+
+function formatCoords(lat: number, lon: number): string {
+  const ns = lat >= 0 ? 'N' : 'S'
+  const ew = lon >= 0 ? 'E' : 'W'
+  return `${Math.abs(lat).toFixed(2)}° ${ns}, ${Math.abs(lon).toFixed(2)}° ${ew}`
+}
+
+export default function App() {
+  const { observer, place, error, searchPlace, setManual } = useGeolocation()
+  const [live, setLive] = useState(true)
+  const [hudHidden, setHudHidden] = useState(false)
+  const [viewMode, setViewMode] = useState<ViewMode>('overhead')
+  const [layers, setLayers] = useState<AppLayers>({
+    aircraft: true,
+    stars: true,
+    constellations: true,
+    planets: true,
+    satellites: true,
+  })
+  const [altFilter, setAltFilter] = useState<AltFilter>('all')
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [lockedId, setLockedId] = useState<string | null>(null)
+  const [pausedAt] = useState(() => new Date())
+
+  const simTime = live ? new Date() : pausedAt
+  const { headingDeg, setManualHeading, boresight, needsPermission, requestPermission } =
+    useOrientation(viewMode)
+  const project = useSkyProjection(viewMode, headingDeg, boresight)
+
+  const { targets: satTargets, catalogMeta, issPassLine } = useSatellites(observer, simTime, live)
+  const { aircraft, status: acStatus, message: acMessage } = useAircraftPoll(observer, live)
+
+  const stars = useMemo(
+    () => (observer ? computeStars(observer, simTime) : []),
+    [observer, simTime.getTime(), live],
+  )
+  const planets = useMemo(
+    () => (observer ? computePlanetsAndLuminaries(observer, simTime) : []),
+    [observer, simTime.getTime(), live],
+  )
+  const constellations = useMemo(
+    () => (observer ? computeConstellationSegments(observer, simTime) : []),
+    [observer, simTime.getTime()],
+  )
+
+  const sunAlt = observer ? sunAltitude(observer, simTime) : -90
+
+  const aircraftTargets: SkyTarget[] = useMemo(
+    () =>
+      aircraft.map((ac) => ({
+        id: `ac-${ac.hex}`,
+        kind: 'aircraft' as const,
+        label: ac.callsign,
+        azimuthDeg: ac.azimuthDeg,
+        elevationDeg: ac.elevationDeg,
+        badge: `${ac.altFt.toLocaleString()} ft`,
+        subtitle: [ac.model, ac.registration].filter(Boolean).join(' · ') || 'Aircraft',
+        m1Label: 'Ground speed',
+        m1Val: `${Math.round(ac.speedKt)} kt`,
+        m2Label: 'Azimuth / El',
+        m2Val: formatAzEl(ac.azimuthDeg, ac.elevationDeg),
+        note: `Mode-S ${ac.hex.toUpperCase()}`,
+        headingDeg: ac.trackDeg,
+        altFt: ac.altFt,
+        speedKt: ac.speedKt,
+      })),
+    [aircraft],
+  )
+
+  const targetById = useMemo(() => {
+    const map = new Map<string, SkyTarget>()
+    for (const t of [...stars, ...planets, ...satTargets, ...aircraftTargets]) {
+      map.set(t.id, t)
+    }
+    return map
+  }, [stars, planets, satTargets, aircraftTargets])
+
+  const effectiveSelected = lockedId ?? selectedId
+  const inspectorTarget = effectiveSelected ? targetById.get(effectiveSelected) ?? null : null
+
+  const planetCount = planets.filter((p) => p.kind === 'planet').length
+  const summary = `${aircraft.length} flights · ${planetCount} planets`
+
+  const catalogAge = catalogMeta?.fetchedAt
+    ? new Date(catalogMeta.fetchedAt).toLocaleString()
+    : catalogMeta?.stale
+      ? 'unavailable (stale)'
+      : null
+
+  const coords =
+    observer != null
+      ? `${formatCoords(observer.lat, observer.lon)} · ${simTime.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`
+      : 'Waiting for location…'
+
+  return (
+    <div className="relative min-h-dvh w-full overflow-hidden flex flex-col justify-between p-gutter-md lg:p-gutter-lg gap-gutter-md bg-[radial-gradient(circle_at_50%_50%,#0D1B38_0%,#050914_65%,#03050C_100%)]">
+      <CommandBar
+        place={place}
+        coords={coords}
+        live={live}
+        hudHidden={hudHidden}
+        layers={layers}
+        altFilter={altFilter}
+        viewMode={viewMode}
+        aimReady={needsPermission}
+        locationError={error}
+        onLiveToggle={() => setLive((v) => !v)}
+        onHudToggle={() => setHudHidden((v) => !v)}
+        onLayerToggle={(key) => setLayers((l) => ({ ...l, [key]: !l[key] }))}
+        onAltFilter={setAltFilter}
+        onViewModeToggle={() => setViewMode((m) => (m === 'overhead' ? 'aim' : 'overhead'))}
+        onAimPermission={() => void requestPermission()}
+        onSearch={(q) => void searchPlace(q)}
+        onManualCoords={setManual}
+      />
+
+      <SkyDome
+        layers={layers}
+        altFilter={altFilter}
+        stars={stars}
+        planets={planets}
+        satellites={satTargets}
+        aircraft={aircraft}
+        constellations={constellations}
+        selectedId={effectiveSelected}
+        project={project}
+        sunAlt={sunAlt}
+        onSelect={(id) => setSelectedId(id)}
+        onHeadingDrag={(delta) => setManualHeading((h) => (h + delta + 360) % 360)}
+      />
+
+      <div className="relative z-20 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-gutter-md pointer-events-none">
+        <SummaryStrip
+          hidden={hudHidden}
+          summary={summary}
+          issPassLine={issPassLine}
+          catalogAge={catalogAge}
+          aircraftStatus={
+            acStatus === 'limited' || acStatus === 'error' ? acMessage : undefined
+          }
+        />
+        {!hudHidden ? (
+          <Inspector
+            target={inspectorTarget}
+            locked={lockedId != null && lockedId === effectiveSelected}
+            onClose={() => {
+              setSelectedId(null)
+              setLockedId(null)
+            }}
+            onLockToggle={() => {
+              if (lockedId === effectiveSelected) setLockedId(null)
+              else if (effectiveSelected) setLockedId(effectiveSelected)
+            }}
+          />
+        ) : null}
+      </div>
+    </div>
+  )
+}
