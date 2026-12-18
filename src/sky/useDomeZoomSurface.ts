@@ -3,7 +3,6 @@ import {
   clampDomePan,
   clampDomeZoom,
   DOME_PAN_DEFAULT,
-  DOME_ZOOM_DEFAULT,
   isDomeZoomedForPan,
   panForZoomAtFocal,
   scaleDomeZoom,
