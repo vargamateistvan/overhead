@@ -1,5 +1,6 @@
 import type { AircraftState, SkyTarget } from '../types'
 import type { AppLayers, ViewMode } from '../types'
+import { aircraftCallsign, aircraftSubtitle } from '../data/aircraft'
 import { CompassRose } from './CompassRose'
 import { DomeBezel } from './DomeBezel'
 import { HORIZON_R } from './constants'
@@ -19,6 +20,8 @@ type Props = {
   aircraft: AircraftState[]
   constellations: ConstSegment[]
   selectedId: string | null
+  /** Clicked or locked aircraft — always show dome labels for this target. */
+  aircraftFocusId: string | null
   project: ProjectFn
   sunAlt: number
   viewMode: ViewMode
@@ -36,6 +39,7 @@ export function SkyDome({
   aircraft,
   constellations,
   selectedId,
+  aircraftFocusId,
   project,
   sunAlt,
   viewMode,
@@ -266,13 +270,15 @@ export function SkyDome({
                 const pos = project(ac.azimuthDeg, ac.elevationDeg)
                 if (!pos.visible) return null
                 const id = `ac-${ac.hex}`
+                const focused = aircraftFocusId === id
                 const selected = selectedId === id
-                const color = selected ? '#34D399' : '#FBBF24'
-                const heading = ac.trackDeg
+                const color = focused || selected ? '#34D399' : '#FBBF24'
+                const heading = ac.trackDeg ?? ac.azimuthDeg
                 const rad = ((heading - 90) * Math.PI) / 180
                 const tx = pos.x - Math.cos(rad) * 48
                 const ty = pos.y - Math.sin(rad) * 48
-                const showFull = selected || (showLabelsForAc && ac.elevationDeg >= 20)
+                const showFull =
+                  focused || (showLabelsForAc && ac.elevationDeg >= 20)
                 return (
                   <g
                     key={ac.hex}
@@ -290,7 +296,7 @@ export function SkyDome({
                       strokeDasharray="3 3"
                       opacity={selected ? 0.75 : 0.4}
                     />
-                    {selected ? (
+                    {focused || selected ? (
                       <circle
                         cx={pos.x}
                         cy={pos.y}
@@ -305,19 +311,19 @@ export function SkyDome({
                       d="M 0,-12 L 1.8,-4 L 11,3 L 11,5 L 1.8,2 L 1.5,8 L 5,11 L 5,12.5 L 0,11 L -5,12.5 L -5,11 L -1.5,8 L -1.8,2 L -11,5 L -11,3 L -1.8,-4 Z"
                       transform={`translate(${pos.x}, ${pos.y}) rotate(${heading})`}
                       fill={color}
-                      filter={selected ? 'url(#glow-emerald)' : 'url(#glow-amber)'}
+                      filter={focused || selected ? 'url(#glow-emerald)' : 'url(#glow-amber)'}
                     />
                     {showFull ? (
                       <>
                         <text
                           x={pos.x + 16}
                           y={pos.y - 10}
-                          fill={selected ? color : '#F1F5F9'}
+                          fill={focused || selected ? color : '#F1F5F9'}
                           fontFamily="JetBrains Mono"
                           fontSize={11}
                           fontWeight={600}
                         >
-                          {ac.callsign}
+                          {aircraftCallsign(ac)}
                         </text>
                         <text
                           x={pos.x + 16}
@@ -326,8 +332,7 @@ export function SkyDome({
                           fontFamily="JetBrains Mono"
                           fontSize={10}
                         >
-                          {ac.model ? `${ac.model} · ` : ''}
-                          {ac.altFt.toLocaleString()} ft
+                          {aircraftSubtitle(ac)} · {ac.altFt.toLocaleString()} ft
                         </text>
                       </>
                     ) : null}

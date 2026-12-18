@@ -14,7 +14,7 @@ function ac(el: number, alt = 10000, hex = 'abc'): AircraftState {
     lon: 0,
     altFt: alt,
     speedKt: 200,
-    trackDeg: 0,
+    trackDeg: 90,
     azimuthDeg: 0,
     elevationDeg: el,
   }
@@ -25,6 +25,15 @@ describe('prioritizeAircraftForDome', () => {
     const out = prioritizeAircraftForDome([ac(3), ac(15)])
     expect(out).toHaveLength(1)
     expect(out[0]?.elevationDeg).toBe(15)
+  })
+
+  it('keeps pinned aircraft when over the display cap', () => {
+    const many = Array.from({ length: AIRCRAFT_MAX_DISPLAY + 5 }, (_, i) =>
+      ac(30 + i * 0.1, 10000, `h${i}`),
+    )
+    const pinned = ac(12, 5000, 'pinned')
+    const out = prioritizeAircraftForDome([...many, pinned], ['pinned'])
+    expect(out.some((a) => a.hex === 'pinned')).toBe(true)
   })
 
   it('caps count and prefers higher elevation', () => {

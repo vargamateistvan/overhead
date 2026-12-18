@@ -38,8 +38,8 @@ export interface AircraftState {
   lat: number
   lon: number
   altFt: number
-  speedKt: number
-  trackDeg: number
+  speedKt?: number
+  trackDeg?: number
   model?: string
   registration?: string
   azimuthDeg: number

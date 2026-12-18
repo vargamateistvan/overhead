@@ -30,17 +30,46 @@ export const AIRCRAFT_MAX_DISPLAY = 30
 
 export type AircraftFeedStatus = 'idle' | 'loading' | 'ok' | 'limited' | 'error'
 
-export function prioritizeAircraftForDome(aircraft: AircraftState[]): AircraftState[] {
+export function prioritizeAircraftForDome(
+  aircraft: AircraftState[],
+  pinHexes: string[] = [],
+): AircraftState[] {
   const eligible = aircraft.filter((a) => a.elevationDeg >= AIRCRAFT_MIN_ELEVATION_DEG)
   eligible.sort(
     (a, b) => b.elevationDeg - a.elevationDeg || a.altFt - b.altFt,
   )
-  return eligible.slice(0, AIRCRAFT_MAX_DISPLAY)
+  const out = eligible.slice(0, AIRCRAFT_MAX_DISPLAY)
+  const seen = new Set(out.map((a) => a.hex.toLowerCase()))
+  for (const raw of pinHexes) {
+    const hex = raw.toLowerCase()
+    if (seen.has(hex)) continue
+    const ac = aircraft.find((a) => a.hex.toLowerCase() === hex)
+    if (ac && ac.elevationDeg >= AIRCRAFT_MIN_ELEVATION_DEG) {
+      out.push(ac)
+      seen.add(hex)
+    }
+  }
+  return out
+}
+
+export function aircraftCallsign(ac: AircraftState): string {
+  const cs = ac.callsign?.trim()
+  return cs || ac.hex.toUpperCase()
+}
+
+export function aircraftSubtitle(ac: AircraftState): string {
+  const parts = [ac.model, ac.registration].filter(Boolean)
+  return parts.length > 0 ? parts.join(' · ') : 'Aircraft'
+}
+
+export function aircraftSpeedLabel(speedKt: number | undefined): string {
+  return speedKt != null && Number.isFinite(speedKt) ? `${Math.round(speedKt)} kt` : '—'
 }
 
 export async function fetchAircraft(
   observer: Observer,
   distNm = AIRCRAFT_FETCH_RADIUS_NM,
+  pinHexes: string[] = [],
 ): Promise<{ aircraft: AircraftState[]; status: AircraftFeedStatus; message?: string }> {
   if (!PROXY?.trim()) {
     return { aircraft: [], status: 'error', message: 'Set VITE_ADSB_PROXY to your Worker URL' }
@@ -88,20 +117,24 @@ export async function fetchAircraft(
     if (el <= 0) continue
 
     const callsign = (ac.flight ?? '').trim() || ac.hex.toUpperCase()
+    const speedKt =
+      ac.gs != null && Number.isFinite(Number(ac.gs)) ? Number(ac.gs) : undefined
+    const trackDeg =
+      ac.track != null && Number.isFinite(Number(ac.track)) ? Number(ac.track) : undefined
     aircraft.push({
       hex: ac.hex,
       callsign,
       lat: ac.lat,
       lon: ac.lon,
       altFt,
-      speedKt: ac.gs ?? 0,
-      trackDeg: ac.track ?? az,
-      model: ac.t,
-      registration: ac.r,
+      speedKt,
+      trackDeg,
+      model: ac.t?.trim() || undefined,
+      registration: ac.r?.trim() || undefined,
       azimuthDeg: az,
       elevationDeg: el,
     })
   }
 
-  return { aircraft: prioritizeAircraftForDome(aircraft), status: 'ok' }
+  return { aircraft: prioritizeAircraftForDome(aircraft, pinHexes), status: 'ok' }
 }

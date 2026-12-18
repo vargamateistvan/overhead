@@ -3,6 +3,11 @@ import { CommandBar } from './hud/CommandBar'
 import { Inspector } from './hud/Inspector'
 import { SummaryStrip } from './hud/SummaryStrip'
 import { computeConstellationSegments, computePlanetsAndLuminaries, computeStars, sunAltitude } from './data/celestial'
+import {
+  aircraftCallsign,
+  aircraftSpeedLabel,
+  aircraftSubtitle,
+} from './data/aircraft'
 import { useAircraftPoll } from './data/useAircraftPoll'
 import { useSatellites } from './data/useSatellites'
 import { useGeolocation } from './sensors/useGeolocation'
@@ -42,7 +47,16 @@ export default function App() {
   const project = useSkyProjection(viewMode, headingDeg, boresight)
 
   const { targets: satTargets, catalogMeta, issPassLine } = useSatellites(observer, simTime, live)
-  const { aircraft, status: acStatus, message: acMessage } = useAircraftPoll(observer, live)
+  const aircraftPinIds = useMemo(() => {
+    const ids = [selectedId, lockedId].filter((id): id is string => Boolean(id?.startsWith('ac-')))
+    return [...new Set(ids)]
+  }, [selectedId, lockedId])
+
+  const { aircraft, status: acStatus, message: acMessage } = useAircraftPoll(
+    observer,
+    live,
+    aircraftPinIds,
+  )
 
   const stars = useMemo(
     () => (observer ? computeStars(observer, simTime) : []),
@@ -64,17 +78,17 @@ export default function App() {
       aircraft.map((ac) => ({
         id: `ac-${ac.hex}`,
         kind: 'aircraft' as const,
-        label: ac.callsign,
+        label: aircraftCallsign(ac),
         azimuthDeg: ac.azimuthDeg,
         elevationDeg: ac.elevationDeg,
         badge: `${ac.altFt.toLocaleString()} ft`,
-        subtitle: [ac.model, ac.registration].filter(Boolean).join(' · ') || 'Aircraft',
+        subtitle: aircraftSubtitle(ac),
         m1Label: 'Ground speed',
-        m1Val: `${Math.round(ac.speedKt)} kt`,
+        m1Val: aircraftSpeedLabel(ac.speedKt),
         m2Label: 'Azimuth / El',
         m2Val: formatAzEl(ac.azimuthDeg, ac.elevationDeg),
         note: `Mode-S ${ac.hex.toUpperCase()}`,
-        headingDeg: ac.trackDeg,
+        headingDeg: ac.trackDeg ?? ac.azimuthDeg,
         altFt: ac.altFt,
         speedKt: ac.speedKt,
       })),
@@ -137,6 +151,7 @@ export default function App() {
         aircraft={aircraft}
         constellations={constellations}
         selectedId={effectiveSelected}
+        aircraftFocusId={selectedId ?? lockedId}
         project={project}
         sunAlt={sunAlt}
         viewMode={viewMode}
