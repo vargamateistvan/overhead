@@ -87,8 +87,8 @@ export function SkyDome({
   }
 
   const satellitesForDraw = useMemo(
-    () => prepareSatellitesForDomeDraw(satellites, project),
-    [satellites, project],
+    () => prepareSatellitesForDomeDraw(satellites, project, selectedId),
+    [satellites, project, selectedId],
   )
 
   /** Hide bezel, compass, and side axis labels when magnified (they clutter the view). */
@@ -290,7 +290,11 @@ export function SkyDome({
                 const labelSize = selected ? 9 : isPrimary ? 9 : 5.5
                 const labelWeight = selected || isPrimary ? 600 : 500
                 const labelDx = isIss ? 11 : isPrimary ? 9 : 5
-                const label = isPrimary || selected ? s.label : satelliteShortLabel(s.label)
+                const label = isIss
+                  ? 'ISS'
+                  : isPrimary || selected
+                    ? s.label
+                    : satelliteShortLabel(s.label)
                 return (
                   <g key={s.id} className="sky-target" tabIndex={0} onClick={() => pickTarget(s.id)}>
                     {isIss ? (

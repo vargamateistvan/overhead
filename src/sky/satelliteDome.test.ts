@@ -26,14 +26,25 @@ describe('prepareSatellitesForDomeDraw', () => {
     expect(out.map((t) => t.id)).toEqual([ISS_SAT_ID])
   })
 
-  it('keeps labeled primaries near ISS', () => {
+  it('hides labeled primaries stacked on ISS', () => {
     const iss = sat(ISS_SAT_ID)
-    const hubble = sat('sat-20580', true)
-    const out = prepareSatellitesForDomeDraw([iss, hubble], () => ({
-      x: 5,
-      y: 5,
+    const progress = sat('sat-54149', true)
+    const out = prepareSatellitesForDomeDraw([iss, progress], () => ({
+      x: 12,
+      y: 12,
       visible: true,
     }))
+    expect(out.map((t) => t.id)).toEqual([ISS_SAT_ID])
+  })
+
+  it('keeps selection visible on ISS stack', () => {
+    const iss = sat(ISS_SAT_ID)
+    const progress = sat('sat-54149', true)
+    const out = prepareSatellitesForDomeDraw(
+      [iss, progress],
+      () => ({ x: 20, y: 20, visible: true }),
+      'sat-54149',
+    )
     expect(out).toHaveLength(2)
   })
 })
