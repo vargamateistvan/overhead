@@ -21,6 +21,7 @@ import {
 import { isPrimarySatellite, ISS_SAT_ID } from '../data/satellites'
 import { prepareSatellitesForDomeDraw } from './satelliteDome'
 import { aircraftDomeLabelPos } from './project'
+import { domeSvgOversampleScale } from './domeZoom'
 import { useDomeZoomSurface } from './useDomeZoomSurface'
 
 type ConstSegment = { id: string; points: { az: number; el: number }[]; visible: boolean }
@@ -71,6 +72,7 @@ export function SkyDome({
     surfaceRef,
     domeSurfaceProps,
     transform,
+    domeSizePx,
     canPan,
     isGrabbing,
     consumeSelectSuppression,
@@ -90,6 +92,12 @@ export function SkyDome({
     [satellites, project, selectedId],
   )
 
+  const devicePixelRatio =
+    typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1
+  const svgOversample = domeSvgOversampleScale(zoom, devicePixelRatio)
+  const svgRasterPx =
+    domeSizePx > 0 ? Math.round(domeSizePx * svgOversample) : undefined
+
   return (
     <main
       ref={rootRef}
@@ -105,7 +113,10 @@ export function SkyDome({
       >
         <svg
           viewBox="-470 -470 940 940"
+          width={svgRasterPx}
+          height={svgRasterPx}
           className="h-full w-full select-none"
+          textRendering="geometricPrecision"
           role="img"
           aria-label="Polar overhead sky dome"
         >

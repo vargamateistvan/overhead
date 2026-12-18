@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   clampDomePan,
   clampDomeZoom,
+  domeSvgOversampleScale,
   panForZoomAtFocal,
   scaleDomeZoom,
   stepDomeZoom,
@@ -34,4 +35,9 @@ describe('domeZoom', () => {
     expect(clampDomePan({ x: 80, y: -40 }, 1, 400)).toEqual({ x: 0, y: 0 })
   })
 
+  it('oversamples svg raster when zoomed', () => {
+    expect(domeSvgOversampleScale(1, 1)).toBe(1)
+    expect(domeSvgOversampleScale(2, 1)).toBe(2)
+    expect(domeSvgOversampleScale(2.75, 2)).toBe(4)
+  })
 })

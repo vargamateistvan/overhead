@@ -39,6 +39,12 @@ export function isDomeZoomedForPan(zoom: number): boolean {
   return zoom > DOME_ZOOM_DEFAULT + 1e-3
 }
 
+/** Bitmap multiplier for the dome SVG before CSS zoom (keeps labels sharp). */
+export function domeSvgOversampleScale(zoom: number, devicePixelRatio = 1): number {
+  const dpr = Number.isFinite(devicePixelRatio) ? Math.min(devicePixelRatio, 2) : 1
+  return Math.min(4, Math.max(1, zoom * dpr))
+}
+
 export function clampDomePan(pan: DomePan, zoom: number, domeSizePx: number): DomePan {
   if (!isDomeZoomedForPan(zoom)) return DOME_PAN_DEFAULT
   const max = Math.max(0, domeSizePx * (zoom - 1) * 0.55)

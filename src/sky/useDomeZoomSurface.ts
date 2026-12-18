@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import {
   clampDomePan,
   clampDomeZoom,
@@ -47,6 +47,7 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Option
   panRef.current = pan
 
   const [isGrabbing, setIsGrabbing] = useState(false)
+  const [domeSizePx, setDomeSizePx] = useState(0)
 
   const pointersRef = useRef(new Map<number, { x: number; y: number }>())
   const pinchRef = useRef<PinchGesture | null>(null)
@@ -64,8 +65,18 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Option
     return Math.min(el.clientWidth, el.clientHeight)
   }
 
+  useLayoutEffect(() => {
+    const el = surfaceRef.current
+    if (!el) return
+    const update = () => setDomeSizePx(measureDomePx())
+    update()
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
   const applyPan = (next: DomePan) => {
-    setPan(clampDomePan(next, zoomRef.current, measureDomePx()))
+    setPan(clampDomePan(next, zoomRef.current, measureDomePx() || domeSizePx))
   }
 
   const applyZoomAtFocal = (newZoom: number, focal: DomePan) => {
@@ -80,7 +91,7 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Option
         clampDomePan(
           panForZoomAtFocal(p, oldZoom, nextZoom, focal.x, focal.y),
           nextZoom,
-          measureDomePx(),
+          measureDomePx() || domeSizePx,
         ),
       )
     }
@@ -115,7 +126,7 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Option
       return
     }
     setPan((p) =>
-      clampDomePan(panForZoomAtFocal(p, oldZoom, zoom, 0, 0), zoom, measureDomePx()),
+      clampDomePan(panForZoomAtFocal(p, oldZoom, zoom, 0, 0), zoom, measureDomePx() || domeSizePx),
     )
   }, [zoom])
 
@@ -237,7 +248,7 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Option
         clampDomePan(
           panForZoomAtFocal(pinch.pan, pinch.zoom, nextZoom, focal.x, focal.y),
           nextZoom,
-          measureDomePx(),
+          measureDomePx() || domeSizePx,
         ),
       )
     }
@@ -262,6 +273,7 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Option
       onPointerUp,
       onPointerCancel: onPointerUp,
     },
+    domeSizePx,
     transform: `translate(${Math.round(pan.x)}px, ${Math.round(pan.y)}px) scale(${zoom})`,
   }
 }
