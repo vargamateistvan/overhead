@@ -34,6 +34,8 @@ export function useOrientation(viewMode: ViewMode, initialManualHeading = 0) {
     needsPermission: false,
   })
   const [manualHeading, setManualHeading] = useState(initialManualHeading)
+  /** When true, use manual heading on touch devices (north reset or dome drag). */
+  const [manualHeadingActive, setManualHeadingActive] = useState(false)
 
   useEffect(() => {
     const DO = DeviceOrientationEvent as typeof DeviceOrientationEvent & {
@@ -87,15 +89,31 @@ export function useOrientation(viewMode: ViewMode, initialManualHeading = 0) {
     return () => window.removeEventListener('deviceorientation', onOrient, true)
   }, [viewMode])
 
-  const effectiveHeading =
-    typeof window !== 'undefined' && window.matchMedia('(pointer: fine)').matches
-      ? manualHeading
-      : state.headingDeg
+  const prefersManualHeading =
+    manualHeadingActive ||
+    (typeof window !== 'undefined' && window.matchMedia('(pointer: fine)').matches)
+
+  const effectiveHeading = prefersManualHeading ? manualHeading : state.headingDeg
+
+  const setManualHeadingDeg = useCallback(
+    (value: number | ((prev: number) => number)) => {
+      setManualHeadingActive(true)
+      setManualHeading(value)
+    },
+    [],
+  )
+
+  const resetHeadingNorth = useCallback(() => {
+    setManualHeadingActive(true)
+    setManualHeading(0)
+  }, [])
 
   return {
     headingDeg: effectiveHeading,
     manualHeading,
-    setManualHeading,
+    setManualHeading: setManualHeadingDeg,
+    resetHeadingNorth,
+    manualHeadingDrive: prefersManualHeading,
     boresight: viewMode === 'aim' ? state.boresight : null,
     supported: state.supported,
     needsPermission: state.needsPermission,

@@ -19,7 +19,6 @@ import {
   HORIZON_R,
 } from './constants'
 import { isPrimarySatellite, ISS_SAT_ID } from '../data/satellites'
-import { isDomeZoomedForPan } from './domeZoom'
 import { prepareSatellitesForDomeDraw } from './satelliteDome'
 import { aircraftDomeLabelPos } from './project'
 import { useDomeZoomSurface } from './useDomeZoomSurface'
@@ -91,9 +90,6 @@ export function SkyDome({
     [satellites, project, selectedId],
   )
 
-  /** Hide bezel, compass, and side axis labels when magnified (they clutter the view). */
-  const showDomeChrome = !isDomeZoomedForPan(zoom)
-
   return (
     <main
       ref={rootRef}
@@ -163,7 +159,7 @@ export function SkyDome({
             <line x1={0} y1={-410} x2={0} y2={410} />
             <line x1={-410} y1={0} x2={410} y2={0} />
           </g>
-          {viewMode === 'overhead' && showDomeChrome ? <DomeAxisLabels /> : null}
+          {viewMode === 'overhead' ? <DomeAxisLabels /> : null}
           <circle cx={0} cy={0} r={8} fill="none" stroke={DOME_ACCENT} strokeWidth={1} opacity={0.28} />
           <circle cx={0} cy={0} r={2} fill={DOME_ACCENT} opacity={0.55} />
 
@@ -421,9 +417,7 @@ export function SkyDome({
             </g>
           ) : null}
 
-          {viewMode === 'overhead' && showDomeChrome ? (
-            <CompassRose headingDeg={headingDeg} />
-          ) : null}
+          {viewMode === 'overhead' ? <CompassRose headingDeg={headingDeg} /> : null}
         </svg>
       </div>
     </main>

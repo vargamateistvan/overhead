@@ -92,6 +92,8 @@ export default function App() {
     headingDeg,
     manualHeading,
     setManualHeading,
+    resetHeadingNorth,
+    manualHeadingDrive,
     boresight,
     needsPermission,
     requestPermission,
@@ -274,6 +276,8 @@ export default function App() {
         satelliteFilter={satelliteFilter}
         satellitesOn={layers.satellites}
         onSatelliteCycle={cycleSatelliteLayer}
+        northUpActive={manualHeadingDrive && Math.round(manualHeading) % 360 === 0}
+        onResetHeadingNorth={resetHeadingNorth}
         onViewModeToggle={() => setViewMode((m) => (m === 'overhead' ? 'aim' : 'overhead'))}
         onAimPermission={() => void requestPermission()}
         onSearch={searchPlace}

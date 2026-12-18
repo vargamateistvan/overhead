@@ -31,6 +31,8 @@ type Props = {
   satellitesOn: boolean
   satelliteFilter: SatelliteTierFilter
   onSatelliteCycle: () => void
+  northUpActive: boolean
+  onResetHeadingNorth: () => void
   onViewModeToggle: () => void
   onAimPermission: () => void
   onSearch: (q: string) => Promise<boolean>
@@ -68,6 +70,8 @@ export function CommandBar(props: Props) {
     satellitesOn,
     satelliteFilter,
     onSatelliteCycle,
+    northUpActive,
+    onResetHeadingNorth,
     onViewModeToggle,
     onAimPermission,
     onSearch,
@@ -132,6 +136,22 @@ export function CommandBar(props: Props) {
                   {viewMode === 'aim' ? 'Aim' : 'Overhead'}
                 </span>
               </button>
+              {viewMode === 'overhead' ? (
+                <>
+                  <span className="hud-toolbar-divider" aria-hidden="true" />
+                  <button
+                    type="button"
+                    aria-label="Point dome north"
+                    title="North up"
+                    onClick={onResetHeadingNorth}
+                    className={`hud-toolbar-btn hud-toolbar-btn-icon ${northUpActive ? 'hud-toolbar-btn-active' : ''}`}
+                  >
+                    <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
+                      explore
+                    </span>
+                  </button>
+                </>
+              ) : null}
               <span className="hud-toolbar-divider" aria-hidden="true" />
               <button
                 type="button"
