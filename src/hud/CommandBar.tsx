@@ -110,7 +110,7 @@ export function CommandBar(props: Props) {
               </div>
             </div>
 
-            <div className="hud-toolbar self-start sm:shrink-0" role="toolbar" aria-label="View controls">
+            <div className="hud-toolbar sm:shrink-0" role="toolbar" aria-label="View controls">
               <button
                 type="button"
                 onClick={onLiveToggle}
@@ -278,7 +278,7 @@ export function CommandBar(props: Props) {
           aria-label="Sky layers"
           className="pointer-events-auto hud-layer-rail lg:w-auto lg:max-w-[min(100%,42rem)]"
         >
-          <div className="flex flex-wrap items-center gap-1.5 p-2 sm:p-2.5">
+          <div className="hud-layer-rail-scroll gap-1.5 p-1.5 sm:p-2.5">
             <LayerChip
               layer="aircraft"
               label="Aircraft"
@@ -589,14 +589,16 @@ function LayerChip({
       <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
         {icon}
       </span>
-      {labelCompact ? (
-        <>
-          <span className="inline sm:hidden">{labelCompact}</span>
-          <span className="hidden sm:inline">{label}</span>
-        </>
-      ) : (
-        <span className="hidden sm:inline">{label}</span>
-      )}
+      <span className="sr-only sm:not-sr-only sm:inline">
+        {labelCompact ? (
+          <>
+            <span className="sm:hidden">{labelCompact}</span>
+            <span className="hidden sm:inline">{label}</span>
+          </>
+        ) : (
+          label
+        )}
+      </span>
     </button>
   )
 }

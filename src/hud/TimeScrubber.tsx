@@ -65,7 +65,11 @@ export function TimeScrubber({
         onChange={(e) => applyMs(Number(e.target.value))}
       />
 
-      <div className="flex flex-wrap gap-1 sm:flex-nowrap">
+      <div
+        className={`gap-1 ${
+          live ? 'hidden sm:flex sm:flex-nowrap' : 'flex flex-wrap sm:flex-nowrap'
+        }`}
+      >
         {STEPS.map((s) => (
           <button
             key={s.label}
@@ -89,7 +93,7 @@ export function TimeScrubber({
 
       <input
         type="datetime-local"
-        className="hud-field w-full min-w-0"
+        className="hud-field hidden w-full min-w-0 sm:block"
         value={toDatetimeLocalValue(live ? new Date(nowMs) : simTime)}
         disabled={live}
         onChange={(e) => {

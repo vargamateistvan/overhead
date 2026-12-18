@@ -310,7 +310,7 @@ export default function App() {
         />
       </div>
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-1.5 p-2 sm:p-2.5">
+      <div className="hud-footer pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col gap-1 p-2 sm:gap-1.5 sm:p-2.5 lg:flex-row lg:items-end lg:justify-between">
         <SummaryStrip
           hidden={hudHidden}
           summary={summary}

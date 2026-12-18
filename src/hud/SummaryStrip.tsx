@@ -22,7 +22,7 @@ export function SummaryStrip({
   if (hidden) return null
 
   return (
-    <div className="pointer-events-auto hud-station px-2 py-1.5 flex flex-col gap-0.5 max-w-md">
+    <div className="pointer-events-auto hud-station w-full min-w-0 px-2 py-1.5 flex flex-col gap-0.5 sm:max-w-md">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
         <span className="hidden sm:contents">
           <LegendDot color="bg-dark-tertiary" label="Ac" />

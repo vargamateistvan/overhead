@@ -134,7 +134,7 @@
   }
 
   .hud-station-observer {
-    @apply w-full max-w-[min(100%,21rem)] sm:max-w-[25rem] lg:max-w-[27rem];
+    @apply w-full sm:max-w-[25rem] lg:max-w-[27rem];
   }
 
   .hud-layer-rail {
@@ -152,7 +152,7 @@
   }
 
   .hud-toolbar {
-    @apply inline-flex items-center rounded-sm bg-white/[0.04] p-0.5 backdrop-blur-sm;
+    @apply flex w-full max-w-full flex-wrap items-center gap-0.5 rounded-sm bg-white/[0.04] p-0.5 backdrop-blur-sm sm:inline-flex sm:w-auto sm:flex-nowrap sm:gap-0;
   }
 
   .hud-toolbar-divider {
@@ -261,6 +261,11 @@
   .hud-layer-chip {
     @apply inline-flex items-center gap-1 rounded-sm bg-white/[0.04] px-2 py-1 font-label text-[10px] leading-tight text-dark-on-surface-variant transition-colors;
     @apply hover:bg-white/[0.08] hover:text-dark-on-surface;
+    @apply max-sm:px-1.5 max-sm:py-1 max-sm:gap-0;
+  }
+
+  .hud-layer-rail-scroll {
+    @apply flex flex-nowrap items-center gap-1 overflow-x-auto overscroll-x-contain sm:flex-wrap sm:overflow-visible;
   }
 
   .hud-layer-chip-sky {
@@ -272,7 +277,16 @@
   }
 
   .hud-shell {
-    @apply pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col gap-2 p-2 sm:p-2.5;
+    @apply pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col gap-1.5 p-2 sm:gap-2 sm:p-2.5;
+    padding-top: max(0.5rem, env(safe-area-inset-top, 0px));
+    padding-left: max(0.5rem, env(safe-area-inset-left, 0px));
+    padding-right: max(0.5rem, env(safe-area-inset-right, 0px));
+  }
+
+  .hud-footer {
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+    padding-left: max(0.5rem, env(safe-area-inset-left, 0px));
+    padding-right: max(0.5rem, env(safe-area-inset-right, 0px));
   }
 
   .glass-inset {

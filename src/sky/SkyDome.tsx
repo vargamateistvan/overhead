@@ -106,7 +106,7 @@ export function SkyDome({
       <div
         ref={surfaceRef}
         {...domeSurfaceProps}
-        className={`relative aspect-square size-[min(100dvw,100dvh)] max-h-[100dvh] will-change-transform ${
+        className={`relative aspect-square size-[min(100dvw,100dvh)] max-h-[100dvh] max-sm:size-[min(100dvw,calc(100dvh-12.5rem))] will-change-transform ${
           canPan ? (isGrabbing ? 'cursor-grabbing' : 'cursor-grab') : ''
         }`}
         style={{ transform }}
