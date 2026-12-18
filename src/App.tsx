@@ -312,7 +312,7 @@ export default function App() {
 
       <div className="hud-footer pointer-events-none relative z-20 flex shrink-0 flex-col gap-1 p-2 sm:absolute sm:inset-x-0 sm:bottom-0 sm:gap-1.5 sm:p-2.5 lg:flex-row lg:items-end lg:justify-between">
         <SummaryStrip
-          hidden={hudHidden}
+          hidden={hudHidden || inspectorTarget != null}
           summary={summary}
           issPassLine={issPassLine}
           catalogAge={catalogAge}
