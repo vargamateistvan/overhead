@@ -19,7 +19,6 @@ import { useGeolocation } from './sensors/useGeolocation'
 import { useOrientation } from './sensors/useOrientation'
 import { SkyDome } from './sky/SkyDome'
 import { formatAzEl } from './sky/project'
-import type { AltFilter } from './sky/project'
 import { useSkyProjection } from './sky/useSkyProjection'
 import type { AppLayers, SkyTarget, ViewMode } from './types'
 
@@ -50,7 +49,6 @@ export default function App() {
     planets: true,
     satellites: true,
   })
-  const [altFilter, setAltFilter] = useState<AltFilter>('all')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [lockedId, setLockedId] = useState<string | null>(null)
   const [pausedAt] = useState(() => new Date())
@@ -155,7 +153,6 @@ export default function App() {
         live={live}
         hudHidden={hudHidden}
         layers={layers}
-        altFilter={altFilter}
         viewMode={viewMode}
         aimReady={needsPermission}
         needsLocationInput={observer == null}
@@ -165,7 +162,6 @@ export default function App() {
         onLiveToggle={() => setLive((v) => !v)}
         onHudToggle={() => setHudHidden((v) => !v)}
         onLayerToggle={(key) => setLayers((l) => ({ ...l, [key]: !l[key] }))}
-        onAltFilter={setAltFilter}
         onViewModeToggle={() => setViewMode((m) => (m === 'overhead' ? 'aim' : 'overhead'))}
         onAimPermission={() => void requestPermission()}
         onSearch={searchPlace}
@@ -176,7 +172,6 @@ export default function App() {
       <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
         <SkyDome
         layers={layers}
-        altFilter={altFilter}
         stars={stars}
         planets={planets}
         satellites={satTargets}

@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import type { AppLayers, ViewMode } from '../types'
-import type { AltFilter } from '../sky/project'
 import type { PlaceInfo } from '../types'
 
 type Props = {
@@ -9,7 +8,6 @@ type Props = {
   live: boolean
   hudHidden: boolean
   layers: AppLayers
-  altFilter: AltFilter
   viewMode: ViewMode
   aimReady: boolean
   needsLocationInput: boolean
@@ -19,7 +17,6 @@ type Props = {
   onLiveToggle: () => void
   onHudToggle: () => void
   onLayerToggle: (key: keyof AppLayers) => void
-  onAltFilter: (f: AltFilter) => void
   onViewModeToggle: () => void
   onAimPermission: () => void
   onSearch: (q: string) => Promise<boolean>
@@ -34,7 +31,6 @@ export function CommandBar(props: Props) {
     live,
     hudHidden,
     layers,
-    altFilter,
     viewMode,
     aimReady,
     needsLocationInput,
@@ -44,7 +40,6 @@ export function CommandBar(props: Props) {
     onLiveToggle,
     onHudToggle,
     onLayerToggle,
-    onAltFilter,
     onViewModeToggle,
     onAimPermission,
     onSearch,
@@ -212,22 +207,6 @@ export function CommandBar(props: Props) {
             active={layers.satellites}
             onClick={() => onLayerToggle('satellites')}
           />
-
-          <div className="hidden lg:block h-4 w-px bg-white/15 mx-0.5" />
-
-          {(['all', 'low', 'mid', 'high'] as AltFilter[]).map((f) => (
-            <button
-              key={f}
-              type="button"
-              data-alt={f}
-              onClick={() => onAltFilter(f)}
-              className={`glass-chip ${
-                altFilter === f ? 'glass-chip-selected ring-1 ring-dark-primary/25' : ''
-              }`}
-            >
-              {f === 'all' ? 'All' : f === 'low' ? '<5k ft' : f === 'mid' ? '5k–20k' : '>20k ft'}
-            </button>
-          ))}
         </nav>
       ) : null}
     </header>

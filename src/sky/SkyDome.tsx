@@ -6,8 +6,7 @@ import { CompassRose } from './CompassRose'
 import { DomeAxisLabels } from './DomeAxisLabels'
 import { DomeBezel } from './DomeBezel'
 import { ALTITUDE_RING_RADII, HORIZON_R } from './constants'
-import type { AltFilter } from './project'
-import { aircraftDomeLabelPos, matchesAltFilter } from './project'
+import { aircraftDomeLabelPos } from './project'
 
 type ConstSegment = { id: string; points: { az: number; el: number }[]; visible: boolean }
 
@@ -15,7 +14,6 @@ type ProjectFn = (az: number, el: number) => { x: number; y: number; visible: bo
 
 type Props = {
   layers: AppLayers
-  altFilter: AltFilter
   stars: SkyTarget[]
   planets: SkyTarget[]
   satellites: SkyTarget[]
@@ -34,7 +32,6 @@ type Props = {
 
 export function SkyDome({
   layers,
-  altFilter,
   stars,
   planets,
   satellites,
@@ -50,7 +47,6 @@ export function SkyDome({
   onHeadingDrag,
 }: Props) {
   const daylight = sunAlt > 0
-  const filteredAc = aircraft.filter((ac) => matchesAltFilter(ac.altFt, altFilter))
 
   return (
     <main className="flex h-full w-full items-center justify-center pointer-events-auto">
@@ -277,7 +273,7 @@ export function SkyDome({
 
           {layers.aircraft ? (
             <g id="layer-aircraft">
-              {filteredAc.map((ac) => {
+              {aircraft.map((ac) => {
                 const pos = project(ac.azimuthDeg, ac.elevationDeg)
                 if (!pos.visible) return null
                 const id = `ac-${ac.hex}`
