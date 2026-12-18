@@ -18,7 +18,15 @@ const CARDINALS: { label: string; azimuthDeg: number; major: boolean }[] = [
   { label: 'NW', azimuthDeg: 315, major: false },
 ]
 
+const INTERMEDIATE_AZ_DEG = Array.from({ length: 12 }, (_, i) => i * 30).filter(
+  (deg) => !CARDINALS.some((c) => c.azimuthDeg === deg),
+)
+
 type Props = { headingDeg: number }
+
+function formatAzDeg(deg: number): string {
+  return `${deg.toFixed(0).padStart(3, '0')}°`
+}
 
 export function CompassRose({ headingDeg }: Props) {
   const labels = useMemo(
@@ -34,8 +42,35 @@ export function CompassRose({ headingDeg }: Props) {
     [headingDeg],
   )
 
+  const intermediate = useMemo(
+    () =>
+      INTERMEDIATE_AZ_DEG.map((azimuthDeg) => {
+        const az = rotateAzimuthForHeading(azimuthDeg, headingDeg) * DEG
+        return {
+          azimuthDeg,
+          x: LABEL_R * Math.sin(az),
+          y: -LABEL_R * Math.cos(az),
+        }
+      }),
+    [headingDeg],
+  )
+
   return (
-    <g id="compass-rose" aria-hidden="true" pointerEvents="none">
+    <g id="compass-rose" aria-hidden="true" pointerEvents="none" fontFamily="JetBrains Mono">
+      {intermediate.map((t) => (
+        <text
+          key={t.azimuthDeg}
+          x={t.x}
+          y={t.y}
+          textAnchor="middle"
+          dominantBaseline="central"
+          fill="#475569"
+          fontSize={8}
+          fontWeight={500}
+        >
+          {formatAzDeg(t.azimuthDeg)}
+        </text>
+      ))}
       {labels.map((c) => (
         <text
           key={c.label}
@@ -48,7 +83,19 @@ export function CompassRose({ headingDeg }: Props) {
           fontWeight={c.major ? 700 : 500}
           letterSpacing={c.major ? 0.6 : 0.2}
         >
-          {c.label}
+          <tspan x={c.x} dy={c.major ? -5 : -4}>
+            {c.label}
+          </tspan>
+          <tspan
+            x={c.x}
+            dy={c.major ? 13 : 11}
+            fontSize={c.major ? 9 : 8}
+            fontWeight={600}
+            letterSpacing={0}
+            fill={c.label === 'N' ? '#67E8F9' : '#64748B'}
+          >
+            {formatAzDeg(c.azimuthDeg)}
+          </tspan>
         </text>
       ))}
     </g>
