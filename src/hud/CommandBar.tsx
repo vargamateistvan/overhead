@@ -60,7 +60,7 @@ export function CommandBar(props: Props) {
 
   return (
     <header className="hud-shell lg:flex-row lg:items-start lg:justify-between lg:gap-2">
-      <article className="pointer-events-auto hud-station lg:max-w-xl">
+      <article className="pointer-events-auto hud-station hud-station-observer">
         <div className="flex flex-col gap-2 p-2 sm:p-2.5">
           <div className="flex flex-col gap-2 min-w-0 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2 min-w-0">
@@ -128,7 +128,7 @@ export function CommandBar(props: Props) {
           ) : null}
 
           <div className="flex flex-col gap-1 min-w-0">
-            <h1 className="font-headline text-[15px] sm:text-base leading-tight font-semibold text-dark-on-surface truncate">
+            <h1 className="font-headline text-[14px] leading-tight font-semibold text-dark-on-surface truncate">
               {place.label}
             </h1>
             <div className="flex flex-col gap-1 min-w-0">

@@ -97,15 +97,19 @@
   }
 
   .hud-station {
-    @apply w-full min-w-0 rounded-sm bg-dark-surface-container/95 shadow-lg shadow-black/40;
+    @apply w-full min-w-0 rounded-sm bg-black/28 backdrop-blur-md shadow-md shadow-black/20;
+  }
+
+  .hud-station-observer {
+    @apply max-w-[15.5rem] sm:max-w-[17.5rem] lg:max-w-xs;
   }
 
   .hud-layer-rail {
-    @apply w-full min-w-0 shrink-0 rounded-sm bg-dark-surface-container/95 shadow-lg shadow-black/35;
+    @apply w-full min-w-0 shrink-0 rounded-sm bg-black/25 backdrop-blur-md shadow-md shadow-black/18;
   }
 
   .hud-coords-strip {
-    @apply rounded-sm bg-black/50 px-2 py-1.5 font-mono text-[10px] leading-tight text-dark-on-surface-variant tabular-nums;
+    @apply rounded-sm bg-white/[0.04] px-2 py-1.5 font-mono text-[10px] leading-tight text-dark-on-surface-variant tabular-nums;
     word-break: break-word;
   }
 
@@ -115,7 +119,7 @@
   }
 
   .hud-toolbar {
-    @apply inline-flex items-center rounded-sm bg-black/40 p-0.5 backdrop-blur-sm;
+    @apply inline-flex items-center rounded-sm bg-white/[0.04] p-0.5 backdrop-blur-sm;
   }
 
   .hud-toolbar-divider {
@@ -156,11 +160,11 @@
   }
 
   .hud-location-sheet {
-    @apply flex flex-col gap-2.5 rounded-sm bg-black/30 p-2.5 backdrop-blur-sm;
+    @apply flex flex-col gap-2.5 rounded-sm bg-white/[0.03] p-2.5 backdrop-blur-sm;
   }
 
   .hud-segments {
-    @apply flex flex-wrap gap-1 rounded-sm bg-black/35 p-0.5;
+    @apply flex flex-wrap gap-1 rounded-sm bg-white/[0.04] p-0.5;
   }
 
   .hud-segment {
