@@ -30,6 +30,8 @@ yarn deploy
 
 CI: [`.github/workflows/deploy-proxy.yml`](../.github/workflows/deploy-proxy.yml) on pushes to `main` that touch `proxy/**`.
 
+Anonymous [adsb.lol](https://www.adsb.lol/mmb) keys last 30 days. [`.github/workflows/refresh-adsb-lol-key.yml`](../.github/workflows/refresh-adsb-lol-key.yml) solves the [PoW challenge](https://www.adsb.lol/pow/challenge) on the 1st of each month and runs `wrangler secret put ADSB_LOL_API_KEY`. You can also mint locally with `yarn mint-adsb-lol-key` and paste the value into `yarn wrangler secret put ADSB_LOL_API_KEY`.
+
 Required GitHub repository secrets:
 
 - `CLOUDFLARE_API_TOKEN`
