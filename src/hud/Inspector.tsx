@@ -29,7 +29,7 @@ export function Inspector({
 
   return (
     <article
-      className={`pointer-events-auto glass-panel w-full p-2 flex flex-col gap-2 ${
+      className={`pointer-events-auto hud-station w-full p-2 flex flex-col gap-2 ${
         target.details?.length ? 'sm:max-w-[18rem]' : 'sm:max-w-[15rem]'
       }`}
     >
@@ -42,10 +42,10 @@ export function Inspector({
             <h2 className={titleClass}>{target.label}</h2>
             {target.badge ? (
               <span
-                className={`px-1.5 py-px rounded-full font-mono text-[9px] leading-tight tabular-nums border ${
+                className={`px-1.5 py-px rounded-full font-mono text-[9px] leading-tight tabular-nums ${
                   isAircraft
-                    ? 'border-dark-secondary/25 bg-dark-secondary/[0.06] text-dark-secondary'
-                    : 'border-dark-primary/25 bg-dark-primary/[0.06] text-dark-primary'
+                    ? 'bg-dark-secondary/[0.06] text-dark-secondary'
+                    : 'bg-dark-primary/[0.06] text-dark-primary'
                 }`}
               >
                 {target.badge}
