@@ -90,10 +90,11 @@ export async function fetchAircraft(
 
   if (res.status === 429) {
     const retry = res.headers.get('Retry-After')
+    const hint = 'adsb.lol rate limit — worker needs ADSB_LOL_API_KEY or wait'
     return {
       aircraft: [],
       status: 'limited',
-      message: retry ? `Rate limited · retry ${retry}s` : 'Rate limited',
+      message: retry ? `${hint} (retry ${retry}s)` : hint,
     }
   }
 

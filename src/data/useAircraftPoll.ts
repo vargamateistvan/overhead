@@ -3,6 +3,7 @@ import type { AircraftState, Observer } from '../types'
 import { fetchAircraft, type AircraftFeedStatus } from './aircraft'
 
 const POLL_MS = 12_000
+const POLL_BACKOFF_MS = 60_000
 
 function hexFromAircraftId(id: string | null): string | null {
   if (!id?.startsWith('ac-')) return null
@@ -26,9 +27,19 @@ export function useAircraftPoll(
     }
 
     let cancelled = false
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let delayMs = POLL_MS
+
+    const schedule = (ms: number) => {
+      if (cancelled) return
+      timer = window.setTimeout(() => void run(), ms)
+    }
 
     const run = async () => {
-      if (document.visibilityState === 'hidden') return
+      if (document.visibilityState === 'hidden') {
+        schedule(delayMs)
+        return
+      }
       setStatus('loading')
       const pinHexes = pinAircraftIds
         .map((id) => hexFromAircraftId(id))
@@ -40,20 +51,23 @@ export function useAircraftPoll(
         lastGood.current = result.aircraft
         setAircraft(result.aircraft)
         setStatus('ok')
+        delayMs = POLL_MS
       } else if (result.status === 'limited') {
         setAircraft(lastGood.current)
         setStatus('limited')
+        delayMs = POLL_BACKOFF_MS
       } else {
         setAircraft(lastGood.current)
         setStatus(result.status)
+        delayMs = POLL_MS
       }
+      schedule(delayMs)
     }
 
     void run()
-    const id = window.setInterval(run, POLL_MS)
     return () => {
       cancelled = true
-      clearInterval(id)
+      if (timer != null) clearTimeout(timer)
     }
   }, [observer, live, pinAircraftIds.join('\0')])
 

@@ -14,15 +14,32 @@ export function spaceWeatherCacheKey(): string {
   return 'https://cache.overhead/space-weather'
 }
 
-/** NOAA JSON is a header row plus [time_tag, Kp, ...] rows. */
+function parseNoaaKpRow(row: unknown): SpaceWeatherPayload | null {
+  if (row && typeof row === 'object' && !Array.isArray(row)) {
+    const r = row as { time_tag?: string; Kp?: number; kp?: number }
+    const observedAt = r.time_tag ?? ''
+    const kp = Number(r.Kp ?? r.kp)
+    if (!observedAt || !Number.isFinite(kp)) return null
+    return { kp, observedAt }
+  }
+  if (Array.isArray(row) && row.length >= 2) {
+    const observedAt = String(row[0] ?? '')
+    if (observedAt === 'time_tag') return null
+    const kp = Number(row[1])
+    if (!observedAt || !Number.isFinite(kp)) return null
+    return { kp, observedAt }
+  }
+  return null
+}
+
+/** NOAA serves either an array of objects or legacy header + row arrays. */
 export function parseNoaaKpIndex(data: unknown): SpaceWeatherPayload | null {
-  if (!Array.isArray(data) || data.length < 2) return null
-  const last = data[data.length - 1]
-  if (!Array.isArray(last) || last.length < 2) return null
-  const observedAt = String(last[0] ?? '')
-  const kp = Number(last[1])
-  if (!observedAt || !Number.isFinite(kp)) return null
-  return { kp, observedAt }
+  if (!Array.isArray(data) || data.length === 0) return null
+  for (let i = data.length - 1; i >= 0; i--) {
+    const parsed = parseNoaaKpRow(data[i])
+    if (parsed) return parsed
+  }
+  return null
 }
 
 export async function handleSpaceWeather(cors: HeadersInit): Promise<Response> {
