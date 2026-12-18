@@ -4,6 +4,7 @@ import { useObservingConditions } from './data/useObservingConditions'
 import { useSpaceWeather } from './data/useSpaceWeather'
 import { useStarInfo } from './data/useStarInfo'
 import { CommandBar } from './hud/CommandBar'
+import { clampTimeMs, defaultScrubWindow, formatSimTimeLabel } from './hud/timeScrub'
 import { Inspector } from './hud/Inspector'
 import { SummaryStrip } from './hud/SummaryStrip'
 import { computeConstellationSegments, computePlanetsAndLuminaries, computeStars, sunAltitude } from './data/celestial'
@@ -60,8 +61,23 @@ export default function App() {
   const [pausedAt, setPausedAt] = useState(
     () => new Date(initialSettings.pausedAt ?? Date.now()),
   )
+  const [scrubWindow, setScrubWindow] = useState(() => {
+    const anchor = initialSettings.live ? Date.now() : Date.parse(initialSettings.pausedAt ?? '') || Date.now()
+    return defaultScrubWindow(anchor)
+  })
 
   const simTime = live ? new Date() : pausedAt
+
+  const applySimTime = (time: Date) => {
+    const ms = clampTimeMs(time.getTime(), scrubWindow.startMs, scrubWindow.endMs)
+    setPausedAt(new Date(ms))
+    setLive(false)
+  }
+
+  const resumeLive = () => {
+    setScrubWindow(defaultScrubWindow())
+    setLive(true)
+  }
   const {
     headingDeg,
     manualHeading,
@@ -197,7 +213,7 @@ export default function App() {
 
   const coords =
     observer != null
-      ? `${formatCoords(observer.lat, observer.lon)} · ${simTime.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`
+      ? `${formatCoords(observer.lat, observer.lon)} · ${formatSimTimeLabel(simTime)}`
       : 'Waiting for location…'
 
   return (
@@ -221,9 +237,18 @@ export default function App() {
         usingDeviceLocation={usingDeviceLocation}
         locationPinned={locationPinned}
         locationError={error}
+        simTime={simTime}
+        scrubWindowStartMs={scrubWindow.startMs}
+        scrubWindowEndMs={scrubWindow.endMs}
+        onApplySimTime={applySimTime}
+        onResumeLive={resumeLive}
         onLiveToggle={() =>
           setLive((v) => {
-            if (v) setPausedAt(new Date())
+            if (v) {
+              const now = Date.now()
+              setPausedAt(new Date(now))
+              setScrubWindow(defaultScrubWindow(now))
+            }
             return !v
           })
         }

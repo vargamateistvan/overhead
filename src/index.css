@@ -134,7 +134,7 @@
   }
 
   .hud-station-observer {
-    @apply max-w-[15.5rem] sm:max-w-[17.5rem] lg:max-w-xs;
+    @apply w-full max-w-[min(100%,21rem)] sm:max-w-[25rem] lg:max-w-[27rem];
   }
 
   .hud-layer-rail {
@@ -212,6 +212,35 @@
   .hud-field {
     @apply rounded-sm bg-black/40 px-2.5 py-1.5 text-[11px] text-dark-on-surface backdrop-blur-sm placeholder:text-dark-on-surface-variant/60;
     @apply focus:bg-black/55 focus:outline-none focus:ring-1 focus:ring-dark-primary/35;
+  }
+
+  .hud-time-range {
+    @apply w-full h-2 cursor-pointer appearance-none rounded-full bg-white/[0.08];
+  }
+
+  .hud-time-range:disabled {
+    @apply cursor-default opacity-45;
+  }
+
+  .hud-time-range::-webkit-slider-thumb {
+    @apply appearance-none h-3 w-3 rounded-full bg-dark-primary shadow-md shadow-black/30;
+  }
+
+  .hud-time-range::-moz-range-thumb {
+    @apply h-3 w-3 rounded-full border-0 bg-dark-primary shadow-md shadow-black/30;
+  }
+
+  .hud-time-step {
+    @apply rounded-sm px-1.5 py-0.5 font-mono text-[9px] leading-tight tabular-nums text-dark-on-surface-variant transition-colors;
+    @apply bg-white/[0.04] hover:bg-white/[0.08] hover:text-dark-on-surface;
+  }
+
+  .hud-time-step-active {
+    @apply bg-dark-primary/15 text-dark-primary hover:bg-dark-primary/20 hover:text-dark-primary;
+  }
+
+  .hud-time-step:disabled {
+    @apply opacity-70 cursor-default;
   }
 
   .hud-action-btn {
@@ -395,5 +424,17 @@
 
   html.night-vision .hud-toolbar-btn-live span.rounded-full {
     box-shadow: 0 0 8px color-mix(in srgb, var(--night-red) 85%, transparent);
+  }
+
+  html.night-vision .hud-time-range {
+    background: color-mix(in srgb, var(--night-red) 10%, black);
+  }
+
+  html.night-vision .hud-time-step {
+    background: color-mix(in srgb, var(--night-red) 6%, black);
+  }
+
+  html.night-vision .hud-time-step:hover {
+    background: color-mix(in srgb, var(--night-red) 14%, black);
   }
 }

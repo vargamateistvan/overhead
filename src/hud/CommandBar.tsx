@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { AppLayers, PlaceInfo, SatelliteTierFilter, ViewMode } from '../types'
+import { TimeScrubber } from './TimeScrubber'
 
 type Props = {
   place: PlaceInfo
@@ -14,6 +15,11 @@ type Props = {
   usingDeviceLocation: boolean
   locationPinned: boolean
   locationError: string | null
+  simTime: Date
+  scrubWindowStartMs: number
+  scrubWindowEndMs: number
+  onApplySimTime: (time: Date) => void
+  onResumeLive: () => void
   onLiveToggle: () => void
   onHudToggle: () => void
   onNightVisionToggle: () => void
@@ -42,6 +48,11 @@ export function CommandBar(props: Props) {
     usingDeviceLocation,
     locationPinned,
     locationError,
+    simTime,
+    scrubWindowStartMs,
+    scrubWindowEndMs,
+    onApplySimTime,
+    onResumeLive,
     onLiveToggle,
     onHudToggle,
     onNightVisionToggle,
@@ -175,6 +186,17 @@ export function CommandBar(props: Props) {
               ) : null}
             </div>
           </div>
+
+          {!showLocationForm && !needsLocationInput ? (
+            <TimeScrubber
+              live={live}
+              simTime={simTime}
+              windowStartMs={scrubWindowStartMs}
+              windowEndMs={scrubWindowEndMs}
+              onSimTime={onApplySimTime}
+              onResumeLive={onResumeLive}
+            />
+          ) : null}
 
           {showLocationForm ? (
             <LocationForm
