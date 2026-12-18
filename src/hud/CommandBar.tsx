@@ -59,10 +59,10 @@ export function CommandBar(props: Props) {
         : 'Manual'
 
   return (
-    <header className="hud-shell lg:flex-row lg:items-start lg:justify-between gap-2">
-      <article className="pointer-events-auto hud-station max-w-full sm:max-w-lg lg:max-w-xl">
+    <header className="hud-shell lg:flex-row lg:items-start lg:justify-between lg:gap-2">
+      <article className="pointer-events-auto hud-station lg:max-w-xl">
         <div className="flex flex-col gap-2 p-2 sm:p-2.5">
-          <div className="flex items-center justify-between gap-2 min-w-0">
+          <div className="flex flex-col gap-2 min-w-0 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2 min-w-0">
               <LocationSourceIcon
                 usingDeviceLocation={usingDeviceLocation}
@@ -77,7 +77,7 @@ export function CommandBar(props: Props) {
               </div>
             </div>
 
-            <div className="hud-toolbar shrink-0" role="toolbar" aria-label="View controls">
+            <div className="hud-toolbar self-start sm:shrink-0" role="toolbar" aria-label="View controls">
               <button
                 type="button"
                 onClick={onLiveToggle}
@@ -131,24 +131,26 @@ export function CommandBar(props: Props) {
             <h1 className="font-headline text-[15px] sm:text-base leading-tight font-semibold text-dark-on-surface truncate">
               {place.label}
             </h1>
-            <div className="flex items-stretch gap-1.5 min-w-0">
-              <p className="hud-coords-strip flex-1 min-w-0">{coords}</p>
-              {!needsLocationInput && !changeLocationOpen ? (
-                <button
-                  type="button"
-                  className="hud-ghost-btn shrink-0"
-                  onClick={() => setChangeLocationOpen(true)}
-                >
-                  <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
-                    tune
-                  </span>
-                  <span className="max-sm:sr-only">Change</span>
-                </button>
+            <div className="flex flex-col gap-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                <p className="hud-coords-strip min-w-0 flex-1">{coords}</p>
+                {!needsLocationInput && !changeLocationOpen ? (
+                  <button
+                    type="button"
+                    className="hud-ghost-btn shrink-0"
+                    onClick={() => setChangeLocationOpen(true)}
+                  >
+                    <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
+                      tune
+                    </span>
+                    Change
+                  </button>
+                ) : null}
+              </div>
+              {!showLocationForm && locationError ? (
+                <p className="text-[9px] text-dark-tertiary leading-snug">{locationError}</p>
               ) : null}
             </div>
-            {!showLocationForm && locationError ? (
-              <p className="text-[9px] text-dark-tertiary leading-snug">{locationError}</p>
-            ) : null}
           </div>
 
           {showLocationForm ? (
@@ -170,8 +172,11 @@ export function CommandBar(props: Props) {
       </article>
 
       {!hudHidden ? (
-        <nav aria-label="Sky layers" className="pointer-events-auto hud-layer-rail lg:max-w-[calc(100%-1rem)]">
-          <div className="flex flex-wrap items-center gap-1 p-2 sm:p-2.5">
+        <nav
+          aria-label="Sky layers"
+          className="pointer-events-auto hud-layer-rail lg:w-auto lg:max-w-[min(100%,42rem)]"
+        >
+          <div className="flex flex-wrap items-center gap-1.5 p-2 sm:p-2.5">
             <LayerChip
               layer="aircraft"
               label="Aircraft"
@@ -456,7 +461,7 @@ function LayerChip({
       <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
         {icon}
       </span>
-      <span>{label}</span>
+      <span className="hidden sm:inline">{label}</span>
     </button>
   )
 }

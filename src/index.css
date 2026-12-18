@@ -97,15 +97,16 @@
   }
 
   .hud-station {
-    @apply rounded-sm bg-dark-surface/75 backdrop-blur-lg shadow-lg shadow-black/30;
+    @apply w-full min-w-0 rounded-sm bg-dark-surface-container/95 shadow-lg shadow-black/40;
   }
 
   .hud-layer-rail {
-    @apply rounded-sm bg-dark-surface/70 backdrop-blur-lg shadow-lg shadow-black/25;
+    @apply w-full min-w-0 shrink-0 rounded-sm bg-dark-surface-container/95 shadow-lg shadow-black/35;
   }
 
   .hud-coords-strip {
-    @apply rounded-sm bg-black/35 px-2 py-1 font-mono text-[10px] leading-tight text-dark-on-surface-variant tabular-nums truncate;
+    @apply rounded-sm bg-black/50 px-2 py-1.5 font-mono text-[10px] leading-tight text-dark-on-surface-variant tabular-nums;
+    word-break: break-word;
   }
 
   .hud-ghost-btn {
@@ -192,8 +193,8 @@
   }
 
   .hud-layer-chip {
-    @apply inline-flex items-center gap-1 rounded-sm px-2 py-1 font-label text-[10px] leading-tight text-dark-on-surface-variant transition-colors;
-    @apply hover:bg-white/[0.04] hover:text-dark-on-surface;
+    @apply inline-flex items-center gap-1 rounded-sm bg-white/[0.04] px-2 py-1 font-label text-[10px] leading-tight text-dark-on-surface-variant transition-colors;
+    @apply hover:bg-white/[0.08] hover:text-dark-on-surface;
   }
 
   .hud-layer-chip-sky {
@@ -205,7 +206,7 @@
   }
 
   .hud-shell {
-    @apply pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col gap-1.5 p-2 sm:p-2.5;
+    @apply pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col gap-2 p-2 sm:p-2.5;
   }
 
   .glass-inset {
