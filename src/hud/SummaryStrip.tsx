@@ -10,43 +10,33 @@ export function SummaryStrip({ summary, issPassLine, catalogAge, aircraftStatus,
   if (hidden) return null
 
   return (
-    <footer className="relative z-20 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-gutter-md pointer-events-none">
-      <div className="pointer-events-auto glass-panel px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs max-w-xl">
-        <div className="flex flex-wrap items-center gap-gutter-md">
-          <LegendDot color="bg-dark-tertiary" label="Aircraft" />
-          <LegendDot color="bg-dark-secondary" label="Locked" />
-          <LegendDot color="bg-dark-primary" label="Planets & ISS" />
-          <span className="font-mono text-[12px] text-dark-on-surface tabular-nums">{summary}</span>
-        </div>
-        {issPassLine ? (
-          <p className="font-mono text-[12px] text-dark-primary tabular-nums">{issPassLine}</p>
-        ) : null}
-        {aircraftStatus ? (
-          <p className="font-mono text-[11px] text-dark-on-surface-variant">{aircraftStatus}</p>
-        ) : null}
-        {catalogAge ? (
-          <p className="font-mono text-[11px] text-dark-on-surface-variant">Catalog {catalogAge}</p>
-        ) : null}
-        <p className="text-[10px] text-dark-outline">
-          Aircraft via{' '}
-          <a href="https://www.adsb.lol/" className="text-dark-primary underline" target="_blank" rel="noreferrer">
-            adsb.lol
-          </a>{' '}
-          /{' '}
-          <a href="https://adsb.fi/" className="text-dark-primary underline" target="_blank" rel="noreferrer">
-            adsb.fi
-          </a>
-        </p>
+    <div className="pointer-events-auto glass-panel px-2 py-1.5 flex flex-col gap-0.5 max-w-md">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+        <LegendDot color="bg-dark-tertiary" label="Ac" />
+        <LegendDot color="bg-dark-secondary" label="Lock" />
+        <LegendDot color="bg-dark-primary" label="Sky" />
+        <span className="font-mono text-[10px] text-dark-on-surface tabular-nums">{summary}</span>
       </div>
-    </footer>
+      {issPassLine ? (
+        <p className="font-mono text-[10px] leading-tight text-dark-primary tabular-nums">{issPassLine}</p>
+      ) : null}
+      {aircraftStatus ? (
+        <p className="font-mono text-[9px] text-dark-on-surface-variant">{aircraftStatus}</p>
+      ) : null}
+      {catalogAge ? (
+        <p className="hidden sm:block font-mono text-[9px] text-dark-on-surface-variant/80">
+          Catalog {catalogAge}
+        </p>
+      ) : null}
+    </div>
   )
 }
 
 function LegendDot({ color, label }: { color: string; label: string }) {
   return (
-    <span className="inline-flex items-center gap-gutter-xs">
-      <span className={`w-2.5 h-2.5 rounded-full ${color}`} />
-      <span className="font-label text-[12px] text-dark-on-surface-variant">{label}</span>
+    <span className="inline-flex items-center gap-1">
+      <span className={`w-1.5 h-1.5 rounded-full ${color}`} />
+      <span className="font-label text-[9px] text-dark-on-surface-variant">{label}</span>
     </span>
   )
 }

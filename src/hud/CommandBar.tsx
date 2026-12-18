@@ -44,23 +44,23 @@ export function CommandBar(props: Props) {
   } = props
 
   return (
-    <header className="relative z-20 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-gutter-md pointer-events-none">
-      <article className="pointer-events-auto glass-panel px-gutter-md py-gutter-sm flex flex-col sm:flex-row sm:items-center gap-gutter-md">
-        <div className="flex items-center gap-gutter-sm">
-          <span className="flex items-center justify-center w-8 h-8 rounded-md border border-dark-primary/20 bg-dark-primary/[0.06] text-dark-primary backdrop-blur-sm">
-            <span className="material-symbols-outlined text-[14px] leading-[20px]" aria-hidden="true">
+    <header className="hud-shell lg:flex-row lg:items-start lg:justify-between">
+      <article className="pointer-events-auto glass-panel px-2 py-1.5 flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2 max-w-full">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <span className="flex shrink-0 items-center justify-center w-6 h-6 rounded border border-dark-primary/20 bg-dark-primary/[0.06] text-dark-primary backdrop-blur-sm">
+            <span className="material-symbols-outlined text-[12px] leading-none" aria-hidden="true">
               radar
             </span>
           </span>
-          <div>
-            <h1 className="font-headline text-[15px] leading-[20px] font-semibold text-dark-on-surface">
+          <div className="min-w-0">
+            <h1 className="font-headline text-[12px] leading-tight font-semibold text-dark-on-surface truncate">
               {place.label}
             </h1>
-            <p className="font-mono text-[12px] leading-[15px] text-dark-on-surface-variant tabular-nums">
+            <p className="font-mono text-[10px] leading-tight text-dark-on-surface-variant tabular-nums truncate">
               {coords}
             </p>
             {locationError ? (
-              <p className="text-[11px] text-dark-tertiary mt-0.5">{locationError}</p>
+              <p className="text-[9px] text-dark-tertiary mt-0.5 truncate">{locationError}</p>
             ) : null}
           </div>
         </div>
@@ -77,11 +77,11 @@ export function CommandBar(props: Props) {
           <input
             name="place"
             placeholder="Search place"
-            className="glass-input min-w-[120px]"
+            className="glass-input min-w-[88px] max-w-[140px]"
           />
           <button
             type="button"
-            className="text-[11px] text-dark-primary underline"
+            className="text-[9px] text-dark-primary underline"
             onClick={() => {
               const lat = Number(prompt('Latitude'))
               const lon = Number(prompt('Longitude'))
@@ -92,29 +92,29 @@ export function CommandBar(props: Props) {
           </button>
         </form>
 
-        <div className="h-6 w-px bg-white/10 hidden sm:block" />
+        <div className="h-4 w-px bg-white/10 hidden sm:block" />
 
         <div className="flex items-center gap-gutter-xs flex-wrap">
           <button
             type="button"
             onClick={onLiveToggle}
-            className="glass-btn glass-btn-emerald gap-gutter-xs px-gutter-sm py-gutter-xs"
+            className="glass-btn glass-btn-emerald gap-1 px-2 py-0.5"
           >
             <span
-              className={`w-2 h-2 rounded-full ${live ? 'bg-dark-secondary' : 'bg-dark-outline'}`}
+              className={`w-1.5 h-1.5 rounded-full ${live ? 'bg-dark-secondary' : 'bg-dark-outline'}`}
             />
-            <span className="font-mono text-[12px] leading-[15px] tabular-nums">
+            <span className="font-mono text-[10px] leading-none tabular-nums">
               {live ? 'LIVE' : 'PAUSED'}
             </span>
           </button>
           <button
             type="button"
             onClick={onViewModeToggle}
-            className={`glass-btn gap-gutter-xs px-gutter-sm py-gutter-xs font-label text-[12px] ${
+            className={`glass-btn gap-1 px-2 py-0.5 font-label text-[10px] ${
               viewMode === 'aim' ? 'glass-btn-cyan' : ''
             }`}
           >
-            <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+            <span className="material-symbols-outlined text-[11px]" aria-hidden="true">
               explore
             </span>
             {viewMode === 'aim' ? 'Aim' : 'Overhead'}
@@ -123,7 +123,7 @@ export function CommandBar(props: Props) {
             <button
               type="button"
               onClick={onAimPermission}
-              className="text-[11px] text-dark-primary"
+              className="text-[9px] text-dark-primary"
             >
               Enable motion
             </button>
@@ -134,7 +134,7 @@ export function CommandBar(props: Props) {
             onClick={onHudToggle}
             className="glass-btn-icon"
           >
-            <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+            <span className="material-symbols-outlined text-[12px]" aria-hidden="true">
               {hudHidden ? 'fullscreen_exit' : 'fullscreen'}
             </span>
           </button>
@@ -144,7 +144,7 @@ export function CommandBar(props: Props) {
       {!hudHidden ? (
         <nav
           aria-label="Sky layers and altitude filters"
-          className="pointer-events-auto glass-panel flex flex-wrap items-center gap-gutter-xs p-gutter-xs"
+          className="pointer-events-auto glass-panel flex flex-wrap items-center gap-1 p-1 lg:max-w-[calc(100%-1rem)]"
         >
           <LayerChip
             layer="aircraft"
@@ -183,7 +183,7 @@ export function CommandBar(props: Props) {
             onClick={() => onLayerToggle('satellites')}
           />
 
-          <div className="hidden lg:block h-5 w-px bg-white/15 mx-gutter-xs" />
+          <div className="hidden lg:block h-4 w-px bg-white/15 mx-0.5" />
 
           {(['all', 'low', 'mid', 'high'] as AltFilter[]).map((f) => (
             <button
@@ -191,7 +191,7 @@ export function CommandBar(props: Props) {
               type="button"
               data-alt={f}
               onClick={() => onAltFilter(f)}
-              className={`glass-chip px-gutter-sm ${
+              className={`glass-chip ${
                 altFilter === f ? 'glass-chip-selected ring-1 ring-dark-primary/25' : ''
               }`}
             >

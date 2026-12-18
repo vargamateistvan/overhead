@@ -52,8 +52,8 @@ export function SkyDome({
   const showLabelsForAc = filteredAc.length <= 8
 
   return (
-    <main className="lg:absolute lg:inset-0 z-10 flex-1 flex items-center justify-center p-gutter-sm min-h-0">
-      <div className="relative w-full max-w-[min(983px,96vh)] aspect-square flex items-center justify-center">
+    <main className="flex h-full w-full items-center justify-center pointer-events-auto">
+      <div className="relative aspect-square size-[min(100dvw,100dvh)] max-h-[100dvh]">
         <svg
           viewBox="-470 -470 940 940"
           className="w-full h-full select-none touch-none"
@@ -111,7 +111,7 @@ export function SkyDome({
             </filter>
           </defs>
 
-          <circle cx={0} cy={0} r={416} fill="none" stroke="#22D3EE" strokeWidth={1} opacity={0.22} />
+          <circle cx={0} cy={0} r={416} fill="none" stroke="#22D3EE" strokeWidth={1.25} opacity={0.38} />
           <circle cx={0} cy={0} r={410} fill="url(#modern-dome-bg)" stroke="#1E293B" strokeWidth={1.5} />
 
           <DomeBezel />
