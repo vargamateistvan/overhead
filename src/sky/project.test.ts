@@ -7,7 +7,7 @@ import {
   isAboveHorizon,
   matchesAltFilter,
 } from './project'
-import { HORIZON_R } from './constants'
+import { HORIZON_R, elevationDegForRingRadius } from './constants'
 
 describe('altAzToSvg', () => {
   it('places zenith at origin', () => {
@@ -49,6 +49,14 @@ describe('aircraftElevationDeg', () => {
 describe('haversineDistanceM', () => {
   it('is zero for same point', () => {
     expect(haversineDistanceM(37.77, -122.42, 37.77, -122.42)).toBeCloseTo(0, 0)
+  })
+})
+
+describe('elevationDegForRingRadius', () => {
+  it('maps horizon radius to 0° and zenith to 90°', () => {
+    expect(elevationDegForRingRadius(HORIZON_R)).toBe(0)
+    expect(elevationDegForRingRadius(0)).toBe(90)
+    expect(elevationDegForRingRadius(205)).toBe(45)
   })
 })
 

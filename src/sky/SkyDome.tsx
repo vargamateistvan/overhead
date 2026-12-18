@@ -3,8 +3,9 @@ import type { AppLayers, ViewMode } from '../types'
 import { aircraftCallsign, aircraftSubtitle } from '../data/aircraft'
 import { CelestialBodyDefs, CelestialBodyGlyph } from './celestialGlyphs'
 import { CompassRose } from './CompassRose'
+import { DomeAxisLabels } from './DomeAxisLabels'
 import { DomeBezel } from './DomeBezel'
-import { HORIZON_R } from './constants'
+import { ALTITUDE_RING_RADII, HORIZON_R } from './constants'
 import type { AltFilter } from './project'
 import { aircraftDomeLabelPos, matchesAltFilter } from './project'
 
@@ -118,7 +119,7 @@ export function SkyDome({
           <DomeBezel />
 
           <g fill="none" stroke="#1E293B" strokeWidth={1} strokeDasharray="4 6">
-            {[342, 274, 205, 137, 68].map((r) => (
+            {ALTITUDE_RING_RADII.map((r) => (
               <circle key={r} cx={0} cy={0} r={r} />
             ))}
           </g>
@@ -127,6 +128,7 @@ export function SkyDome({
             <line x1={0} y1={-410} x2={0} y2={410} />
             <line x1={-410} y1={0} x2={410} y2={0} />
           </g>
+          {viewMode === 'overhead' ? <DomeAxisLabels /> : null}
           <circle cx={0} cy={0} r={8} fill="none" stroke="#22D3EE" strokeWidth={1} opacity={0.45} />
           <circle cx={0} cy={0} r={2} fill="#22D3EE" opacity={0.8} />
 
