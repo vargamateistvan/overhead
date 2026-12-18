@@ -65,20 +65,36 @@ export function SkyDome({
   onHeadingDrag,
 }: Props) {
   const daylight = sunAlt > 0
-  const { rootRef, surfaceProps, transform } = useDomeZoomSurface({
+  const {
+    rootRef,
+    surfaceRef,
+    domeSurfaceProps,
+    transform,
+    canPan,
+    isGrabbing,
+    consumeSelectSuppression,
+  } = useDomeZoomSurface({
     zoom,
     onZoomChange,
     onHeadingDrag: viewMode === 'overhead' ? onHeadingDrag : undefined,
   })
 
+  const pickTarget = (id: string) => {
+    if (consumeSelectSuppression()) return
+    onSelect(id)
+  }
+
   return (
     <main
       ref={rootRef}
       className="flex h-full w-full items-center justify-center overflow-hidden pointer-events-auto touch-none"
-      {...surfaceProps}
     >
       <div
-        className="relative aspect-square size-[min(100dvw,100dvh)] max-h-[100dvh] will-change-transform"
+        ref={surfaceRef}
+        {...domeSurfaceProps}
+        className={`relative aspect-square size-[min(100dvw,100dvh)] max-h-[100dvh] will-change-transform ${
+          canPan ? (isGrabbing ? 'cursor-grabbing' : 'cursor-grab') : ''
+        }`}
         style={{ transform }}
       >
         <svg
@@ -185,7 +201,7 @@ export function SkyDome({
                     key={star.id}
                     className="sky-target"
                     tabIndex={0}
-                    onClick={() => onSelect(star.id)}
+                    onClick={() => pickTarget(star.id)}
                     onKeyDown={(e) => e.key === 'Enter' && onSelect(star.id)}
                   >
                     <circle cx={pos.x} cy={pos.y} r={r} fill={selected ? '#F1F5F9' : '#94A3B8'} opacity={0.9} />
@@ -214,7 +230,7 @@ export function SkyDome({
                     key={p.id}
                     className="sky-target"
                     tabIndex={0}
-                    onClick={() => onSelect(p.id)}
+                    onClick={() => pickTarget(p.id)}
                     onKeyDown={(e) => e.key === 'Enter' && onSelect(p.id)}
                   >
                     <CelestialBodyGlyph target={p} x={pos.x} y={pos.y} selected={selected} />
@@ -269,7 +285,7 @@ export function SkyDome({
                 const labelDx = isIss ? 11 : isPrimary ? 9 : 5
                 const label = isPrimary || selected ? s.label : satelliteShortLabel(s.label)
                 return (
-                  <g key={s.id} className="sky-target" tabIndex={0} onClick={() => onSelect(s.id)}>
+                  <g key={s.id} className="sky-target" tabIndex={0} onClick={() => pickTarget(s.id)}>
                     {isIss ? (
                       <g transform={`translate(${pos.x}, ${pos.y}) rotate(20)`} filter="url(#glow-cyan)">
                         <rect x={-8} y={-1.5} width={16} height={3} fill={DOME_ACCENT_SOFT} rx={0.5} />
@@ -337,7 +353,7 @@ export function SkyDome({
                     key={ac.hex}
                     className="sky-target"
                     tabIndex={0}
-                    onClick={() => onSelect(id)}
+                    onClick={() => pickTarget(id)}
                   >
                     <line
                       x1={pos.x}

@@ -35,9 +35,13 @@ export function panForZoomAtFocal(
   }
 }
 
+export function isDomeZoomedForPan(zoom: number): boolean {
+  return zoom > DOME_ZOOM_DEFAULT + 1e-3
+}
+
 export function clampDomePan(pan: DomePan, zoom: number, domeSizePx: number): DomePan {
-  if (zoom <= 1) return DOME_PAN_DEFAULT
-  const max = Math.max(0, (domeSizePx * (zoom - 1)) / 2)
+  if (!isDomeZoomedForPan(zoom)) return DOME_PAN_DEFAULT
+  const max = Math.max(0, domeSizePx * (zoom - 1) * 0.55)
   return {
     x: Math.min(max, Math.max(-max, pan.x)),
     y: Math.min(max, Math.max(-max, pan.y)),

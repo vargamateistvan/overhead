@@ -4,6 +4,7 @@ import {
   clampDomeZoom,
   DOME_PAN_DEFAULT,
   DOME_ZOOM_DEFAULT,
+  isDomeZoomedForPan,
   panForZoomAtFocal,
   scaleDomeZoom,
   type DomePan,
@@ -23,6 +24,9 @@ type PinchGesture = {
   pan: DomePan
 }
 
+const PAN_CLICK_SUPPRESS_MS = 320
+const PAN_DRAG_THRESHOLD_PX = 5
+
 function viewportCenter(rect: DOMRect): { x: number; y: number } {
   return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
 }
@@ -34,6 +38,7 @@ function focalFromClient(rect: DOMRect, clientX: number, clientY: number): DomeP
 
 export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Options) {
   const rootRef = useRef<HTMLElement | null>(null)
+  const surfaceRef = useRef<HTMLDivElement | null>(null)
   const zoomRef = useRef(zoom)
   zoomRef.current = zoom
 
@@ -41,11 +46,17 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Option
   const panRef = useRef(pan)
   panRef.current = pan
 
+  const [isGrabbing, setIsGrabbing] = useState(false)
+
   const pointersRef = useRef(new Map<number, { x: number; y: number }>())
   const pinchRef = useRef<PinchGesture | null>(null)
   const endDragRef = useRef<(() => void) | null>(null)
   const surfaceZoomRef = useRef(false)
   const prevZoomPropRef = useRef(zoom)
+  const suppressSelectUntilRef = useRef(0)
+  const dragMovedRef = useRef(false)
+
+  const canPan = isDomeZoomedForPan(zoom)
 
   const domeSizePx = () => {
     const el = rootRef.current
@@ -62,7 +73,7 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Option
     const nextZoom = clampDomeZoom(newZoom)
     if (nextZoom === oldZoom) return
     surfaceZoomRef.current = true
-    if (nextZoom <= DOME_ZOOM_DEFAULT) {
+    if (!isDomeZoomedForPan(nextZoom)) {
       setPan(DOME_PAN_DEFAULT)
     } else {
       setPan((p) =>
@@ -75,6 +86,15 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Option
   const stopDrag = () => {
     endDragRef.current?.()
     endDragRef.current = null
+    setIsGrabbing(false)
+  }
+
+  const consumeSelectSuppression = (): boolean => {
+    if (Date.now() < suppressSelectUntilRef.current) {
+      suppressSelectUntilRef.current = 0
+      return true
+    }
+    return false
   }
 
   useEffect(() => {
@@ -86,7 +106,7 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Option
     if (prevZoomPropRef.current === zoom) return
     const oldZoom = prevZoomPropRef.current
     prevZoomPropRef.current = zoom
-    if (zoom <= DOME_ZOOM_DEFAULT) {
+    if (!isDomeZoomedForPan(zoom)) {
       setPan(DOME_PAN_DEFAULT)
       return
     }
@@ -111,9 +131,10 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Option
     return () => el.removeEventListener('wheel', onWheel)
   }, [onZoomChange])
 
-  const onPointerDown = (e: ReactPointerEvent) => {
+  const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return
     pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    dragMovedRef.current = false
 
     if (pointersRef.current.size === 2) {
       stopDrag()
@@ -127,15 +148,32 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Option
     }
 
     stopDrag()
-    let lastX = e.clientX
-    let lastY = e.clientY
-    const panDrag = zoomRef.current > DOME_ZOOM_DEFAULT
-    const canRotate = Boolean(onHeadingDrag) && !panDrag
+    const panDrag = isDomeZoomedForPan(zoomRef.current)
+    const rotateDrag = Boolean(onHeadingDrag) && !panDrag
+    if (!panDrag && !rotateDrag) return
 
-    if (!panDrag && !canRotate) return
+    const pointerId = e.pointerId
+    const downX = e.clientX
+    const downY = e.clientY
+    let lastX = downX
+    let lastY = downY
+    let dragging = false
 
     const onMove = (ev: PointerEvent) => {
       if (pointersRef.current.size > 1) return
+      if (!dragging) {
+        if (Math.hypot(ev.clientX - downX, ev.clientY - downY) < PAN_DRAG_THRESHOLD_PX) return
+        dragging = true
+        dragMovedRef.current = true
+        try {
+          surfaceRef.current?.setPointerCapture(pointerId)
+        } catch {
+          /* ignore */
+        }
+        if (panDrag) setIsGrabbing(true)
+        lastX = ev.clientX
+        lastY = ev.clientY
+      }
       const dx = ev.clientX - lastX
       const dy = ev.clientY - lastY
       lastX = ev.clientX
@@ -148,6 +186,14 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Option
     }
     const onUp = (ev: PointerEvent) => {
       pointersRef.current.delete(ev.pointerId)
+      if (dragMovedRef.current) {
+        suppressSelectUntilRef.current = Date.now() + PAN_CLICK_SUPPRESS_MS
+      }
+      try {
+        surfaceRef.current?.releasePointerCapture(pointerId)
+      } catch {
+        /* ignore */
+      }
       stopDrag()
     }
 
@@ -161,7 +207,7 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Option
     }
   }
 
-  const onPointerMove = (e: ReactPointerEvent) => {
+  const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     const prev = pointersRef.current.get(e.pointerId)
     if (!prev) return
     pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
@@ -180,7 +226,7 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Option
 
     const nextZoom = clampDomeZoom((pinch.zoom * distance) / pinch.distance)
     surfaceZoomRef.current = true
-    if (nextZoom <= DOME_ZOOM_DEFAULT) {
+    if (!isDomeZoomedForPan(nextZoom)) {
       setPan(DOME_PAN_DEFAULT)
     } else {
       setPan(
@@ -194,7 +240,7 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Option
     onZoomChange(nextZoom)
   }
 
-  const onPointerUp = (e: ReactPointerEvent) => {
+  const onPointerUp = (e: ReactPointerEvent<HTMLDivElement>) => {
     pointersRef.current.delete(e.pointerId)
     if (pointersRef.current.size < 2) pinchRef.current = null
     if (pointersRef.current.size === 0) stopDrag()
@@ -202,7 +248,11 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Option
 
   return {
     rootRef,
-    surfaceProps: {
+    surfaceRef,
+    canPan,
+    isGrabbing,
+    consumeSelectSuppression,
+    domeSurfaceProps: {
       onPointerDown,
       onPointerMove,
       onPointerUp,
