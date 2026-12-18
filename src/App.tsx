@@ -18,6 +18,7 @@ import { filterSatellitesByTier } from './data/satellites'
 import { useSatellites } from './data/useSatellites'
 import { useGeolocation } from './sensors/useGeolocation'
 import { useOrientation } from './sensors/useOrientation'
+import { CoffeeWidget } from './CoffeeWidget'
 import { SkyDome } from './sky/SkyDome'
 import { formatAzEl } from './sky/project'
 import { useSkyProjection } from './sky/useSkyProjection'
@@ -171,6 +172,7 @@ export default function App() {
 
   return (
     <div className="relative h-dvh w-full overflow-hidden bg-[radial-gradient(circle_at_50%_50%,rgb(14_20_32/0.22)_0%,rgb(6_9_14/0.55)_62%,rgb(2_4_8/0.94)_100%)]">
+      <CoffeeWidget />
       <CommandBar
         place={place}
         coords={coords}
