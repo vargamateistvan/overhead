@@ -14,3 +14,32 @@ export function stepDomeZoom(current: number, delta: number): number {
 export function scaleDomeZoom(current: number, factor: number): number {
   return clampDomeZoom(Math.round(current * factor * 100) / 100)
 }
+
+export type DomePan = { x: number; y: number }
+
+export const DOME_PAN_DEFAULT: DomePan = { x: 0, y: 0 }
+
+/** Keep `focal` (px from viewport center) fixed while zoom changes. */
+export function panForZoomAtFocal(
+  pan: DomePan,
+  oldZoom: number,
+  newZoom: number,
+  focalX: number,
+  focalY: number,
+): DomePan {
+  if (oldZoom === newZoom) return pan
+  const ratio = newZoom / oldZoom
+  return {
+    x: focalX - (focalX - pan.x) * ratio,
+    y: focalY - (focalY - pan.y) * ratio,
+  }
+}
+
+export function clampDomePan(pan: DomePan, zoom: number, domeSizePx: number): DomePan {
+  if (zoom <= 1) return DOME_PAN_DEFAULT
+  const max = Math.max(0, (domeSizePx * (zoom - 1)) / 2)
+  return {
+    x: Math.min(max, Math.max(-max, pan.x)),
+    y: Math.min(max, Math.max(-max, pan.y)),
+  }
+}

@@ -65,7 +65,7 @@ export function SkyDome({
   onHeadingDrag,
 }: Props) {
   const daylight = sunAlt > 0
-  const { rootRef, surfaceProps } = useDomeZoomSurface({
+  const { rootRef, surfaceProps, transform } = useDomeZoomSurface({
     zoom,
     onZoomChange,
     onHeadingDrag: viewMode === 'overhead' ? onHeadingDrag : undefined,
@@ -79,7 +79,7 @@ export function SkyDome({
     >
       <div
         className="relative aspect-square size-[min(100dvw,100dvh)] max-h-[100dvh] will-change-transform"
-        style={{ transform: `scale(${zoom})` }}
+        style={{ transform }}
       >
         <svg
           viewBox="-470 -470 940 940"
