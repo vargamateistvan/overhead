@@ -456,7 +456,7 @@ function satelliteLayerLabelCompact(on: boolean, tier: SatelliteTierFilter): str
 }
 
 function satelliteLayerAria(on: boolean, tier: SatelliteTierFilter): string {
-  if (!on) return 'Satellites off. Activate to show all satellites.'
+  if (!on) return 'Satellites off. Activate to show bright satellites.'
   const tierName = tier === 'primary' ? 'bright only' : tier === 'minor' ? 'small only' : 'all'
   return `Satellites on, ${tierName}. Click to change filter.`
 }

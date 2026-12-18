@@ -51,7 +51,7 @@ export default function App() {
     planets: true,
     satellites: true,
   })
-  const [satelliteFilter, setSatelliteFilter] = useState<SatelliteTierFilter>('all')
+  const [satelliteFilter, setSatelliteFilter] = useState<SatelliteTierFilter>('primary')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [lockedId, setLockedId] = useState<string | null>(null)
   const [pausedAt] = useState(() => new Date())
@@ -74,19 +74,19 @@ export default function App() {
   const cycleSatelliteLayer = () => {
     if (!layers.satellites) {
       setLayers((l) => ({ ...l, satellites: true }))
-      setSatelliteFilter('all')
-      return
-    }
-    if (satelliteFilter === 'all') {
       setSatelliteFilter('primary')
       return
     }
     if (satelliteFilter === 'primary') {
+      setSatelliteFilter('all')
+      return
+    }
+    if (satelliteFilter === 'all') {
       setSatelliteFilter('minor')
       return
     }
     setLayers((l) => ({ ...l, satellites: false }))
-    setSatelliteFilter('all')
+    setSatelliteFilter('primary')
   }
   const aircraftPinIds = useMemo(() => {
     const ids = [selectedId, lockedId].filter((id): id is string => Boolean(id?.startsWith('ac-')))
