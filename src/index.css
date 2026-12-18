@@ -83,3 +83,67 @@
     animation: none;
   }
 }
+
+@layer components {
+  .glass-panel {
+    @apply rounded-lg border border-white/10 bg-white/[0.04] backdrop-blur-xl shadow-lg shadow-black/20;
+  }
+
+  .glass-inset {
+    @apply rounded-md border border-white/[0.08] bg-white/[0.02] backdrop-blur-md;
+  }
+
+  .glass-btn {
+    @apply inline-flex items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-dark-on-surface-variant backdrop-blur-sm transition-colors;
+    @apply hover:bg-white/[0.07] hover:text-dark-on-surface hover:border-white/20;
+  }
+
+  .glass-btn-icon {
+    @apply inline-flex items-center justify-center h-8 w-8 rounded-full border border-white/10 bg-white/[0.03] text-dark-on-surface-variant backdrop-blur-sm transition-colors;
+    @apply hover:bg-white/[0.07] hover:text-dark-on-surface hover:border-white/20;
+  }
+
+  .glass-btn-cyan {
+    @apply border-dark-primary/20 bg-dark-primary/[0.06] text-dark-primary;
+    @apply hover:bg-dark-primary/10 hover:border-dark-primary/30;
+  }
+
+  .glass-btn-emerald {
+    @apply border-dark-secondary/20 bg-dark-secondary/[0.06] text-dark-secondary;
+    @apply hover:bg-dark-secondary/10 hover:border-dark-secondary/30;
+  }
+
+  .glass-btn-amber {
+    @apply border-dark-tertiary/20 bg-dark-tertiary/[0.06] text-dark-tertiary;
+    @apply hover:bg-dark-tertiary/10 hover:border-dark-tertiary/30;
+  }
+
+  .glass-chip {
+    @apply inline-flex items-center gap-gutter-xs rounded-full border border-white/10 bg-transparent px-gutter-md py-gutter-xs font-label text-[12px] text-dark-on-surface-variant backdrop-blur-sm transition-colors;
+    @apply hover:bg-white/[0.05] hover:text-dark-on-surface;
+  }
+
+  .glass-chip-on-cyan {
+    @apply border-dark-primary/25 bg-dark-primary/[0.05] text-dark-primary;
+    @apply hover:bg-dark-primary/[0.08];
+  }
+
+  .glass-chip-on-emerald {
+    @apply border-dark-secondary/25 bg-dark-secondary/[0.05] text-dark-secondary;
+    @apply hover:bg-dark-secondary/[0.08];
+  }
+
+  .glass-chip-on-amber {
+    @apply border-dark-tertiary/25 bg-dark-tertiary/[0.05] text-dark-tertiary;
+    @apply hover:bg-dark-tertiary/[0.08];
+  }
+
+  .glass-chip-selected {
+    @apply border-white/20 bg-white/[0.08] text-dark-on-surface;
+  }
+
+  .glass-input {
+    @apply rounded-full border border-white/10 bg-white/[0.03] px-gutter-sm py-gutter-xs text-[12px] text-dark-on-surface backdrop-blur-sm placeholder:text-dark-on-surface-variant/70;
+    @apply focus:border-dark-primary/35 focus:bg-white/[0.05] focus:outline-none;
+  }
+}

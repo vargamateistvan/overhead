@@ -107,7 +107,7 @@ export default function App() {
       : 'Waiting for location…'
 
   return (
-    <div className="relative min-h-dvh w-full overflow-hidden flex flex-col justify-between p-gutter-md lg:p-gutter-lg gap-gutter-md bg-[radial-gradient(circle_at_50%_50%,#0D1B38_0%,#050914_65%,#03050C_100%)]">
+    <div className="relative min-h-dvh w-full overflow-hidden flex flex-col justify-between p-gutter-md lg:p-gutter-lg gap-gutter-md bg-[radial-gradient(circle_at_50%_40%,rgb(13_27_56/0.45)_0%,rgb(5_9_20/0.35)_55%,rgb(3_5_12/0.85)_100%)]">
       <CommandBar
         place={place}
         coords={coords}

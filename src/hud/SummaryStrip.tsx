@@ -11,7 +11,7 @@ export function SummaryStrip({ summary, issPassLine, catalogAge, aircraftStatus,
 
   return (
     <footer className="relative z-20 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-gutter-md pointer-events-none">
-      <div className="pointer-events-auto rounded-lg bg-dark-surface-container-low/30 backdrop-blur-md border border-white/15 px-gutter-md py-gutter-sm shadow-2xl flex flex-col gap-gutter-xs max-w-xl">
+      <div className="pointer-events-auto glass-panel px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs max-w-xl">
         <div className="flex flex-wrap items-center gap-gutter-md">
           <LegendDot color="bg-dark-tertiary" label="Aircraft" />
           <LegendDot color="bg-dark-secondary" label="Locked" />
