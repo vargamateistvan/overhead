@@ -17,8 +17,8 @@ jobs:
       - name: Download CelesTrak OMM groups
         run: |
           mkdir -p public/catalog
-          curl -sL "https://celestrak.org/NORAD/elements/gp.php?GROUP=stations&FORMAT=json" -o public/catalog/stations.json
-          curl -sL "https://celestrak.org/NORAD/elements/gp.php?GROUP=visual&FORMAT=json" -o public/catalog/visual.json
+          curl -fsSL "https://celestrak.org/NORAD/elements/gp.php?GROUP=stations&FORMAT=json" -o public/catalog/stations.json
+          curl -fsSL "https://celestrak.org/NORAD/elements/gp.php?GROUP=visual&FORMAT=json" -o public/catalog/visual.json
           node scripts/merge-catalog.mjs
 
       - name: Commit catalog if changed

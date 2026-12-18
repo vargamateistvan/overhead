@@ -1,4 +1,8 @@
 import { useMemo, useState } from 'react'
+import { formatAuroraLine } from './data/spaceWeather'
+import { useObservingConditions } from './data/useObservingConditions'
+import { useSpaceWeather } from './data/useSpaceWeather'
+import { useStarInfo } from './data/useStarInfo'
 import { CommandBar } from './hud/CommandBar'
 import { Inspector } from './hud/Inspector'
 import { SummaryStrip } from './hud/SummaryStrip'
@@ -8,6 +12,7 @@ import {
   aircraftSpeedLabel,
   aircraftSubtitle,
 } from './data/aircraft'
+import { formatCatalogAgeLine } from './data/catalogFreshness'
 import { useAircraftPoll } from './data/useAircraftPoll'
 import { useSatellites } from './data/useSatellites'
 import { useGeolocation } from './sensors/useGeolocation'
@@ -55,7 +60,11 @@ export default function App() {
     useOrientation(viewMode)
   const project = useSkyProjection(viewMode, headingDeg, boresight)
 
-  const { targets: satTargets, catalogMeta, issPassLine } = useSatellites(observer, simTime, live)
+  const { targets: satTargets, catalogMeta, catalogStale, issPassLine } = useSatellites(
+    observer,
+    simTime,
+    live,
+  )
   const aircraftPinIds = useMemo(() => {
     const ids = [selectedId, lockedId].filter((id): id is string => Boolean(id?.startsWith('ac-')))
     return [...new Set(ids)]
@@ -81,6 +90,11 @@ export default function App() {
   )
 
   const sunAlt = observer ? sunAltitude(observer, simTime) : -90
+
+  const { conditionsLine } = useObservingConditions(observer, live)
+  const spaceWeather = useSpaceWeather(live)
+  const spaceWeatherLine =
+    observer != null ? formatAuroraLine(spaceWeather, observer.lat, sunAlt) : null
 
   const aircraftTargets: SkyTarget[] = useMemo(
     () =>
@@ -115,14 +129,18 @@ export default function App() {
   const effectiveSelected = lockedId ?? selectedId
   const inspectorTarget = effectiveSelected ? targetById.get(effectiveSelected) ?? null : null
 
+  const selectedHip = inspectorTarget?.kind === 'star' ? inspectorTarget.hip : null
+  const { catalogDetails, status: starCatalogStatus } = useStarInfo(selectedHip)
+
   const planetCount = planets.filter((p) => p.kind === 'planet').length
   const summary = `${aircraft.length} flights · ${planetCount} planets`
 
-  const catalogAge = catalogMeta?.fetchedAt
-    ? new Date(catalogMeta.fetchedAt).toLocaleString()
-    : catalogMeta?.stale
-      ? 'unavailable (stale)'
-      : null
+  const catalogAge =
+    catalogMeta?.stale === true
+      ? 'unavailable'
+      : catalogMeta?.fetchedAt
+        ? formatCatalogAgeLine(catalogMeta.fetchedAt)
+        : null
 
   const coords =
     observer != null
@@ -181,6 +199,9 @@ export default function App() {
           summary={summary}
           issPassLine={issPassLine}
           catalogAge={catalogAge}
+          catalogStale={catalogStale}
+          conditionsLine={conditionsLine ?? undefined}
+          spaceWeatherLine={spaceWeatherLine ?? undefined}
           aircraftStatus={
             acStatus === 'limited' || acStatus === 'error' ? acMessage : undefined
           }
@@ -189,6 +210,8 @@ export default function App() {
           <Inspector
             target={inspectorTarget}
             locked={lockedId != null && lockedId === effectiveSelected}
+            extraDetails={catalogDetails.length > 0 ? catalogDetails : undefined}
+            catalogLoading={starCatalogStatus === 'loading'}
             onClose={() => {
               setSelectedId(null)
               setLockedId(null)

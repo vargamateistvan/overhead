@@ -160,6 +160,7 @@ export function computeStars(observer: AppObserver, date: Date): SkyTarget[] {
     out.push({
       id: `star-${star.id}`,
       kind: 'star',
+      hip: star.hip,
       label: name,
       azimuthDeg: hor.azimuth,
       elevationDeg: hor.altitude,

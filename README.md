@@ -9,11 +9,11 @@ yarn
 yarn dev
 ```
 
-Copy [`.env.example`](.env.example) to `.env.local` and set `VITE_ADSB_PROXY` to your Cloudflare Worker URL for live aircraft.
+Copy [`.env.example`](.env.example) to `.env.local` and set `VITE_ADSB_PROXY` to your Cloudflare Worker URL (aircraft, cloud seeing, space weather, and SIMBAD star facts).
 
-## Aircraft proxy (Cloudflare Worker)
+## API proxy (Cloudflare Worker)
 
-ADSB feeds do not send CORS headers. See [`proxy/README.md`](proxy/README.md). Local dev:
+Upstream APIs lack browser CORS or should be cached at the edge. See [`proxy/README.md`](proxy/README.md). Local dev:
 
 ```bash
 cd proxy && yarn install && yarn dev

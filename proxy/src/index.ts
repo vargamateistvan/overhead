@@ -1,10 +1,8 @@
-import {
-  aircraftCacheKey,
-  CACHE_TTL_SECONDS,
-  clampNum,
-  fetchAircraftUpstream,
-} from './aircraft'
 import { corsHeaders, parseAllowedOrigins } from './cors'
+import { handleAircraft } from './routes/aircraftRoute'
+import { handleConditions } from './routes/conditions'
+import { handleSpaceWeather } from './routes/spaceWeather'
+import { handleStarInfo } from './routes/starInfo'
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -18,37 +16,21 @@ export default {
       return new Response(null, { status: 204, headers: cors })
     }
 
-    if (request.method !== 'GET' || url.pathname !== '/aircraft') {
+    if (request.method !== 'GET') {
       return new Response('Not found', { status: 404, headers: cors })
     }
 
-    const lat = clampNum(url.searchParams.get('lat'), -90, 90)
-    const lon = clampNum(url.searchParams.get('lon'), -180, 180)
-    const dist = clampNum(url.searchParams.get('dist') ?? '150', 1, 250)
-    if (lat == null || lon == null || dist == null) {
-      return new Response('Invalid parameters', { status: 400, headers: cors })
+    switch (url.pathname) {
+      case '/aircraft':
+        return handleAircraft(url, cors, env.ADSB_LOL_API_KEY)
+      case '/conditions':
+        return handleConditions(url, cors)
+      case '/space-weather':
+        return handleSpaceWeather(cors)
+      case '/star-info':
+        return handleStarInfo(url, cors)
+      default:
+        return new Response('Not found', { status: 404, headers: cors })
     }
-
-    const cacheKey = aircraftCacheKey(lat, lon, dist)
-    const cached = await caches.default.match(cacheKey)
-    if (cached) {
-      const headers = new Headers(cached.headers)
-      for (const [k, v] of Object.entries(cors)) headers.set(k, v)
-      return new Response(cached.body, { status: cached.status, headers })
-    }
-
-    const upstream = await fetchAircraftUpstream(lat, lon, dist, env.ADSB_LOL_API_KEY)
-    const headers = new Headers(upstream.headers)
-    for (const [k, v] of Object.entries(cors)) headers.set(k, v)
-
-    const response = new Response(upstream.body, { status: upstream.status, headers })
-
-    if (upstream.ok) {
-      const toCache = response.clone()
-      toCache.headers.set('Cache-Control', `max-age=${CACHE_TTL_SECONDS}`)
-      await caches.default.put(cacheKey, toCache)
-    }
-
-    return response
   },
 }

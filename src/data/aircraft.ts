@@ -19,7 +19,7 @@ type AdsbAc = {
 
 type AdsbResponse = { ac?: AdsbAc[]; msg?: string; now?: number }
 
-const PROXY = import.meta.env.VITE_ADSB_PROXY as string | undefined
+import { proxyBaseUrl } from './proxyBase'
 
 /** Poll radius — smaller than API max so the dome stays readable. */
 export const AIRCRAFT_FETCH_RADIUS_NM = 50
@@ -71,11 +71,12 @@ export async function fetchAircraft(
   distNm = AIRCRAFT_FETCH_RADIUS_NM,
   pinHexes: string[] = [],
 ): Promise<{ aircraft: AircraftState[]; status: AircraftFeedStatus; message?: string }> {
-  if (!PROXY?.trim()) {
+  const proxy = proxyBaseUrl()
+  if (!proxy) {
     return { aircraft: [], status: 'error', message: 'Set VITE_ADSB_PROXY to your Worker URL' }
   }
 
-  const url = new URL('/aircraft', PROXY.replace(/\/$/, ''))
+  const url = new URL('/aircraft', `${proxy}/`)
   url.searchParams.set('lat', observer.lat.toFixed(4))
   url.searchParams.set('lon', observer.lon.toFixed(4))
   url.searchParams.set('dist', String(distNm))

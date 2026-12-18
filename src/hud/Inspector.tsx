@@ -3,13 +3,23 @@ import type { SkyTarget } from '../types'
 type Props = {
   target: SkyTarget | null
   locked: boolean
+  extraDetails?: { label: string; value: string }[]
+  catalogLoading?: boolean
   onClose: () => void
   onLockToggle: () => void
 }
 
-export function Inspector({ target, locked, onClose, onLockToggle }: Props) {
+export function Inspector({
+  target,
+  locked,
+  extraDetails,
+  catalogLoading,
+  onClose,
+  onLockToggle,
+}: Props) {
   if (!target) return null
 
+  const mergedDetails = [...(target.details ?? []), ...(extraDetails ?? [])]
   const isAircraft = target.kind === 'aircraft'
   const isCelestial =
     target.kind === 'planet' || target.kind === 'moon' || target.kind === 'sun' || target.kind === 'star'
@@ -83,13 +93,16 @@ export function Inspector({ target, locked, onClose, onLockToggle }: Props) {
         </div>
       </div>
 
-      {target.details && target.details.length > 0 ? (
+      {catalogLoading ? (
+        <p className="font-body text-[10px] text-dark-on-surface-variant">Loading catalog…</p>
+      ) : null}
+      {mergedDetails.length > 0 ? (
         <div
           className={`glass-scroll grid gap-1 max-h-[9.5rem] overflow-y-auto overscroll-contain ${
             isCelestial ? 'grid-cols-1' : 'grid-cols-2'
           }`}
         >
-          {target.details.map((row) => (
+          {mergedDetails.map((row) => (
             <div key={row.label} className="glass-inset px-1.5 py-1 flex items-baseline justify-between gap-2">
               <span className="font-label text-[9px] leading-tight font-medium text-dark-on-surface-variant shrink-0">
                 {row.label}

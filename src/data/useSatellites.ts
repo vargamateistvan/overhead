@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Observer, SkyTarget } from '../types'
+import { isCatalogStale } from './catalogFreshness'
 import { formatAzEl } from '../sky/project'
 import SatelliteWorker from './satellite.worker?worker'
 
@@ -11,7 +12,12 @@ export function useSatellites(
   observer: Observer | null,
   simTime: Date,
   live: boolean,
-): { targets: SkyTarget[]; catalogMeta: CatalogMeta | null; issPassLine: string | null } {
+): {
+  targets: SkyTarget[]
+  catalogMeta: CatalogMeta | null
+  catalogStale: boolean
+  issPassLine: string | null
+} {
   const workerRef = useRef<Worker | null>(null)
   const [targets, setTargets] = useState<SkyTarget[]>([])
   const [catalogMeta, setCatalogMeta] = useState<CatalogMeta | null>(null)
@@ -102,5 +108,11 @@ export function useSatellites(
     return () => clearInterval(id)
   }, [live, observer])
 
-  return { targets, catalogMeta, issPassLine }
+  const catalogStale =
+    catalogMeta?.stale === true ||
+    (catalogMeta?.fetchedAt != null && catalogMeta.fetchedAt !== ''
+      ? isCatalogStale(catalogMeta.fetchedAt)
+      : true)
+
+  return { targets, catalogMeta, catalogStale, issPassLine }
 }

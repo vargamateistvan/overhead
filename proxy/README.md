@@ -1,6 +1,15 @@
-# Overhead ADSB proxy
+# Overhead API proxy
 
-Cloudflare Worker that exposes `GET /aircraft?lat=&lon=&dist=` with CORS for the [Overhead](https://github.com/) GitHub Pages app. It is not an open proxy: only the adsb.lol and adsb.fi aircraft-by-radius endpoints are called upstream.
+Cloudflare Worker with CORS for the static [Overhead](https://github.com/) app. It is not an open proxy: only fixed upstream URLs are called.
+
+| Route | Upstream | Cache TTL |
+|-------|----------|-----------|
+| `GET /aircraft?lat=&lon=&dist=` | adsb.lol, adsb.fi | ~15s |
+| `GET /conditions?lat=&lon=` | Open-Meteo forecast | ~30m |
+| `GET /space-weather` | NOAA SWPC planetary K-index | ~30m |
+| `GET /star-info?hip=` | SIMBAD `sim-id` JSON | ~24h |
+
+No extra API keys are required for conditions, space weather, or star info. Aircraft still benefits from optional `ADSB_LOL_API_KEY`.
 
 ## Setup
 

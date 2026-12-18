@@ -38,6 +38,8 @@ export interface SkyTarget {
   description?: string
   /** Extra inspector rows (type, distance, etc.). */
   details?: { label: string; value: string }[]
+  /** Hipparcos id for bright stars (SIMBAD lookup). */
+  hip?: number
   /** Aircraft track on map (deg, 0=north). */
   headingDeg?: number
   altFt?: number

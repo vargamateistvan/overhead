@@ -2,11 +2,23 @@ type Props = {
   summary: string
   issPassLine: string | null
   catalogAge: string | null
+  catalogStale?: boolean
+  conditionsLine?: string
+  spaceWeatherLine?: string
   aircraftStatus?: string
   hidden: boolean
 }
 
-export function SummaryStrip({ summary, issPassLine, catalogAge, aircraftStatus, hidden }: Props) {
+export function SummaryStrip({
+  summary,
+  issPassLine,
+  catalogAge,
+  catalogStale,
+  conditionsLine,
+  spaceWeatherLine,
+  aircraftStatus,
+  hidden,
+}: Props) {
   if (hidden) return null
 
   return (
@@ -22,12 +34,28 @@ export function SummaryStrip({ summary, issPassLine, catalogAge, aircraftStatus,
       {issPassLine ? (
         <p className="font-mono text-[10px] leading-tight text-dark-primary tabular-nums">{issPassLine}</p>
       ) : null}
+      {conditionsLine ? (
+        <p className="font-mono text-[10px] leading-tight text-dark-on-surface-variant">{conditionsLine}</p>
+      ) : null}
+      {spaceWeatherLine ? (
+        <p className="font-mono text-[10px] leading-tight text-dark-secondary tabular-nums">
+          {spaceWeatherLine}
+        </p>
+      ) : null}
       {aircraftStatus ? (
         <p className="font-mono text-[9px] text-dark-on-surface-variant">{aircraftStatus}</p>
       ) : null}
       {catalogAge ? (
-        <p className="hidden sm:block font-mono text-[9px] text-dark-on-surface-variant/80">
-          Catalog {catalogAge}
+        <p
+          className={`hidden sm:block font-mono text-[9px] tabular-nums ${
+            catalogStale
+              ? 'text-dark-tertiary'
+              : 'text-dark-on-surface-variant/80'
+          }`}
+        >
+          {catalogStale && !catalogAge.includes('unavailable')
+            ? catalogAge
+            : `Catalog ${catalogAge}`}
         </p>
       ) : null}
     </div>
