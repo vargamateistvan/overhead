@@ -4,8 +4,6 @@ const DEG = Math.PI / 180
 const EARTH_RADIUS_M = 6_371_000
 const FT_TO_M = 0.3048
 
-export type AltFilter = 'all' | 'low' | 'mid' | 'high'
-
 export function altAzToSvg(azimuthDeg: number, elevationDeg: number): { x: number; y: number } {
   const clampedEl = Math.max(0, Math.min(90, elevationDeg))
   const r = ((90 - clampedEl) / 90) * HORIZON_R
@@ -57,13 +55,6 @@ export function aircraftElevationDeg(
   const acAltM = aircraftAltFt * FT_TO_M
   const dv = acAltM - observerAltM
   return (Math.atan2(dv, horizontalDistanceM) / DEG)
-}
-
-export function matchesAltFilter(altFt: number, filter: AltFilter): boolean {
-  if (filter === 'low') return altFt < 5000
-  if (filter === 'mid') return altFt >= 5000 && altFt <= 20_000
-  if (filter === 'high') return altFt > 20_000
-  return true
 }
 
 export function formatAzEl(azimuthDeg: number, elevationDeg: number): string {

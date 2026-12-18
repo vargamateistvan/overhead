@@ -5,7 +5,6 @@ import {
   aircraftElevationDeg,
   haversineDistanceM,
   isAboveHorizon,
-  matchesAltFilter,
 } from './project'
 import { HORIZON_R, elevationDegForRingRadius } from './constants'
 
@@ -26,15 +25,6 @@ describe('isAboveHorizon', () => {
   it('culls below horizon', () => {
     expect(isAboveHorizon(0)).toBe(false)
     expect(isAboveHorizon(0.1)).toBe(true)
-  })
-})
-
-describe('matchesAltFilter', () => {
-  it('filters altitude buckets', () => {
-    expect(matchesAltFilter(4000, 'low')).toBe(true)
-    expect(matchesAltFilter(10000, 'mid')).toBe(true)
-    expect(matchesAltFilter(30000, 'high')).toBe(true)
-    expect(matchesAltFilter(30000, 'low')).toBe(false)
   })
 })
 

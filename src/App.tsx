@@ -19,7 +19,6 @@ import { useGeolocation } from './sensors/useGeolocation'
 import { useOrientation } from './sensors/useOrientation'
 import { SkyDome } from './sky/SkyDome'
 import { formatAzEl } from './sky/project'
-import type { AltFilter } from './sky/project'
 import { useSkyProjection } from './sky/useSkyProjection'
 import type { AppLayers, SkyTarget, ViewMode } from './types'
 
@@ -50,7 +49,6 @@ export default function App() {
     planets: true,
     satellites: true,
   })
-  const [altFilter, setAltFilter] = useState<AltFilter>('all')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [lockedId, setLockedId] = useState<string | null>(null)
   const [pausedAt] = useState(() => new Date())
@@ -148,14 +146,13 @@ export default function App() {
       : 'Waiting for location…'
 
   return (
-    <div className="relative h-dvh w-full overflow-hidden bg-[radial-gradient(circle_at_50%_50%,rgb(8_14_28/0.15)_0%,rgb(3_5_12/0.45)_65%,rgb(2_4_10/0.88)_100%)]">
+    <div className="relative h-dvh w-full overflow-hidden bg-[radial-gradient(circle_at_50%_50%,rgb(14_20_32/0.22)_0%,rgb(6_9_14/0.55)_62%,rgb(2_4_8/0.94)_100%)]">
       <CommandBar
         place={place}
         coords={coords}
         live={live}
         hudHidden={hudHidden}
         layers={layers}
-        altFilter={altFilter}
         viewMode={viewMode}
         aimReady={needsPermission}
         needsLocationInput={observer == null}
@@ -165,7 +162,6 @@ export default function App() {
         onLiveToggle={() => setLive((v) => !v)}
         onHudToggle={() => setHudHidden((v) => !v)}
         onLayerToggle={(key) => setLayers((l) => ({ ...l, [key]: !l[key] }))}
-        onAltFilter={setAltFilter}
         onViewModeToggle={() => setViewMode((m) => (m === 'overhead' ? 'aim' : 'overhead'))}
         onAimPermission={() => void requestPermission()}
         onSearch={searchPlace}
@@ -176,7 +172,6 @@ export default function App() {
       <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
         <SkyDome
         layers={layers}
-        altFilter={altFilter}
         stars={stars}
         planets={planets}
         satellites={satTargets}

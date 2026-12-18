@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import type { AppLayers, ViewMode } from '../types'
-import type { AltFilter } from '../sky/project'
 import type { PlaceInfo } from '../types'
 
 type Props = {
@@ -9,7 +8,6 @@ type Props = {
   live: boolean
   hudHidden: boolean
   layers: AppLayers
-  altFilter: AltFilter
   viewMode: ViewMode
   aimReady: boolean
   needsLocationInput: boolean
@@ -19,7 +17,6 @@ type Props = {
   onLiveToggle: () => void
   onHudToggle: () => void
   onLayerToggle: (key: keyof AppLayers) => void
-  onAltFilter: (f: AltFilter) => void
   onViewModeToggle: () => void
   onAimPermission: () => void
   onSearch: (q: string) => Promise<boolean>
@@ -34,7 +31,6 @@ export function CommandBar(props: Props) {
     live,
     hudHidden,
     layers,
-    altFilter,
     viewMode,
     aimReady,
     needsLocationInput,
@@ -44,7 +40,6 @@ export function CommandBar(props: Props) {
     onLiveToggle,
     onHudToggle,
     onLayerToggle,
-    onAltFilter,
     onViewModeToggle,
     onAimPermission,
     onSearch,
@@ -57,58 +52,64 @@ export function CommandBar(props: Props) {
 
   return (
     <header className="hud-shell lg:flex-row lg:items-start lg:justify-between">
-      <article className="pointer-events-auto glass-panel px-2 py-1.5 flex flex-col gap-1.5 max-w-full">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
-          <div className="flex items-center gap-1.5 min-w-0 flex-1">
-            <span className="flex shrink-0 items-center justify-center w-6 h-6 rounded border border-dark-primary/20 bg-dark-primary/[0.06] text-dark-primary backdrop-blur-sm">
-              <span className="material-symbols-outlined text-[12px] leading-none" aria-hidden="true">
-                radar
-              </span>
-            </span>
-            <div className="min-w-0 flex-1">
-              <h1 className="font-headline text-[12px] leading-tight font-semibold text-dark-on-surface truncate flex items-center gap-1">
-                {usingDeviceLocation ? (
-                  <span
-                    className="material-symbols-outlined text-[11px] text-dark-secondary shrink-0"
-                    aria-hidden="true"
-                    title="Using device location"
-                  >
-                    my_location
-                  </span>
-                ) : locationPinned ? (
-                  <span
-                    className="material-symbols-outlined text-[11px] text-dark-tertiary shrink-0"
-                    aria-hidden="true"
-                    title="Custom location"
-                  >
-                    pin_drop
-                  </span>
+      <article className="pointer-events-auto glass-panel px-2 py-1.5 flex flex-col gap-1.5 max-w-full sm:max-w-xl">
+        <div className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:gap-2">
+          <div className="min-w-0 flex-1 flex flex-col gap-1.5">
+            <div className="flex items-start gap-2 min-w-0">
+              <LocationSourceIcon
+                usingDeviceLocation={usingDeviceLocation}
+                locationPinned={locationPinned}
+                locating={place.label === 'Locating…'}
+              />
+              <div className="min-w-0 flex-1">
+                <p className="location-field-label mb-0.5">Observer</p>
+                <h1 className="font-headline text-[13px] leading-tight font-semibold text-dark-on-surface truncate">
+                  {place.label}
+                </h1>
+                <p className="font-mono text-[10px] leading-tight text-dark-on-surface-variant tabular-nums truncate mt-0.5">
+                  {coords}
+                </p>
+                {!showLocationForm && locationError ? (
+                  <p className="text-[9px] text-dark-tertiary mt-1 leading-snug">{locationError}</p>
                 ) : null}
-                <span className="truncate">{place.label}</span>
-              </h1>
-              <p className="font-mono text-[10px] leading-tight text-dark-on-surface-variant tabular-nums truncate">
-                {coords}
-              </p>
-              {!showLocationForm && locationError ? (
-                <p className="text-[9px] text-dark-tertiary mt-0.5 truncate">{locationError}</p>
+              </div>
+              {!needsLocationInput && !changeLocationOpen ? (
+                <button
+                  type="button"
+                  className="glass-btn gap-1 px-2 py-0.5 font-label text-[9px] shrink-0"
+                  onClick={() => setChangeLocationOpen(true)}
+                >
+                  <span className="material-symbols-outlined text-[12px]" aria-hidden="true">
+                    edit_location
+                  </span>
+                  <span className="max-sm:sr-only">Change</span>
+                </button>
               ) : null}
             </div>
-            {!needsLocationInput && !changeLocationOpen ? (
-              <button
-                type="button"
-                className="glass-btn-icon shrink-0"
-                aria-label="Change location"
-                title="Change location"
-                onClick={() => setChangeLocationOpen(true)}
-              >
-                <span className="material-symbols-outlined text-[12px]" aria-hidden="true">
-                  edit_location
-                </span>
-              </button>
+
+            {showLocationForm ? (
+              <LocationForm
+                required={needsLocationInput}
+                canUseDeviceLocation={usingDeviceLocation || locationPinned}
+                usingDeviceLocation={usingDeviceLocation}
+                locationError={locationError}
+                onSearch={onSearch}
+                onManualCoords={onManualCoords}
+                onResumeDeviceLocation={() => {
+                  onResumeDeviceLocation()
+                  setChangeLocationOpen(false)
+                }}
+                onClose={needsLocationInput ? undefined : () => setChangeLocationOpen(false)}
+              />
             ) : null}
           </div>
 
-          <div className="flex items-center gap-gutter-xs flex-wrap sm:shrink-0">
+          <div
+            className="hidden sm:block w-px self-stretch min-h-[2.5rem] bg-white/10 shrink-0"
+            aria-hidden="true"
+          />
+
+          <div className="flex items-center gap-gutter-xs flex-wrap sm:shrink-0 sm:pt-0.5">
             <button
               type="button"
               onClick={onLiveToggle}
@@ -154,26 +155,11 @@ export function CommandBar(props: Props) {
             </button>
           </div>
         </div>
-
-        {showLocationForm ? (
-          <LocationForm
-            canUseDeviceLocation={usingDeviceLocation || locationPinned}
-            usingDeviceLocation={usingDeviceLocation}
-            locationError={locationError}
-            onSearch={onSearch}
-            onManualCoords={onManualCoords}
-            onResumeDeviceLocation={() => {
-              onResumeDeviceLocation()
-              setChangeLocationOpen(false)
-            }}
-            onClose={needsLocationInput ? undefined : () => setChangeLocationOpen(false)}
-          />
-        ) : null}
       </article>
 
       {!hudHidden ? (
         <nav
-          aria-label="Sky layers and altitude filters"
+          aria-label="Sky layers"
           className="pointer-events-auto glass-panel flex flex-wrap items-center gap-1 p-1 lg:max-w-[calc(100%-1rem)]"
         >
           <LayerChip
@@ -212,29 +198,47 @@ export function CommandBar(props: Props) {
             active={layers.satellites}
             onClick={() => onLayerToggle('satellites')}
           />
-
-          <div className="hidden lg:block h-4 w-px bg-white/15 mx-0.5" />
-
-          {(['all', 'low', 'mid', 'high'] as AltFilter[]).map((f) => (
-            <button
-              key={f}
-              type="button"
-              data-alt={f}
-              onClick={() => onAltFilter(f)}
-              className={`glass-chip ${
-                altFilter === f ? 'glass-chip-selected ring-1 ring-dark-primary/25' : ''
-              }`}
-            >
-              {f === 'all' ? 'All' : f === 'low' ? '<5k ft' : f === 'mid' ? '5k–20k' : '>20k ft'}
-            </button>
-          ))}
         </nav>
       ) : null}
     </header>
   )
 }
 
+function LocationSourceIcon({
+  usingDeviceLocation,
+  locationPinned,
+  locating,
+}: {
+  usingDeviceLocation: boolean
+  locationPinned: boolean
+  locating: boolean
+}) {
+  const icon = locating
+    ? 'progress_activity'
+    : usingDeviceLocation
+      ? 'my_location'
+      : locationPinned
+        ? 'pin_drop'
+        : 'location_on'
+  const tone = usingDeviceLocation
+    ? 'border-dark-secondary/25 bg-dark-secondary/[0.08] text-dark-secondary'
+    : locationPinned
+      ? 'border-dark-tertiary/25 bg-dark-tertiary/[0.08] text-dark-tertiary'
+      : 'border-dark-primary/20 bg-dark-primary/[0.06] text-dark-primary'
+
+  return (
+    <span
+      className={`flex shrink-0 items-center justify-center w-8 h-8 rounded-md border backdrop-blur-sm ${tone} ${locating ? 'location-icon-spin [&_.material-symbols-outlined]:animate-spin' : ''}`}
+    >
+      <span className="material-symbols-outlined text-[15px] leading-none" aria-hidden="true">
+        {icon}
+      </span>
+    </span>
+  )
+}
+
 function LocationForm({
+  required,
   canUseDeviceLocation,
   usingDeviceLocation,
   locationError,
@@ -243,6 +247,7 @@ function LocationForm({
   onResumeDeviceLocation,
   onClose,
 }: {
+  required: boolean
   canUseDeviceLocation: boolean
   usingDeviceLocation: boolean
   locationError: string | null
@@ -252,30 +257,35 @@ function LocationForm({
   onClose?: () => void
 }) {
   return (
-    <div className="flex flex-col gap-1 pt-0.5 border-t border-white/[0.06]">
+    <section className="location-panel" aria-label="Set observer location">
+      <div className="flex items-center justify-between gap-2">
+        <p className="font-headline text-[11px] font-semibold text-dark-on-surface">
+          {required ? 'Where are you?' : 'Change location'}
+        </p>
+        {onClose ? (
+          <button
+            type="button"
+            className="glass-btn-icon h-6 w-6"
+            aria-label="Close"
+            onClick={onClose}
+          >
+            <span className="material-symbols-outlined text-[12px]" aria-hidden="true">
+              close
+            </span>
+          </button>
+        ) : null}
+      </div>
+
       {locationError ? (
-        <p className="text-[9px] text-dark-tertiary leading-snug">{locationError}</p>
-      ) : !usingDeviceLocation ? (
-        <p className="text-[9px] text-dark-on-surface-variant leading-snug">
-          Search for a place or enter coordinates to show overhead traffic and sky.
+        <p className="text-[9px] text-dark-tertiary leading-snug -mt-1">{locationError}</p>
+      ) : required ? (
+        <p className="text-[9px] text-dark-on-surface-variant leading-snug -mt-1">
+          Search for a city or enter coordinates to load the sky dome.
         </p>
       ) : null}
 
-      {canUseDeviceLocation && !usingDeviceLocation ? (
-        <button
-          type="button"
-          className="self-start glass-btn glass-btn-emerald gap-1 px-2 py-0.5 font-label text-[10px]"
-          onClick={onResumeDeviceLocation}
-        >
-          <span className="material-symbols-outlined text-[11px]" aria-hidden="true">
-            my_location
-          </span>
-          Use my location
-        </button>
-      ) : null}
-
       <form
-        className="flex flex-wrap gap-gutter-xs items-center"
+        className="flex flex-col gap-1"
         onSubmit={(e) => {
           e.preventDefault()
           const fd = new FormData(e.currentTarget)
@@ -286,19 +296,33 @@ function LocationForm({
           })
         }}
       >
-        <input
-          name="place"
-          placeholder="Search place"
-          className="glass-input min-w-0 flex-1 sm:max-w-[180px]"
-          autoComplete="off"
-        />
-        <button type="submit" className="glass-btn glass-btn-cyan px-2 py-0.5 font-label text-[10px]">
-          Go
-        </button>
+        <span className="location-field-label">Place</span>
+        <div className="flex gap-1.5">
+          <input
+            name="place"
+            placeholder="City or address"
+            className="glass-input min-w-0 flex-1 py-1"
+            autoComplete="off"
+          />
+          <button
+            type="submit"
+            className="glass-btn glass-btn-cyan px-2.5 py-1 font-label text-[10px] shrink-0"
+          >
+            Search
+          </button>
+        </div>
       </form>
 
+      <div className="flex items-center gap-2 py-0.5">
+        <span className="h-px flex-1 bg-white/10" aria-hidden="true" />
+        <span className="font-label text-[8px] uppercase tracking-wider text-dark-on-surface-variant/80">
+          or
+        </span>
+        <span className="h-px flex-1 bg-white/10" aria-hidden="true" />
+      </div>
+
       <form
-        className="flex flex-wrap gap-gutter-xs items-center"
+        className="flex flex-col gap-1"
         onSubmit={(e) => {
           e.preventDefault()
           const fd = new FormData(e.currentTarget)
@@ -310,36 +334,46 @@ function LocationForm({
           }
         }}
       >
-        <input
-          name="lat"
-          type="text"
-          inputMode="decimal"
-          placeholder="Lat"
-          className="glass-input w-[4.5rem]"
-          autoComplete="off"
-        />
-        <input
-          name="lon"
-          type="text"
-          inputMode="decimal"
-          placeholder="Lon"
-          className="glass-input w-[4.5rem]"
-          autoComplete="off"
-        />
-        <button type="submit" className="glass-btn px-2 py-0.5 font-label text-[10px]">
-          Set coords
-        </button>
-        {onClose ? (
+        <span className="location-field-label">Coordinates</span>
+        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-[1fr_1fr_auto]">
+          <input
+            name="lat"
+            type="text"
+            inputMode="decimal"
+            placeholder="Latitude"
+            className="glass-input w-full py-1"
+            autoComplete="off"
+          />
+          <input
+            name="lon"
+            type="text"
+            inputMode="decimal"
+            placeholder="Longitude"
+            className="glass-input w-full py-1"
+            autoComplete="off"
+          />
           <button
-            type="button"
-            className="glass-btn px-2 py-0.5 font-label text-[10px] ml-auto"
-            onClick={onClose}
+            type="submit"
+            className="glass-btn col-span-2 sm:col-span-1 px-2.5 py-1 font-label text-[10px]"
           >
-            Done
+            Apply
           </button>
-        ) : null}
+        </div>
       </form>
-    </div>
+
+      {canUseDeviceLocation && !usingDeviceLocation ? (
+        <button
+          type="button"
+          className="w-full glass-btn glass-btn-emerald gap-1.5 px-2 py-1 font-label text-[10px] justify-center"
+          onClick={onResumeDeviceLocation}
+        >
+          <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
+            my_location
+          </span>
+          Use my device location
+        </button>
+      ) : null}
+    </section>
   )
 }
 

@@ -20,7 +20,7 @@ export function DomeBezel() {
   }, [])
 
   return (
-    <g id="bezel-ticks" stroke="#334155" strokeWidth={1}>
+    <g id="bezel-ticks" stroke="#2A3344" strokeWidth={1}>
       {ticks.map((t, i) => (
         <line
           key={i}
@@ -28,7 +28,7 @@ export function DomeBezel() {
           y1={t.y1}
           x2={t.x2}
           y2={t.y2}
-          stroke={t.major ? '#475569' : undefined}
+          stroke={t.major ? '#384357' : undefined}
         />
       ))}
     </g>

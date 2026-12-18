@@ -66,6 +66,92 @@ export function aircraftSpeedLabel(speedKt: number | undefined): string {
   return speedKt != null && Number.isFinite(speedKt) ? `${Math.round(speedKt)} kt` : '—'
 }
 
+/** ICAO designator prefixes for wide-body / heavy jets. */
+const HEAVY_TYPE_PREFIXES = [
+  'A388',
+  'A359',
+  'A35K',
+  'A346',
+  'A343',
+  'A332',
+  'A333',
+  'B748',
+  'B744',
+  'B77',
+  'B78',
+  'B74',
+  'A124',
+  'A225',
+  'A330',
+  'B763',
+  'B764',
+] as const
+
+/** Light GA, turboprops, and regional props. */
+const LIGHT_TYPE_PREFIXES = [
+  'C172',
+  'C182',
+  'C208',
+  'C150',
+  'C152',
+  'P28',
+  'PA28',
+  'PA32',
+  'DA40',
+  'DA42',
+  'DA62',
+  'BE20',
+  'BE30',
+  'BE35',
+  'BE36',
+  'PC12',
+  'SR22',
+  'TBM',
+  'SF50',
+  'M20',
+  'DV20',
+  'DH8',
+  'AT72',
+  'AT75',
+  'AT76',
+  'SF34',
+  'AN2',
+  'LJ',
+  'C510',
+  'C525',
+  'C56',
+] as const
+
+/**
+ * Dome glyph scale (~0.65–1.45) from ICAO type code, with altitude fallback when type is unknown.
+ */
+export function aircraftDisplayScale(model?: string, altFt?: number): number {
+  const raw = model?.trim().toUpperCase() ?? ''
+  const code = raw.replace(/^A:/, '')
+
+  if (code) {
+    for (const p of HEAVY_TYPE_PREFIXES) {
+      if (code.startsWith(p)) return 1.4
+    }
+    for (const p of LIGHT_TYPE_PREFIXES) {
+      if (code.startsWith(p)) return 0.72
+    }
+    if (/^GLF|^GAL|^CL3|^CL6|^FA[0-9]|^E55|^E50/.test(code)) return 0.88
+    if (/^B7[3-9]|^B38|^A3[12]|^A21|^A220|^E75|^E19|^BCS|^CRJ|^E17/.test(code)) return 1.05
+  }
+
+  if (altFt != null && Number.isFinite(altFt)) {
+    if (altFt < 6000) return 0.78
+    if (altFt > 30_000) return 1.12
+  }
+
+  return 1
+}
+
+/** Top-down aircraft silhouette in local coords (nose toward -Y). */
+export const AIRCRAFT_GLYPH_PATH =
+  'M 0,-12 L 1.8,-4 L 11,3 L 11,5 L 1.8,2 L 1.5,8 L 5,11 L 5,12.5 L 0,11 L -5,12.5 L -5,11 L -1.5,8 L -1.8,2 L -11,5 L -11,3 L -1.8,-4 Z'
+
 export async function fetchAircraft(
   observer: Observer,
   distNm = AIRCRAFT_FETCH_RADIUS_NM,

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   AIRCRAFT_MAX_DISPLAY,
   AIRCRAFT_MIN_ELEVATION_DEG,
+  aircraftDisplayScale,
   prioritizeAircraftForDome,
 } from './aircraft'
 import type { AircraftState } from '../types'
@@ -19,6 +20,19 @@ function ac(el: number, alt = 10000, hex = 'abc'): AircraftState {
     elevationDeg: el,
   }
 }
+
+describe('aircraftDisplayScale', () => {
+  it('scales heavy and light types', () => {
+    expect(aircraftDisplayScale('A388')).toBe(1.4)
+    expect(aircraftDisplayScale('C172')).toBe(0.72)
+    expect(aircraftDisplayScale('B738')).toBe(1.05)
+  })
+
+  it('uses altitude when type is unknown', () => {
+    expect(aircraftDisplayScale(undefined, 3000)).toBe(0.78)
+    expect(aircraftDisplayScale(undefined, 35_000)).toBe(1.12)
+  })
+})
 
 describe('prioritizeAircraftForDome', () => {
   it('drops low elevation traffic', () => {

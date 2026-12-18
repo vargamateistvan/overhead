@@ -1,4 +1,9 @@
-import { ALTITUDE_RING_RADII, HORIZON_R, elevationDegForRingRadius } from './constants'
+import {
+  ALTITUDE_RING_RADII,
+  DOME_ACCENT,
+  HORIZON_R,
+  elevationDegForRingRadius,
+} from './constants'
 
 /** Elevation and azimuth degree labels on the fixed N/E dome axes. */
 export function DomeAxisLabels() {
@@ -37,7 +42,7 @@ export function DomeAxisLabels() {
         y={-5}
         textAnchor="end"
         dominantBaseline="central"
-        fill="#22D3EE"
+        fill={DOME_ACCENT}
         fontSize={9}
         fontWeight={600}
         opacity={0.85}
