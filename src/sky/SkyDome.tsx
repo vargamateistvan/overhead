@@ -1,6 +1,11 @@
 import type { AircraftState, SkyTarget } from '../types'
 import type { AppLayers, ViewMode } from '../types'
-import { aircraftCallsign, aircraftSubtitle } from '../data/aircraft'
+import {
+  AIRCRAFT_GLYPH_PATH,
+  aircraftCallsign,
+  aircraftDisplayScale,
+  aircraftSubtitle,
+} from '../data/aircraft'
 import { CelestialBodyDefs, CelestialBodyGlyph } from './celestialGlyphs'
 import { CompassRose } from './CompassRose'
 import { DomeAxisLabels } from './DomeAxisLabels'
@@ -281,9 +286,13 @@ export function SkyDome({
                 const selected = selectedId === id
                 const color = focused || selected ? '#34D399' : '#FBBF24'
                 const heading = ac.trackDeg ?? ac.azimuthDeg
+                const scale = aircraftDisplayScale(ac.model, ac.altFt)
+                const emphasis = focused || selected ? 1.08 : 1
+                const iconScale = scale * emphasis
                 const rad = ((heading - 90) * Math.PI) / 180
-                const tx = pos.x - Math.cos(rad) * 48
-                const ty = pos.y - Math.sin(rad) * 48
+                const trailLen = 48 * iconScale
+                const tx = pos.x - Math.cos(rad) * trailLen
+                const ty = pos.y - Math.sin(rad) * trailLen
                 const labels = aircraftDomeLabelPos(pos.x, pos.y)
                 return (
                   <g
@@ -306,7 +315,7 @@ export function SkyDome({
                       <circle
                         cx={pos.x}
                         cy={pos.y}
-                        r={20}
+                        r={14 + 6 * iconScale}
                         fill="none"
                         stroke="#34D399"
                         strokeWidth={1.2}
@@ -314,8 +323,8 @@ export function SkyDome({
                       />
                     ) : null}
                     <path
-                      d="M 0,-12 L 1.8,-4 L 11,3 L 11,5 L 1.8,2 L 1.5,8 L 5,11 L 5,12.5 L 0,11 L -5,12.5 L -5,11 L -1.5,8 L -1.8,2 L -11,5 L -11,3 L -1.8,-4 Z"
-                      transform={`translate(${pos.x}, ${pos.y}) rotate(${heading})`}
+                      d={AIRCRAFT_GLYPH_PATH}
+                      transform={`translate(${pos.x}, ${pos.y}) rotate(${heading}) scale(${iconScale})`}
                       fill={color}
                       filter={focused || selected ? 'url(#glow-emerald)' : 'url(#glow-amber)'}
                     />
