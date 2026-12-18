@@ -49,6 +49,7 @@ export default function App() {
   const [initialSettings] = useState(() => loadAppSettings() ?? defaultAppSettings())
   const [live, setLive] = useState(initialSettings.live)
   const [hudHidden, setHudHidden] = useState(initialSettings.hudHidden)
+  const [nightVision, setNightVision] = useState(initialSettings.nightVision)
   const [viewMode, setViewMode] = useState<ViewMode>(initialSettings.viewMode)
   const [layers, setLayers] = useState<AppLayers>(initialSettings.layers)
   const [satelliteFilter, setSatelliteFilter] = useState<SatelliteTierFilter>(
@@ -82,17 +83,23 @@ export default function App() {
   )
 
   useEffect(() => {
+    document.documentElement.classList.toggle('night-vision', nightVision)
+    return () => document.documentElement.classList.remove('night-vision')
+  }, [nightVision])
+
+  useEffect(() => {
     saveAppSettings({
       v: 1,
       live,
       pausedAt: live ? undefined : pausedAt.toISOString(),
       hudHidden,
+      nightVision,
       viewMode,
       layers,
       satelliteFilter,
       manualHeading,
     })
-  }, [live, pausedAt, hudHidden, viewMode, layers, satelliteFilter, manualHeading])
+  }, [live, pausedAt, hudHidden, nightVision, viewMode, layers, satelliteFilter, manualHeading])
 
   const cycleSatelliteLayer = () => {
     if (!layers.satellites) {
@@ -194,8 +201,14 @@ export default function App() {
       : 'Waiting for location…'
 
   return (
-    <div className="relative h-dvh w-full overflow-hidden bg-[radial-gradient(circle_at_50%_50%,rgb(14_20_32/0.22)_0%,rgb(6_9_14/0.55)_62%,rgb(2_4_8/0.94)_100%)]">
-      <CoffeeWidget suppressed={inspectorTarget != null && !hudHidden} />
+    <div
+      className={`app-root relative h-dvh w-full overflow-hidden ${
+        nightVision
+          ? 'bg-[radial-gradient(circle_at_50%_50%,rgb(40_0_0/0.35)_0%,rgb(8_0_0/0.75)_55%,rgb(0_0_0/1)_100%)]'
+          : 'bg-[radial-gradient(circle_at_50%_50%,rgb(14_20_32/0.22)_0%,rgb(6_9_14/0.55)_62%,rgb(2_4_8/0.94)_100%)]'
+      }`}
+    >
+      <CoffeeWidget suppressed={nightVision || (inspectorTarget != null && !hudHidden)} />
       <CommandBar
         place={place}
         coords={coords}
@@ -215,6 +228,8 @@ export default function App() {
           })
         }
         onHudToggle={() => setHudHidden((v) => !v)}
+        nightVision={nightVision}
+        onNightVisionToggle={() => setNightVision((v) => !v)}
         onLayerToggle={(key) => setLayers((l) => ({ ...l, [key]: !l[key] }))}
         satelliteFilter={satelliteFilter}
         satellitesOn={layers.satellites}
@@ -226,7 +241,11 @@ export default function App() {
         onResumeDeviceLocation={resumeDeviceLocation}
       />
 
-      <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
+      <div
+        className={`pointer-events-none absolute inset-0 z-10 flex items-center justify-center ${
+          nightVision ? 'night-vision-dome' : ''
+        }`}
+      >
         <SkyDome
         layers={layers}
         stars={stars}

@@ -6,6 +6,7 @@ type Props = {
   coords: string
   live: boolean
   hudHidden: boolean
+  nightVision: boolean
   layers: AppLayers
   viewMode: ViewMode
   aimReady: boolean
@@ -15,6 +16,7 @@ type Props = {
   locationError: string | null
   onLiveToggle: () => void
   onHudToggle: () => void
+  onNightVisionToggle: () => void
   onLayerToggle: (key: keyof AppLayers) => void
   satellitesOn: boolean
   satelliteFilter: SatelliteTierFilter
@@ -32,6 +34,7 @@ export function CommandBar(props: Props) {
     coords,
     live,
     hudHidden,
+    nightVision,
     layers,
     viewMode,
     aimReady,
@@ -41,6 +44,7 @@ export function CommandBar(props: Props) {
     locationError,
     onLiveToggle,
     onHudToggle,
+    onNightVisionToggle,
     onLayerToggle,
     satellitesOn,
     satelliteFilter,
@@ -107,6 +111,19 @@ export function CommandBar(props: Props) {
                 </span>
                 <span className="hidden sm:inline font-label text-[10px]">
                   {viewMode === 'aim' ? 'Aim' : 'Overhead'}
+                </span>
+              </button>
+              <span className="hud-toolbar-divider" aria-hidden="true" />
+              <button
+                type="button"
+                aria-label={nightVision ? 'Disable red night mode' : 'Enable red night mode'}
+                onClick={onNightVisionToggle}
+                className={`hud-toolbar-btn hud-toolbar-btn-icon ${nightVision ? 'hud-toolbar-btn-active' : ''}`}
+                aria-pressed={nightVision}
+                title="Red night mode"
+              >
+                <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
+                  nightlight
                 </span>
               </button>
               <span className="hud-toolbar-divider" aria-hidden="true" />

@@ -43,6 +43,39 @@
   body {
     @apply bg-dark-surface-container-lowest text-dark-on-surface font-body m-0 min-h-dvh overflow-hidden;
   }
+
+  html.night-vision {
+    /* Apple Watch Ultra Wayfinder night mode: saturated red on black. */
+    --night-red: #ff0000;
+    --night-red-dim: #990000;
+    --night-red-muted: #5c0000;
+
+    --color-dark-surface-container-lowest: #000000;
+    --color-dark-surface: #000000;
+    --color-dark-surface-container-low: #050000;
+    --color-dark-surface-container: #0a0000;
+    --color-dark-surface-container-high: #120000;
+    --color-dark-surface-container-highest: #1a0000;
+    --color-dark-on-surface: var(--night-red);
+    --color-dark-on-surface-variant: var(--night-red-dim);
+    --color-dark-primary: var(--night-red);
+    --color-dark-on-primary: #000000;
+    --color-dark-primary-container: var(--night-red-muted);
+    --color-dark-secondary: var(--night-red);
+    --color-dark-on-secondary: #000000;
+    --color-dark-tertiary: var(--night-red);
+    --color-dark-on-tertiary: #000000;
+    --color-dark-outline: var(--night-red-muted);
+    --color-dark-outline-variant: #280000;
+  }
+
+  html.night-vision body {
+    @apply bg-black;
+  }
+
+  html.night-vision .night-vision-dome {
+    filter: grayscale(1) sepia(1) hue-rotate(335deg) saturate(12) brightness(0.52) contrast(1.12);
+  }
 }
 
 .material-symbols-outlined {
@@ -310,5 +343,57 @@
 
   .glass-scroll::-webkit-scrollbar-corner {
     background: transparent;
+  }
+
+  html.night-vision .hud-station,
+  html.night-vision .hud-layer-rail {
+    @apply bg-black/60 shadow-black/50;
+  }
+
+  html.night-vision .hud-coords-strip,
+  html.night-vision .hud-toolbar,
+  html.night-vision .hud-location-sheet,
+  html.night-vision .hud-segments,
+  html.night-vision .glass-inset {
+    background: color-mix(in srgb, var(--night-red) 7%, black);
+  }
+
+  html.night-vision .hud-toolbar-divider {
+    background: color-mix(in srgb, var(--night-red) 28%, transparent);
+  }
+
+  html.night-vision .hud-ghost-btn,
+  html.night-vision .hud-toolbar-btn,
+  html.night-vision .hud-layer-chip,
+  html.night-vision .hud-action-btn,
+  html.night-vision .glass-btn,
+  html.night-vision .glass-btn-icon,
+  html.night-vision .glass-chip {
+    @apply hover:text-dark-on-surface;
+  }
+
+  html.night-vision .hud-ghost-btn:hover,
+  html.night-vision .hud-toolbar-btn:hover,
+  html.night-vision .hud-layer-chip:hover,
+  html.night-vision .hud-action-btn:hover,
+  html.night-vision .glass-btn:hover,
+  html.night-vision .glass-btn-icon:hover,
+  html.night-vision .glass-chip:hover {
+    background: color-mix(in srgb, var(--night-red) 14%, black);
+  }
+
+  html.night-vision .hud-toolbar-btn-active,
+  html.night-vision .hud-segment-active,
+  html.night-vision .hud-action-btn-primary {
+    background: color-mix(in srgb, var(--night-red) 22%, black);
+    @apply text-dark-primary;
+  }
+
+  html.night-vision .hud-toolbar-btn-live {
+    text-shadow: 0 0 14px color-mix(in srgb, var(--night-red) 55%, transparent);
+  }
+
+  html.night-vision .hud-toolbar-btn-live span.rounded-full {
+    box-shadow: 0 0 8px color-mix(in srgb, var(--night-red) 85%, transparent);
   }
 }

@@ -7,6 +7,8 @@ export type StoredAppSettings = {
   live: boolean
   pausedAt?: string
   hudHidden: boolean
+  /** Dim red UI for dark-adapted observing. */
+  nightVision: boolean
   viewMode: ViewMode
   layers: AppLayers
   satelliteFilter: SatelliteTierFilter
@@ -51,6 +53,7 @@ export function parseAppSettings(raw: string): StoredAppSettings | null {
     if (!isRecord(data) || data.v !== 1) return null
     if (typeof data.live !== 'boolean') return null
     if (typeof data.hudHidden !== 'boolean') return null
+    const nightVision = typeof data.nightVision === 'boolean' ? data.nightVision : false
     if (typeof data.viewMode !== 'string' || !VIEW_MODES.includes(data.viewMode as ViewMode)) {
       return null
     }
@@ -78,6 +81,7 @@ export function parseAppSettings(raw: string): StoredAppSettings | null {
       live: data.live,
       pausedAt,
       hudHidden: data.hudHidden,
+      nightVision,
       viewMode: data.viewMode as ViewMode,
       layers,
       satelliteFilter: data.satelliteFilter as SatelliteTierFilter,
@@ -105,6 +109,7 @@ export function defaultAppSettings(): StoredAppSettings {
     v: 1,
     live: true,
     hudHidden: false,
+    nightVision: false,
     viewMode: 'overhead',
     layers: { ...DEFAULT_LAYERS },
     satelliteFilter: 'primary',
