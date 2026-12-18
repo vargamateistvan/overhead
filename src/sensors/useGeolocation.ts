@@ -9,6 +9,8 @@ export function useGeolocation() {
   const [observer, setObserver] = useState<Observer | null>(null)
   const [place, setPlace] = useState<PlaceInfo>({ label: 'Locating…' })
   const [error, setError] = useState<string | null>(null)
+  const [hasDeviceLocation, setHasDeviceLocation] = useState(false)
+  const [locationPinned, setLocationPinned] = useState(false)
 
   const reverseGeocode = useCallback(async (lat: number, lon: number) => {
     try {
@@ -32,10 +34,11 @@ export function useGeolocation() {
   }, [])
 
   const apply = useCallback(
-    (lat: number, lon: number, label?: string) => {
+    (lat: number, lon: number, label?: string, pin = false) => {
       const obs: Observer = { lat, lon, altM: 0 }
       setObserver(obs)
       if (label) setPlace({ label })
+      if (pin) setLocationPinned(true)
       void reverseGeocode(lat, lon)
     },
     [reverseGeocode],
@@ -62,6 +65,8 @@ export function useGeolocation() {
     const watchId = navigator.geolocation.watchPosition(
       (pos) => {
         const { latitude, longitude, altitude } = pos.coords
+        setHasDeviceLocation(true)
+        if (locationPinned) return
         setObserver({
           lat: latitude,
           lon: longitude,
@@ -77,7 +82,7 @@ export function useGeolocation() {
     )
 
     return () => navigator.geolocation.clearWatch(watchId)
-  }, [reverseGeocode])
+  }, [reverseGeocode, locationPinned])
 
   useEffect(() => {
     if (!observer) return
@@ -102,7 +107,7 @@ export function useGeolocation() {
         return false
       }
       const label = hit.country ? `${hit.name}, ${hit.country}` : hit.name
-      apply(hit.latitude, hit.longitude, label)
+      apply(hit.latitude, hit.longitude, label, true)
       setError(null)
       return true
     },
@@ -115,11 +120,43 @@ export function useGeolocation() {
         setError('Invalid coordinates')
         return
       }
-      apply(lat, lon, 'Custom fix')
+      apply(lat, lon, 'Custom fix', true)
       setError(null)
     },
     [apply],
   )
 
-  return { observer, place, error, searchPlace, setManual }
+  const resumeDeviceLocation = useCallback(() => {
+    if (!navigator.geolocation) return
+    setLocationPinned(false)
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude, longitude, altitude } = pos.coords
+        setHasDeviceLocation(true)
+        setObserver({
+          lat: latitude,
+          lon: longitude,
+          altM: altitude ?? 0,
+        })
+        setError(null)
+        void reverseGeocode(latitude, longitude)
+      },
+      () => setError('Could not refresh GPS fix'),
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 20_000 },
+    )
+  }, [reverseGeocode])
+
+  const usingDeviceLocation = hasDeviceLocation && !locationPinned
+
+  return {
+    observer,
+    place,
+    error,
+    hasDeviceLocation,
+    usingDeviceLocation,
+    locationPinned,
+    searchPlace,
+    setManual,
+    resumeDeviceLocation,
+  }
 }

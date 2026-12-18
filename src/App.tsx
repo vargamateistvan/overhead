@@ -25,7 +25,16 @@ function formatCoords(lat: number, lon: number): string {
 }
 
 export default function App() {
-  const { observer, place, error, searchPlace, setManual } = useGeolocation()
+  const {
+    observer,
+    place,
+    error,
+    usingDeviceLocation,
+    locationPinned,
+    searchPlace,
+    setManual,
+    resumeDeviceLocation,
+  } = useGeolocation()
   const [live, setLive] = useState(true)
   const [hudHidden, setHudHidden] = useState(false)
   const [viewMode, setViewMode] = useState<ViewMode>('overhead')
@@ -131,6 +140,9 @@ export default function App() {
         altFilter={altFilter}
         viewMode={viewMode}
         aimReady={needsPermission}
+        needsLocationInput={observer == null}
+        usingDeviceLocation={usingDeviceLocation}
+        locationPinned={locationPinned}
         locationError={error}
         onLiveToggle={() => setLive((v) => !v)}
         onHudToggle={() => setHudHidden((v) => !v)}
@@ -138,8 +150,9 @@ export default function App() {
         onAltFilter={setAltFilter}
         onViewModeToggle={() => setViewMode((m) => (m === 'overhead' ? 'aim' : 'overhead'))}
         onAimPermission={() => void requestPermission()}
-        onSearch={(q) => void searchPlace(q)}
+        onSearch={searchPlace}
         onManualCoords={setManual}
+        onResumeDeviceLocation={resumeDeviceLocation}
       />
 
       <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">

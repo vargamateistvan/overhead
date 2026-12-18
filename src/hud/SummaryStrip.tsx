@@ -12,9 +12,11 @@ export function SummaryStrip({ summary, issPassLine, catalogAge, aircraftStatus,
   return (
     <div className="pointer-events-auto glass-panel px-2 py-1.5 flex flex-col gap-0.5 max-w-md">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-        <LegendDot color="bg-dark-tertiary" label="Ac" />
-        <LegendDot color="bg-dark-secondary" label="Lock" />
-        <LegendDot color="bg-dark-primary" label="Sky" />
+        <span className="hidden sm:contents">
+          <LegendDot color="bg-dark-tertiary" label="Ac" />
+          <LegendDot color="bg-dark-secondary" label="Lock" />
+          <LegendDot color="bg-dark-primary" label="Sky" />
+        </span>
         <span className="font-mono text-[10px] text-dark-on-surface tabular-nums">{summary}</span>
       </div>
       {issPassLine ? (
