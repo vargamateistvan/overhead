@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } f
 import {
   clampDomePan,
   clampDomeZoom,
+  domeSvgViewBox,
   DOME_PAN_DEFAULT,
   DOME_ZOOM_DEFAULT,
   isDomeZoomedForPan,
@@ -47,6 +48,7 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Option
   panRef.current = pan
 
   const [isGrabbing, setIsGrabbing] = useState(false)
+  const [domeSizePx, setDomeSizePx] = useState(0)
 
   const pointersRef = useRef(new Map<number, { x: number; y: number }>())
   const pinchRef = useRef<PinchGesture | null>(null)
@@ -58,14 +60,24 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Option
 
   const canPan = isDomeZoomedForPan(zoom)
 
-  const domeSizePx = () => {
-    const el = rootRef.current
+  const measureDomePx = () => {
+    const el = surfaceRef.current
     if (!el) return 0
     return Math.min(el.clientWidth, el.clientHeight)
   }
 
+  useEffect(() => {
+    const el = surfaceRef.current
+    if (!el) return
+    const update = () => setDomeSizePx(measureDomePx())
+    update()
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
   const applyPan = (next: DomePan) => {
-    setPan(clampDomePan(next, zoomRef.current, domeSizePx()))
+    setPan(clampDomePan(next, zoomRef.current, measureDomePx() || domeSizePx))
   }
 
   const applyZoomAtFocal = (newZoom: number, focal: DomePan) => {
@@ -77,7 +89,11 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Option
       setPan(DOME_PAN_DEFAULT)
     } else {
       setPan((p) =>
-        clampDomePan(panForZoomAtFocal(p, oldZoom, nextZoom, focal.x, focal.y), nextZoom, domeSizePx()),
+        clampDomePan(
+          panForZoomAtFocal(p, oldZoom, nextZoom, focal.x, focal.y),
+          nextZoom,
+          measureDomePx() || domeSizePx,
+        ),
       )
     }
     onZoomChange(nextZoom)
@@ -111,7 +127,7 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Option
       return
     }
     setPan((p) =>
-      clampDomePan(panForZoomAtFocal(p, oldZoom, zoom, 0, 0), zoom, domeSizePx()),
+      clampDomePan(panForZoomAtFocal(p, oldZoom, zoom, 0, 0), zoom, measureDomePx() || domeSizePx),
     )
   }, [zoom])
 
@@ -233,7 +249,7 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Option
         clampDomePan(
           panForZoomAtFocal(pinch.pan, pinch.zoom, nextZoom, focal.x, focal.y),
           nextZoom,
-          domeSizePx(),
+          measureDomePx() || domeSizePx,
         ),
       )
     }
@@ -258,6 +274,6 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Option
       onPointerUp,
       onPointerCancel: onPointerUp,
     },
-    transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+    svgViewBox: domeSvgViewBox(zoom, pan, domeSizePx),
   }
 }

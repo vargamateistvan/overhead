@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import type { AircraftState, SkyTarget } from '../types'
 import type { AppLayers, ViewMode } from '../types'
 import {
@@ -18,7 +19,8 @@ import {
   DOME_GRID_STRONG,
   HORIZON_R,
 } from './constants'
-import { isPrimarySatellite } from '../data/satellites'
+import { isPrimarySatellite, ISS_SAT_ID } from '../data/satellites'
+import { prepareSatellitesForDomeDraw } from './satelliteDome'
 import { aircraftDomeLabelPos } from './project'
 import { useDomeZoomSurface } from './useDomeZoomSurface'
 
@@ -69,7 +71,7 @@ export function SkyDome({
     rootRef,
     surfaceRef,
     domeSurfaceProps,
-    transform,
+    svgViewBox,
     canPan,
     isGrabbing,
     consumeSelectSuppression,
@@ -84,6 +86,11 @@ export function SkyDome({
     onSelect(id)
   }
 
+  const satellitesForDraw = useMemo(
+    () => prepareSatellitesForDomeDraw(satellites, project),
+    [satellites, project],
+  )
+
   return (
     <main
       ref={rootRef}
@@ -92,14 +99,13 @@ export function SkyDome({
       <div
         ref={surfaceRef}
         {...domeSurfaceProps}
-        className={`relative aspect-square size-[min(100dvw,100dvh)] max-h-[100dvh] will-change-transform ${
+        className={`relative aspect-square size-[min(100dvw,100dvh)] max-h-[100dvh] ${
           canPan ? (isGrabbing ? 'cursor-grabbing' : 'cursor-grab') : ''
         }`}
-        style={{ transform }}
       >
         <svg
-          viewBox="-470 -470 940 940"
-          className="w-full h-full select-none"
+          viewBox={svgViewBox}
+          className="h-full w-full select-none [text-rendering:geometricPrecision] [shape-rendering:geometricPrecision]"
           role="img"
           aria-label="Polar overhead sky dome"
         >
@@ -273,10 +279,10 @@ export function SkyDome({
 
           {layers.satellites ? (
             <g id="layer-satellites">
-              {satellites.map((s) => {
+              {satellitesForDraw.map((s) => {
                 const pos = project(s.azimuthDeg, s.elevationDeg)
                 if (!pos.visible) return null
-                const isIss = s.id === 'sat-25544'
+                const isIss = s.id === ISS_SAT_ID
                 const selected = selectedId === s.id
                 const isPrimary = isPrimarySatellite(s)
                 const dotR = isPrimary ? 2.6 : 1.1
@@ -288,6 +294,7 @@ export function SkyDome({
                   <g key={s.id} className="sky-target" tabIndex={0} onClick={() => pickTarget(s.id)}>
                     {isIss ? (
                       <g transform={`translate(${pos.x}, ${pos.y}) rotate(20)`} filter="url(#glow-cyan)">
+                        <circle cx={0} cy={0} r={14} fill="transparent" />
                         <rect x={-8} y={-1.5} width={16} height={3} fill={DOME_ACCENT_SOFT} rx={0.5} />
                         <rect x={-2} y={-6} width={4} height={12} fill={DOME_ACCENT} rx={0.5} />
                       </g>

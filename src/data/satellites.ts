@@ -1,9 +1,16 @@
 import type { SatelliteTierFilter, SkyTarget } from '../types'
 
-const ISS_SAT_ID = 'sat-25544'
+export const ISS_SAT_ID = 'sat-25544'
 
 export function isPrimarySatellite(target: SkyTarget): boolean {
   return target.id === ISS_SAT_ID || target.satelliteLabeled === true
+}
+
+/** Lower sorts earlier; ISS is painted last so it stays on top. */
+export function compareSatellitesForDomeDraw(a: SkyTarget, b: SkyTarget): number {
+  const rank = (t: SkyTarget) =>
+    t.id === ISS_SAT_ID ? 2 : isPrimarySatellite(t) ? 1 : 0
+  return rank(a) - rank(b)
 }
 
 export function filterSatellitesByTier(

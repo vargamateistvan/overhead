@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { filterSatellitesByTier, isPrimarySatellite } from './satellites'
+import { compareSatellitesForDomeDraw, filterSatellitesByTier, isPrimarySatellite } from './satellites'
 import type { SkyTarget } from '../types'
 
 function sat(id: string, labeled?: boolean): SkyTarget {
@@ -18,6 +18,15 @@ describe('satellites', () => {
     expect(isPrimarySatellite(sat('sat-25544'))).toBe(true)
     expect(isPrimarySatellite(sat('sat-1', true))).toBe(true)
     expect(isPrimarySatellite(sat('sat-2', false))).toBe(false)
+  })
+
+  it('sorts ISS for topmost dome paint', () => {
+    const ordered = [
+      sat('sat-2', false),
+      sat('sat-25544'),
+      sat('sat-1', true),
+    ].sort(compareSatellitesForDomeDraw)
+    expect(ordered[ordered.length - 1].id).toBe('sat-25544')
   })
 
   it('filters by tier', () => {
