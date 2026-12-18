@@ -139,6 +139,8 @@ export default function App() {
         selectedId={effectiveSelected}
         project={project}
         sunAlt={sunAlt}
+        viewMode={viewMode}
+        headingDeg={headingDeg}
         onSelect={(id) => setSelectedId(id)}
         onHeadingDrag={(delta) => setManualHeading((h) => (h + delta + 360) % 360)}
       />

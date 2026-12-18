@@ -1,5 +1,6 @@
 import type { AircraftState, SkyTarget } from '../types'
-import type { AppLayers } from '../types'
+import type { AppLayers, ViewMode } from '../types'
+import { CompassRose } from './CompassRose'
 import { DomeBezel } from './DomeBezel'
 import { HORIZON_R } from './constants'
 import type { AltFilter } from './project'
@@ -20,6 +21,8 @@ type Props = {
   selectedId: string | null
   project: ProjectFn
   sunAlt: number
+  viewMode: ViewMode
+  headingDeg: number
   onSelect: (id: string) => void
   onHeadingDrag?: (deltaDeg: number) => void
 }
@@ -35,6 +38,8 @@ export function SkyDome({
   selectedId,
   project,
   sunAlt,
+  viewMode,
+  headingDeg,
   onSelect,
   onHeadingDrag,
 }: Props) {
@@ -331,6 +336,8 @@ export function SkyDome({
               })}
             </g>
           ) : null}
+
+          {viewMode === 'overhead' ? <CompassRose headingDeg={headingDeg} /> : null}
         </svg>
       </div>
     </main>
