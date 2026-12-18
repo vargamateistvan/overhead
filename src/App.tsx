@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { formatAuroraLine } from './data/spaceWeather'
 import { useObservingConditions } from './data/useObservingConditions'
 import { useSpaceWeather } from './data/useSpaceWeather'
@@ -22,6 +22,11 @@ import { CoffeeWidget } from './CoffeeWidget'
 import { SkyDome } from './sky/SkyDome'
 import { formatAzEl } from './sky/project'
 import { useSkyProjection } from './sky/useSkyProjection'
+import {
+  defaultAppSettings,
+  loadAppSettings,
+  saveAppSettings,
+} from './settings/appSettings'
 import type { AppLayers, SatelliteTierFilter, SkyTarget, ViewMode } from './types'
 
 function formatCoords(lat: number, lon: number): string {
@@ -41,24 +46,29 @@ export default function App() {
     setManual,
     resumeDeviceLocation,
   } = useGeolocation()
-  const [live, setLive] = useState(true)
-  const [hudHidden, setHudHidden] = useState(false)
-  const [viewMode, setViewMode] = useState<ViewMode>('overhead')
-  const [layers, setLayers] = useState<AppLayers>({
-    aircraft: true,
-    stars: true,
-    constellations: true,
-    planets: true,
-    satellites: true,
-  })
-  const [satelliteFilter, setSatelliteFilter] = useState<SatelliteTierFilter>('primary')
+  const [initialSettings] = useState(() => loadAppSettings() ?? defaultAppSettings())
+  const [live, setLive] = useState(initialSettings.live)
+  const [hudHidden, setHudHidden] = useState(initialSettings.hudHidden)
+  const [viewMode, setViewMode] = useState<ViewMode>(initialSettings.viewMode)
+  const [layers, setLayers] = useState<AppLayers>(initialSettings.layers)
+  const [satelliteFilter, setSatelliteFilter] = useState<SatelliteTierFilter>(
+    initialSettings.satelliteFilter,
+  )
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [lockedId, setLockedId] = useState<string | null>(null)
-  const [pausedAt] = useState(() => new Date())
+  const [pausedAt, setPausedAt] = useState(
+    () => new Date(initialSettings.pausedAt ?? Date.now()),
+  )
 
   const simTime = live ? new Date() : pausedAt
-  const { headingDeg, setManualHeading, boresight, needsPermission, requestPermission } =
-    useOrientation(viewMode)
+  const {
+    headingDeg,
+    manualHeading,
+    setManualHeading,
+    boresight,
+    needsPermission,
+    requestPermission,
+  } = useOrientation(viewMode, initialSettings.manualHeading)
   const project = useSkyProjection(viewMode, headingDeg, boresight)
 
   const { targets: satTargets, catalogMeta, catalogStale, issPassLine } = useSatellites(
@@ -70,6 +80,19 @@ export default function App() {
     () => (layers.satellites ? filterSatellitesByTier(satTargets, satelliteFilter) : []),
     [satTargets, layers.satellites, satelliteFilter],
   )
+
+  useEffect(() => {
+    saveAppSettings({
+      v: 1,
+      live,
+      pausedAt: live ? undefined : pausedAt.toISOString(),
+      hudHidden,
+      viewMode,
+      layers,
+      satelliteFilter,
+      manualHeading,
+    })
+  }, [live, pausedAt, hudHidden, viewMode, layers, satelliteFilter, manualHeading])
 
   const cycleSatelliteLayer = () => {
     if (!layers.satellites) {
@@ -185,7 +208,12 @@ export default function App() {
         usingDeviceLocation={usingDeviceLocation}
         locationPinned={locationPinned}
         locationError={error}
-        onLiveToggle={() => setLive((v) => !v)}
+        onLiveToggle={() =>
+          setLive((v) => {
+            if (v) setPausedAt(new Date())
+            return !v
+          })
+        }
         onHudToggle={() => setHudHidden((v) => !v)}
         onLayerToggle={(key) => setLayers((l) => ({ ...l, [key]: !l[key] }))}
         satelliteFilter={satelliteFilter}

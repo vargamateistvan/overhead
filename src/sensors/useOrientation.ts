@@ -26,14 +26,14 @@ function readTilt(e: DeviceOrientationEvent): { beta: number; gamma: number } | 
   return { beta: e.beta, gamma: e.gamma }
 }
 
-export function useOrientation(viewMode: ViewMode) {
+export function useOrientation(viewMode: ViewMode, initialManualHeading = 0) {
   const [state, setState] = useState<OrientState>({
     headingDeg: 0,
     boresight: null,
     supported: typeof window !== 'undefined' && 'DeviceOrientationEvent' in window,
     needsPermission: false,
   })
-  const [manualHeading, setManualHeading] = useState(0)
+  const [manualHeading, setManualHeading] = useState(initialManualHeading)
 
   useEffect(() => {
     const DO = DeviceOrientationEvent as typeof DeviceOrientationEvent & {
@@ -94,6 +94,7 @@ export function useOrientation(viewMode: ViewMode) {
 
   return {
     headingDeg: effectiveHeading,
+    manualHeading,
     setManualHeading,
     boresight: viewMode === 'aim' ? state.boresight : null,
     supported: state.supported,
