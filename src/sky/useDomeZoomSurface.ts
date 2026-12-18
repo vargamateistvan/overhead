@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } f
 import {
   clampDomePan,
   clampDomeZoom,
-  domeSvgViewBox,
   DOME_PAN_DEFAULT,
   DOME_ZOOM_DEFAULT,
   isDomeZoomedForPan,
@@ -48,7 +47,6 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Option
   panRef.current = pan
 
   const [isGrabbing, setIsGrabbing] = useState(false)
-  const [domeSizePx, setDomeSizePx] = useState(0)
 
   const pointersRef = useRef(new Map<number, { x: number; y: number }>())
   const pinchRef = useRef<PinchGesture | null>(null)
@@ -66,18 +64,8 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Option
     return Math.min(el.clientWidth, el.clientHeight)
   }
 
-  useEffect(() => {
-    const el = surfaceRef.current
-    if (!el) return
-    const update = () => setDomeSizePx(measureDomePx())
-    update()
-    const ro = new ResizeObserver(update)
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
-
   const applyPan = (next: DomePan) => {
-    setPan(clampDomePan(next, zoomRef.current, measureDomePx() || domeSizePx))
+    setPan(clampDomePan(next, zoomRef.current, measureDomePx()))
   }
 
   const applyZoomAtFocal = (newZoom: number, focal: DomePan) => {
@@ -92,7 +80,7 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Option
         clampDomePan(
           panForZoomAtFocal(p, oldZoom, nextZoom, focal.x, focal.y),
           nextZoom,
-          measureDomePx() || domeSizePx,
+          measureDomePx(),
         ),
       )
     }
@@ -127,7 +115,7 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Option
       return
     }
     setPan((p) =>
-      clampDomePan(panForZoomAtFocal(p, oldZoom, zoom, 0, 0), zoom, measureDomePx() || domeSizePx),
+      clampDomePan(panForZoomAtFocal(p, oldZoom, zoom, 0, 0), zoom, measureDomePx()),
     )
   }, [zoom])
 
@@ -249,7 +237,7 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Option
         clampDomePan(
           panForZoomAtFocal(pinch.pan, pinch.zoom, nextZoom, focal.x, focal.y),
           nextZoom,
-          measureDomePx() || domeSizePx,
+          measureDomePx(),
         ),
       )
     }
@@ -274,6 +262,6 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Option
       onPointerUp,
       onPointerCancel: onPointerUp,
     },
-    svgViewBox: domeSvgViewBox(zoom, pan, domeSizePx),
+    transform: `translate(${Math.round(pan.x)}px, ${Math.round(pan.y)}px) scale(${zoom})`,
   }
 }

@@ -10,7 +10,6 @@ import {
 import { CelestialBodyDefs, CelestialBodyGlyph } from './celestialGlyphs'
 import { CompassRose } from './CompassRose'
 import { DomeAxisLabels } from './DomeAxisLabels'
-import { DomeBezel } from './DomeBezel'
 import {
   ALTITUDE_RING_RADII,
   DOME_ACCENT,
@@ -20,6 +19,7 @@ import {
   HORIZON_R,
 } from './constants'
 import { isPrimarySatellite, ISS_SAT_ID } from '../data/satellites'
+import { isDomeZoomedForPan } from './domeZoom'
 import { prepareSatellitesForDomeDraw } from './satelliteDome'
 import { aircraftDomeLabelPos } from './project'
 import { useDomeZoomSurface } from './useDomeZoomSurface'
@@ -71,7 +71,7 @@ export function SkyDome({
     rootRef,
     surfaceRef,
     domeSurfaceProps,
-    svgViewBox,
+    transform,
     canPan,
     isGrabbing,
     consumeSelectSuppression,
@@ -91,6 +91,9 @@ export function SkyDome({
     [satellites, project],
   )
 
+  /** Hide bezel, compass, and side axis labels when magnified (they clutter the view). */
+  const showDomeChrome = !isDomeZoomedForPan(zoom)
+
   return (
     <main
       ref={rootRef}
@@ -99,13 +102,14 @@ export function SkyDome({
       <div
         ref={surfaceRef}
         {...domeSurfaceProps}
-        className={`relative aspect-square size-[min(100dvw,100dvh)] max-h-[100dvh] ${
+        className={`relative aspect-square size-[min(100dvw,100dvh)] max-h-[100dvh] will-change-transform ${
           canPan ? (isGrabbing ? 'cursor-grabbing' : 'cursor-grab') : ''
         }`}
+        style={{ transform }}
       >
         <svg
-          viewBox={svgViewBox}
-          className="h-full w-full select-none [text-rendering:geometricPrecision] [shape-rendering:geometricPrecision]"
+          viewBox="-470 -470 940 940"
+          className="h-full w-full select-none"
           role="img"
           aria-label="Polar overhead sky dome"
         >
@@ -147,10 +151,7 @@ export function SkyDome({
             <CelestialBodyDefs />
           </defs>
 
-          <circle cx={0} cy={0} r={416} fill="none" stroke={DOME_ACCENT} strokeWidth={1} opacity={0.22} />
           <circle cx={0} cy={0} r={410} fill="url(#modern-dome-bg)" stroke={DOME_GRID_STRONG} strokeWidth={1.5} />
-
-          <DomeBezel />
 
           <g fill="none" stroke={DOME_GRID} strokeWidth={1} strokeDasharray="4 6">
             {ALTITUDE_RING_RADII.map((r) => (
@@ -162,7 +163,7 @@ export function SkyDome({
             <line x1={0} y1={-410} x2={0} y2={410} />
             <line x1={-410} y1={0} x2={410} y2={0} />
           </g>
-          {viewMode === 'overhead' ? <DomeAxisLabels /> : null}
+          {viewMode === 'overhead' && showDomeChrome ? <DomeAxisLabels /> : null}
           <circle cx={0} cy={0} r={8} fill="none" stroke={DOME_ACCENT} strokeWidth={1} opacity={0.28} />
           <circle cx={0} cy={0} r={2} fill={DOME_ACCENT} opacity={0.55} />
 
@@ -416,7 +417,9 @@ export function SkyDome({
             </g>
           ) : null}
 
-          {viewMode === 'overhead' ? <CompassRose headingDeg={headingDeg} /> : null}
+          {viewMode === 'overhead' && showDomeChrome ? (
+            <CompassRose headingDeg={headingDeg} />
+          ) : null}
         </svg>
       </div>
     </main>

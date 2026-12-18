@@ -2,9 +2,6 @@ export const DOME_ZOOM_MIN = 0.85
 export const DOME_ZOOM_MAX = 2.75
 export const DOME_ZOOM_DEFAULT = 1
 
-/** Full overhead dome spans 940 SVG units (see SkyDome viewBox). */
-export const DOME_VIEWBOX_SPAN = 940
-
 export function clampDomeZoom(value: number): number {
   if (!Number.isFinite(value)) return DOME_ZOOM_DEFAULT
   return Math.min(DOME_ZOOM_MAX, Math.max(DOME_ZOOM_MIN, value))
@@ -40,19 +37,6 @@ export function panForZoomAtFocal(
 
 export function isDomeZoomedForPan(zoom: number): boolean {
   return zoom > DOME_ZOOM_DEFAULT + 1e-3
-}
-
-export function domeSvgViewBox(zoom: number, pan: DomePan, domeSizePx: number): string {
-  const span = DOME_VIEWBOX_SPAN / zoom
-  if (domeSizePx <= 0 || span <= 0) {
-    const half = DOME_VIEWBOX_SPAN / 2
-    return `${-half} ${-half} ${DOME_VIEWBOX_SPAN} ${DOME_VIEWBOX_SPAN}`
-  }
-  const unitsPerPx = span / domeSizePx
-  const minX = -span / 2 - pan.x * unitsPerPx
-  const minY = -span / 2 - pan.y * unitsPerPx
-  const round = (n: number) => Math.round(n * 100) / 100
-  return `${round(minX)} ${round(minY)} ${round(span)} ${round(span)}`
 }
 
 export function clampDomePan(pan: DomePan, zoom: number, domeSizePx: number): DomePan {

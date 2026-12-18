@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import {
   clampDomePan,
   clampDomeZoom,
-  domeSvgViewBox,
   panForZoomAtFocal,
   scaleDomeZoom,
   stepDomeZoom,
@@ -35,10 +34,4 @@ describe('domeZoom', () => {
     expect(clampDomePan({ x: 80, y: -40 }, 1, 400)).toEqual({ x: 0, y: 0 })
   })
 
-  it('narrows svg viewBox when zoomed in', () => {
-    const full = domeSvgViewBox(1, { x: 0, y: 0 }, 400)
-    const zoomed = domeSvgViewBox(2, { x: 0, y: 0 }, 400)
-    expect(full).toBe('-470 -470 940 940')
-    expect(zoomed).toBe('-235 -235 470 470')
-  })
 })
