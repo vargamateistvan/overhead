@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import type { AppLayers, ViewMode } from '../types'
-import type { PlaceInfo } from '../types'
+import type { AppLayers, PlaceInfo, ViewMode } from '../types'
 
 type Props = {
   place: PlaceInfo
@@ -49,155 +48,167 @@ export function CommandBar(props: Props) {
 
   const [changeLocationOpen, setChangeLocationOpen] = useState(false)
   const showLocationForm = needsLocationInput || changeLocationOpen
+  const locating = place.label === 'Locating…'
+
+  const sourceLabel = locating
+    ? 'Locating'
+    : usingDeviceLocation
+      ? 'Device GPS'
+      : locationPinned
+        ? 'Pinned'
+        : 'Manual'
 
   return (
-    <header className="hud-shell lg:flex-row lg:items-start lg:justify-between">
-      <article className="pointer-events-auto glass-panel px-2 py-1.5 flex flex-col gap-1.5 max-w-full sm:max-w-xl">
-        <div className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:gap-2">
-          <div className="min-w-0 flex-1 flex flex-col gap-1.5">
-            <div className="flex items-start gap-2 min-w-0">
+    <header className="hud-shell lg:flex-row lg:items-start lg:justify-between gap-2">
+      <article className="pointer-events-auto hud-station max-w-full sm:max-w-lg lg:max-w-xl">
+        <div className="flex flex-col gap-2 p-2 sm:p-2.5">
+          <div className="flex items-center justify-between gap-2 min-w-0">
+            <div className="flex items-center gap-2 min-w-0">
               <LocationSourceIcon
                 usingDeviceLocation={usingDeviceLocation}
                 locationPinned={locationPinned}
-                locating={place.label === 'Locating…'}
+                locating={locating}
               />
-              <div className="min-w-0 flex-1">
-                <p className="location-field-label mb-0.5">Observer</p>
-                <h1 className="font-headline text-[13px] leading-tight font-semibold text-dark-on-surface truncate">
-                  {place.label}
-                </h1>
-                <p className="font-mono text-[10px] leading-tight text-dark-on-surface-variant tabular-nums truncate mt-0.5">
-                  {coords}
+              <div className="min-w-0">
+                <p className="hud-kicker">Observer</p>
+                <p className="font-label text-[9px] text-dark-on-surface-variant truncate">
+                  {sourceLabel}
                 </p>
-                {!showLocationForm && locationError ? (
-                  <p className="text-[9px] text-dark-tertiary mt-1 leading-snug">{locationError}</p>
-                ) : null}
               </div>
+            </div>
+
+            <div className="hud-toolbar shrink-0" role="toolbar" aria-label="View controls">
+              <button
+                type="button"
+                onClick={onLiveToggle}
+                className={`hud-toolbar-btn ${live ? 'hud-toolbar-btn-live' : ''}`}
+                aria-pressed={live}
+              >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${live ? 'bg-dark-secondary shadow-[0_0_6px] shadow-dark-secondary/80' : 'bg-dark-outline'}`}
+                />
+                <span className="font-mono text-[10px] tabular-nums">{live ? 'LIVE' : 'PAUSE'}</span>
+              </button>
+              <span className="hud-toolbar-divider" aria-hidden="true" />
+              <button
+                type="button"
+                onClick={onViewModeToggle}
+                className={`hud-toolbar-btn ${viewMode === 'aim' ? 'hud-toolbar-btn-active' : ''}`}
+                aria-pressed={viewMode === 'aim'}
+              >
+                <span className="material-symbols-outlined text-[12px]" aria-hidden="true">
+                  {viewMode === 'aim' ? 'sensors' : 'radar'}
+                </span>
+                <span className="hidden sm:inline font-label text-[10px]">
+                  {viewMode === 'aim' ? 'Aim' : 'Overhead'}
+                </span>
+              </button>
+              <span className="hud-toolbar-divider" aria-hidden="true" />
+              <button
+                type="button"
+                aria-label={hudHidden ? 'Show HUD panels' : 'Hide HUD panels'}
+                onClick={onHudToggle}
+                className="hud-toolbar-btn hud-toolbar-btn-icon"
+              >
+                <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
+                  {hudHidden ? 'fullscreen_exit' : 'fullscreen'}
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {viewMode === 'aim' && aimReady ? (
+            <button
+              type="button"
+              onClick={onAimPermission}
+              className="self-start font-label text-[9px] text-dark-primary hover:underline"
+            >
+              Enable device motion for aim mode
+            </button>
+          ) : null}
+
+          <div className="flex flex-col gap-1 min-w-0">
+            <h1 className="font-headline text-[15px] sm:text-base leading-tight font-semibold text-dark-on-surface truncate">
+              {place.label}
+            </h1>
+            <div className="flex items-stretch gap-1.5 min-w-0">
+              <p className="hud-coords-strip flex-1 min-w-0">{coords}</p>
               {!needsLocationInput && !changeLocationOpen ? (
                 <button
                   type="button"
-                  className="glass-btn gap-1 px-2 py-0.5 font-label text-[9px] shrink-0"
+                  className="hud-ghost-btn shrink-0"
                   onClick={() => setChangeLocationOpen(true)}
                 >
-                  <span className="material-symbols-outlined text-[12px]" aria-hidden="true">
-                    edit_location
+                  <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
+                    tune
                   </span>
                   <span className="max-sm:sr-only">Change</span>
                 </button>
               ) : null}
             </div>
-
-            {showLocationForm ? (
-              <LocationForm
-                required={needsLocationInput}
-                canUseDeviceLocation={usingDeviceLocation || locationPinned}
-                usingDeviceLocation={usingDeviceLocation}
-                locationError={locationError}
-                onSearch={onSearch}
-                onManualCoords={onManualCoords}
-                onResumeDeviceLocation={() => {
-                  onResumeDeviceLocation()
-                  setChangeLocationOpen(false)
-                }}
-                onClose={needsLocationInput ? undefined : () => setChangeLocationOpen(false)}
-              />
+            {!showLocationForm && locationError ? (
+              <p className="text-[9px] text-dark-tertiary leading-snug">{locationError}</p>
             ) : null}
           </div>
 
-          <div
-            className="hidden sm:block w-px self-stretch min-h-[2.5rem] bg-white/10 shrink-0"
-            aria-hidden="true"
-          />
-
-          <div className="flex items-center gap-gutter-xs flex-wrap sm:shrink-0 sm:pt-0.5">
-            <button
-              type="button"
-              onClick={onLiveToggle}
-              className="glass-btn glass-btn-emerald gap-1 px-2 py-0.5"
-            >
-              <span
-                className={`w-1.5 h-1.5 rounded-full ${live ? 'bg-dark-secondary' : 'bg-dark-outline'}`}
-              />
-              <span className="font-mono text-[10px] leading-none tabular-nums">
-                {live ? 'LIVE' : 'PAUSED'}
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={onViewModeToggle}
-              className={`glass-btn gap-1 px-2 py-0.5 font-label text-[10px] ${
-                viewMode === 'aim' ? 'glass-btn-cyan' : ''
-              }`}
-            >
-              <span className="material-symbols-outlined text-[11px]" aria-hidden="true">
-                explore
-              </span>
-              {viewMode === 'aim' ? 'Aim' : 'Overhead'}
-            </button>
-            {viewMode === 'aim' && aimReady ? (
-              <button
-                type="button"
-                onClick={onAimPermission}
-                className="text-[9px] text-dark-primary"
-              >
-                Enable motion
-              </button>
-            ) : null}
-            <button
-              type="button"
-              aria-label={hudHidden ? 'Show HUD panels' : 'Hide HUD panels'}
-              onClick={onHudToggle}
-              className="glass-btn-icon"
-            >
-              <span className="material-symbols-outlined text-[12px]" aria-hidden="true">
-                {hudHidden ? 'fullscreen_exit' : 'fullscreen'}
-              </span>
-            </button>
-          </div>
+          {showLocationForm ? (
+            <LocationForm
+              required={needsLocationInput}
+              canUseDeviceLocation={usingDeviceLocation || locationPinned}
+              usingDeviceLocation={usingDeviceLocation}
+              locationError={locationError}
+              onSearch={onSearch}
+              onManualCoords={onManualCoords}
+              onResumeDeviceLocation={() => {
+                onResumeDeviceLocation()
+                setChangeLocationOpen(false)
+              }}
+              onClose={needsLocationInput ? undefined : () => setChangeLocationOpen(false)}
+            />
+          ) : null}
         </div>
       </article>
 
       {!hudHidden ? (
-        <nav
-          aria-label="Sky layers"
-          className="pointer-events-auto glass-panel flex flex-wrap items-center gap-1 p-1 lg:max-w-[calc(100%-1rem)]"
-        >
-          <LayerChip
-            layer="aircraft"
-            label="Aircraft"
-            icon="flight"
-            active={layers.aircraft}
-            variant="aircraft"
-            onClick={() => onLayerToggle('aircraft')}
-          />
-          <LayerChip
-            layer="stars"
-            label="Stars"
-            icon="star"
-            active={layers.stars}
-            onClick={() => onLayerToggle('stars')}
-          />
-          <LayerChip
-            layer="constellations"
-            label="Constellations"
-            icon="polyline"
-            active={layers.constellations}
-            onClick={() => onLayerToggle('constellations')}
-          />
-          <LayerChip
-            layer="planets"
-            label="Planets"
-            icon="public"
-            active={layers.planets}
-            onClick={() => onLayerToggle('planets')}
-          />
-          <LayerChip
-            layer="satellites"
-            label="Satellites"
-            icon="satellite_alt"
-            active={layers.satellites}
-            onClick={() => onLayerToggle('satellites')}
-          />
+        <nav aria-label="Sky layers" className="pointer-events-auto hud-layer-rail lg:max-w-[calc(100%-1rem)]">
+          <div className="flex flex-wrap items-center gap-1 p-2 sm:p-2.5">
+            <LayerChip
+              layer="aircraft"
+              label="Aircraft"
+              icon="flight"
+              active={layers.aircraft}
+              variant="aircraft"
+              onClick={() => onLayerToggle('aircraft')}
+            />
+            <LayerChip
+              layer="stars"
+              label="Stars"
+              icon="star"
+              active={layers.stars}
+              onClick={() => onLayerToggle('stars')}
+            />
+            <LayerChip
+              layer="constellations"
+              label="Constellations"
+              icon="polyline"
+              active={layers.constellations}
+              onClick={() => onLayerToggle('constellations')}
+            />
+            <LayerChip
+              layer="planets"
+              label="Planets"
+              icon="public"
+              active={layers.planets}
+              onClick={() => onLayerToggle('planets')}
+            />
+            <LayerChip
+              layer="satellites"
+              label="Satellites"
+              icon="satellite_alt"
+              active={layers.satellites}
+              onClick={() => onLayerToggle('satellites')}
+            />
+          </div>
         </nav>
       ) : null}
     </header>
@@ -221,21 +232,23 @@ function LocationSourceIcon({
         ? 'pin_drop'
         : 'location_on'
   const tone = usingDeviceLocation
-    ? 'border-dark-secondary/25 bg-dark-secondary/[0.08] text-dark-secondary'
+    ? 'hud-source-icon-gps'
     : locationPinned
-      ? 'border-dark-tertiary/25 bg-dark-tertiary/[0.08] text-dark-tertiary'
-      : 'border-dark-primary/20 bg-dark-primary/[0.06] text-dark-primary'
+      ? 'hud-source-icon-pinned'
+      : 'hud-source-icon-manual'
 
   return (
     <span
-      className={`flex shrink-0 items-center justify-center w-8 h-8 rounded-md border backdrop-blur-sm ${tone} ${locating ? 'location-icon-spin [&_.material-symbols-outlined]:animate-spin' : ''}`}
+      className={`hud-source-icon ${tone} ${locating ? 'location-icon-spin [&_.material-symbols-outlined]:animate-spin' : ''}`}
     >
-      <span className="material-symbols-outlined text-[15px] leading-none" aria-hidden="true">
+      <span className="material-symbols-outlined text-[16px] leading-none" aria-hidden="true">
         {icon}
       </span>
     </span>
   )
 }
+
+type LocationTab = 'search' | 'coords' | 'device'
 
 function LocationForm({
   required,
@@ -256,20 +269,30 @@ function LocationForm({
   onResumeDeviceLocation: () => void
   onClose?: () => void
 }) {
+  const showDeviceTab = canUseDeviceLocation && !usingDeviceLocation
+  const [tab, setTab] = useState<LocationTab>('search')
+
   return (
-    <section className="location-panel" aria-label="Set observer location">
-      <div className="flex items-center justify-between gap-2">
-        <p className="font-headline text-[11px] font-semibold text-dark-on-surface">
-          {required ? 'Where are you?' : 'Change location'}
-        </p>
+    <section className="hud-location-sheet" aria-label="Set observer location">
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <p className="font-headline text-[12px] font-semibold text-dark-on-surface">
+            {required ? 'Set your location' : 'Update observer'}
+          </p>
+          <p className="mt-0.5 text-[9px] text-dark-on-surface-variant leading-snug max-w-[16rem]">
+            {required
+              ? 'Search, enter coordinates, or use GPS so the dome aligns with your sky.'
+              : 'Changes apply immediately to stars, flights, and passes.'}
+          </p>
+        </div>
         {onClose ? (
           <button
             type="button"
-            className="glass-btn-icon h-6 w-6"
+            className="hud-toolbar-btn hud-toolbar-btn-icon shrink-0"
             aria-label="Close"
             onClick={onClose}
           >
-            <span className="material-symbols-outlined text-[12px]" aria-hidden="true">
+            <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
               close
             </span>
           </button>
@@ -277,101 +300,129 @@ function LocationForm({
       </div>
 
       {locationError ? (
-        <p className="text-[9px] text-dark-tertiary leading-snug -mt-1">{locationError}</p>
-      ) : required ? (
-        <p className="text-[9px] text-dark-on-surface-variant leading-snug -mt-1">
-          Search for a city or enter coordinates to load the sky dome.
-        </p>
+        <p className="text-[9px] text-dark-tertiary leading-snug">{locationError}</p>
       ) : null}
 
-      <form
-        className="flex flex-col gap-1"
-        onSubmit={(e) => {
-          e.preventDefault()
-          const fd = new FormData(e.currentTarget)
-          const q = String(fd.get('place') ?? '').trim()
-          if (!q) return
-          void onSearch(q).then((ok) => {
-            if (ok) onClose?.()
-          })
-        }}
-      >
-        <span className="location-field-label">Place</span>
-        <div className="flex gap-1.5">
-          <input
-            name="place"
-            placeholder="City or address"
-            className="glass-input min-w-0 flex-1 py-1"
-            autoComplete="off"
-          />
-          <button
-            type="submit"
-            className="glass-btn glass-btn-cyan px-2.5 py-1 font-label text-[10px] shrink-0"
-          >
-            Search
-          </button>
-        </div>
-      </form>
-
-      <div className="flex items-center gap-2 py-0.5">
-        <span className="h-px flex-1 bg-white/10" aria-hidden="true" />
-        <span className="font-label text-[8px] uppercase tracking-wider text-dark-on-surface-variant/80">
-          or
-        </span>
-        <span className="h-px flex-1 bg-white/10" aria-hidden="true" />
-      </div>
-
-      <form
-        className="flex flex-col gap-1"
-        onSubmit={(e) => {
-          e.preventDefault()
-          const fd = new FormData(e.currentTarget)
-          const lat = Number(fd.get('lat'))
-          const lon = Number(fd.get('lon'))
-          if (Number.isFinite(lat) && Number.isFinite(lon)) {
-            onManualCoords(lat, lon)
-            onClose?.()
-          }
-        }}
-      >
-        <span className="location-field-label">Coordinates</span>
-        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-[1fr_1fr_auto]">
-          <input
-            name="lat"
-            type="text"
-            inputMode="decimal"
-            placeholder="Latitude"
-            className="glass-input w-full py-1"
-            autoComplete="off"
-          />
-          <input
-            name="lon"
-            type="text"
-            inputMode="decimal"
-            placeholder="Longitude"
-            className="glass-input w-full py-1"
-            autoComplete="off"
-          />
-          <button
-            type="submit"
-            className="glass-btn col-span-2 sm:col-span-1 px-2.5 py-1 font-label text-[10px]"
-          >
-            Apply
-          </button>
-        </div>
-      </form>
-
-      {canUseDeviceLocation && !usingDeviceLocation ? (
+      <div className="hud-segments" role="tablist" aria-label="Location input method">
         <button
           type="button"
-          className="w-full glass-btn glass-btn-emerald gap-1.5 px-2 py-1 font-label text-[10px] justify-center"
-          onClick={onResumeDeviceLocation}
+          role="tab"
+          aria-selected={tab === 'search'}
+          className={`hud-segment ${tab === 'search' ? 'hud-segment-active' : ''}`}
+          onClick={() => setTab('search')}
         >
-          <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
-            my_location
-          </span>
-          Use my device location
+          Search
         </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'coords'}
+          className={`hud-segment ${tab === 'coords' ? 'hud-segment-active' : ''}`}
+          onClick={() => setTab('coords')}
+        >
+          Coordinates
+        </button>
+        {showDeviceTab ? (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'device'}
+            className={`hud-segment ${tab === 'device' ? 'hud-segment-active' : ''}`}
+            onClick={() => setTab('device')}
+          >
+            GPS
+          </button>
+        ) : null}
+      </div>
+
+      {tab === 'search' ? (
+        <form
+          className="flex flex-col gap-1.5"
+          onSubmit={(e) => {
+            e.preventDefault()
+            const fd = new FormData(e.currentTarget)
+            const q = String(fd.get('place') ?? '').trim()
+            if (!q) return
+            void onSearch(q).then((ok) => {
+              if (ok) onClose?.()
+            })
+          }}
+        >
+          <label className="hud-kicker" htmlFor="hud-place-search">
+            City or address
+          </label>
+          <div className="flex gap-1.5">
+            <input
+              id="hud-place-search"
+              name="place"
+              placeholder="e.g. Budapest, Hungary"
+              className="hud-field flex-1 min-w-0"
+              autoComplete="off"
+            />
+            <button type="submit" className="hud-action-btn hud-action-btn-primary shrink-0">
+              Go
+            </button>
+          </div>
+        </form>
+      ) : null}
+
+      {tab === 'coords' ? (
+        <form
+          className="flex flex-col gap-1.5"
+          onSubmit={(e) => {
+            e.preventDefault()
+            const fd = new FormData(e.currentTarget)
+            const lat = Number(fd.get('lat'))
+            const lon = Number(fd.get('lon'))
+            if (Number.isFinite(lat) && Number.isFinite(lon)) {
+              onManualCoords(lat, lon)
+              onClose?.()
+            }
+          }}
+        >
+          <span className="hud-kicker">Decimal degrees</span>
+          <div className="grid grid-cols-2 gap-1.5">
+            <input
+              name="lat"
+              type="text"
+              inputMode="decimal"
+              placeholder="Latitude"
+              className="hud-field w-full"
+              autoComplete="off"
+              aria-label="Latitude"
+            />
+            <input
+              name="lon"
+              type="text"
+              inputMode="decimal"
+              placeholder="Longitude"
+              className="hud-field w-full"
+              autoComplete="off"
+              aria-label="Longitude"
+            />
+          </div>
+          <button type="submit" className="hud-action-btn w-full sm:w-auto self-start">
+            Apply coordinates
+          </button>
+        </form>
+      ) : null}
+
+      {tab === 'device' && showDeviceTab ? (
+        <div className="flex flex-col gap-2">
+          <p className="text-[9px] text-dark-on-surface-variant leading-snug">
+            Use your device&rsquo;s location for live updates as you move.
+          </p>
+          <button
+            type="button"
+            className="hud-action-btn hud-action-btn-gps w-full justify-center gap-1.5"
+            onClick={onResumeDeviceLocation}
+          >
+            <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+              my_location
+            </span>
+            Use device location
+          </button>
+        </div>
       ) : null}
     </section>
   )
@@ -392,7 +443,7 @@ function LayerChip({
   onClick: () => void
 }) {
   const activeClass =
-    variant === 'aircraft' ? 'glass-chip-on-amber' : 'glass-chip-on-cyan'
+    variant === 'aircraft' ? 'hud-layer-chip-aircraft' : 'hud-layer-chip-sky'
 
   return (
     <button
@@ -400,12 +451,12 @@ function LayerChip({
       aria-pressed={active}
       aria-label={label}
       onClick={onClick}
-      className={`glass-chip ${active ? activeClass : ''}`}
+      className={`hud-layer-chip ${active ? activeClass : ''}`}
     >
-      <span className="material-symbols-outlined text-[12px]" aria-hidden="true">
+      <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
         {icon}
       </span>
-      <span className="max-sm:sr-only">{label}</span>
+      <span>{label}</span>
     </button>
   )
 }

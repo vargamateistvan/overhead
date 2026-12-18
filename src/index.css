@@ -89,7 +89,119 @@
 
 @layer components {
   .glass-panel {
-    @apply rounded-md border border-white/[0.08] bg-white/[0.03] backdrop-blur-md shadow-md shadow-black/15;
+    @apply rounded-sm bg-white/[0.03] backdrop-blur-md shadow-md shadow-black/15;
+  }
+
+  .hud-kicker {
+    @apply font-label text-[9px] font-medium uppercase tracking-[0.14em] text-dark-on-surface-variant/90;
+  }
+
+  .hud-station {
+    @apply rounded-sm bg-dark-surface/75 backdrop-blur-lg shadow-lg shadow-black/30;
+  }
+
+  .hud-layer-rail {
+    @apply rounded-sm bg-dark-surface/70 backdrop-blur-lg shadow-lg shadow-black/25;
+  }
+
+  .hud-coords-strip {
+    @apply rounded-sm bg-black/35 px-2 py-1 font-mono text-[10px] leading-tight text-dark-on-surface-variant tabular-nums truncate;
+  }
+
+  .hud-ghost-btn {
+    @apply inline-flex items-center justify-center gap-1 rounded-sm bg-white/[0.02] px-2 py-1 font-label text-[9px] text-dark-on-surface-variant transition-colors;
+    @apply hover:bg-dark-primary/[0.06] hover:text-dark-on-surface;
+  }
+
+  .hud-toolbar {
+    @apply inline-flex items-center rounded-sm bg-black/40 p-0.5 backdrop-blur-sm;
+  }
+
+  .hud-toolbar-divider {
+    @apply w-px self-stretch my-1 bg-white/10;
+  }
+
+  .hud-toolbar-btn {
+    @apply inline-flex items-center justify-center gap-1 rounded-sm px-2 py-1 font-label text-[10px] text-dark-on-surface-variant transition-colors;
+    @apply hover:bg-white/[0.06] hover:text-dark-on-surface;
+  }
+
+  .hud-toolbar-btn-icon {
+    @apply px-1.5;
+  }
+
+  .hud-toolbar-btn-live {
+    @apply text-dark-secondary;
+  }
+
+  .hud-toolbar-btn-active {
+    @apply bg-dark-primary/[0.12] text-dark-primary;
+  }
+
+  .hud-source-icon {
+    @apply flex shrink-0 items-center justify-center h-9 w-9 rounded-sm backdrop-blur-sm;
+  }
+
+  .hud-source-icon-gps {
+    @apply bg-dark-secondary/[0.08] text-dark-secondary;
+  }
+
+  .hud-source-icon-pinned {
+    @apply bg-dark-tertiary/[0.08] text-dark-tertiary;
+  }
+
+  .hud-source-icon-manual {
+    @apply bg-dark-primary/[0.08] text-dark-primary;
+  }
+
+  .hud-location-sheet {
+    @apply flex flex-col gap-2.5 rounded-sm bg-black/30 p-2.5 backdrop-blur-sm;
+  }
+
+  .hud-segments {
+    @apply flex flex-wrap gap-1 rounded-sm bg-black/35 p-0.5;
+  }
+
+  .hud-segment {
+    @apply flex-1 min-w-[4.5rem] rounded-sm px-2 py-1 font-label text-[9px] text-dark-on-surface-variant transition-colors;
+    @apply hover:text-dark-on-surface;
+  }
+
+  .hud-segment-active {
+    @apply bg-dark-primary/15 text-dark-primary shadow-sm shadow-black/20;
+  }
+
+  .hud-field {
+    @apply rounded-sm bg-black/40 px-2.5 py-1.5 text-[11px] text-dark-on-surface backdrop-blur-sm placeholder:text-dark-on-surface-variant/60;
+    @apply focus:bg-black/55 focus:outline-none focus:ring-1 focus:ring-dark-primary/35;
+  }
+
+  .hud-action-btn {
+    @apply inline-flex items-center rounded-sm bg-white/[0.04] px-3 py-1.5 font-label text-[10px] text-dark-on-surface transition-colors;
+    @apply hover:bg-white/[0.07];
+  }
+
+  .hud-action-btn-primary {
+    @apply bg-dark-primary/[0.12] text-dark-primary;
+    @apply hover:bg-dark-primary/20;
+  }
+
+  .hud-action-btn-gps {
+    @apply bg-dark-secondary/[0.1] text-dark-secondary;
+    @apply hover:bg-dark-secondary/15;
+  }
+
+  .hud-layer-chip {
+    @apply inline-flex items-center gap-1 rounded-sm px-2 py-1 font-label text-[10px] leading-tight text-dark-on-surface-variant transition-colors;
+    @apply hover:bg-white/[0.04] hover:text-dark-on-surface;
+  }
+
+  .hud-layer-chip-sky {
+    @apply bg-dark-primary/[0.1] text-dark-primary;
+  }
+
+  .hud-layer-chip-aircraft {
+    @apply bg-dark-tertiary/[0.1] text-dark-tertiary;
   }
 
   .hud-shell {
@@ -97,65 +209,65 @@
   }
 
   .glass-inset {
-    @apply rounded-md border border-white/[0.08] bg-white/[0.02] backdrop-blur-md;
+    @apply rounded-sm bg-white/[0.02] backdrop-blur-md;
   }
 
   .glass-btn {
-    @apply inline-flex items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-dark-on-surface-variant backdrop-blur-sm transition-colors;
-    @apply hover:bg-white/[0.07] hover:text-dark-on-surface hover:border-white/20;
+    @apply inline-flex items-center justify-center rounded-full bg-white/[0.03] text-dark-on-surface-variant backdrop-blur-sm transition-colors;
+    @apply hover:bg-white/[0.07] hover:text-dark-on-surface;
   }
 
   .glass-btn-icon {
-    @apply inline-flex items-center justify-center h-7 w-7 rounded-full border border-white/10 bg-white/[0.03] text-dark-on-surface-variant backdrop-blur-sm transition-colors;
-    @apply hover:bg-white/[0.07] hover:text-dark-on-surface hover:border-white/20;
+    @apply inline-flex items-center justify-center h-7 w-7 rounded-full bg-white/[0.03] text-dark-on-surface-variant backdrop-blur-sm transition-colors;
+    @apply hover:bg-white/[0.07] hover:text-dark-on-surface;
   }
 
   .glass-btn-cyan {
-    @apply border-dark-primary/20 bg-dark-primary/[0.06] text-dark-primary;
-    @apply hover:bg-dark-primary/10 hover:border-dark-primary/30;
+    @apply bg-dark-primary/[0.06] text-dark-primary;
+    @apply hover:bg-dark-primary/10;
   }
 
   .glass-btn-emerald {
-    @apply border-dark-secondary/20 bg-dark-secondary/[0.06] text-dark-secondary;
-    @apply hover:bg-dark-secondary/10 hover:border-dark-secondary/30;
+    @apply bg-dark-secondary/[0.06] text-dark-secondary;
+    @apply hover:bg-dark-secondary/10;
   }
 
   .glass-btn-amber {
-    @apply border-dark-tertiary/20 bg-dark-tertiary/[0.06] text-dark-tertiary;
-    @apply hover:bg-dark-tertiary/10 hover:border-dark-tertiary/30;
+    @apply bg-dark-tertiary/[0.06] text-dark-tertiary;
+    @apply hover:bg-dark-tertiary/10;
   }
 
   .glass-chip {
-    @apply inline-flex items-center gap-1 rounded-full border border-white/10 bg-transparent px-2 py-0.5 font-label text-[10px] leading-tight text-dark-on-surface-variant backdrop-blur-sm transition-colors;
+    @apply inline-flex items-center gap-1 rounded-full bg-transparent px-2 py-0.5 font-label text-[10px] leading-tight text-dark-on-surface-variant backdrop-blur-sm transition-colors;
     @apply hover:bg-white/[0.05] hover:text-dark-on-surface;
   }
 
   .glass-chip-on-cyan {
-    @apply border-dark-primary/25 bg-dark-primary/[0.05] text-dark-primary;
+    @apply bg-dark-primary/[0.05] text-dark-primary;
     @apply hover:bg-dark-primary/[0.08];
   }
 
   .glass-chip-on-emerald {
-    @apply border-dark-secondary/25 bg-dark-secondary/[0.05] text-dark-secondary;
+    @apply bg-dark-secondary/[0.05] text-dark-secondary;
     @apply hover:bg-dark-secondary/[0.08];
   }
 
   .glass-chip-on-amber {
-    @apply border-dark-tertiary/25 bg-dark-tertiary/[0.05] text-dark-tertiary;
+    @apply bg-dark-tertiary/[0.05] text-dark-tertiary;
     @apply hover:bg-dark-tertiary/[0.08];
   }
 
   .glass-chip-selected {
-    @apply border-white/20 bg-white/[0.08] text-dark-on-surface;
+    @apply bg-white/[0.08] text-dark-on-surface;
   }
 
   .glass-input {
-    @apply rounded-full border border-white/10 bg-white/[0.03] px-2 py-0.5 text-[10px] text-dark-on-surface backdrop-blur-sm placeholder:text-dark-on-surface-variant/70;
-    @apply focus:border-dark-primary/35 focus:bg-white/[0.05] focus:outline-none;
+    @apply rounded-full bg-white/[0.03] px-2 py-0.5 text-[10px] text-dark-on-surface backdrop-blur-sm placeholder:text-dark-on-surface-variant/70;
+    @apply focus:bg-white/[0.05] focus:outline-none focus:ring-1 focus:ring-dark-primary/35;
   }
 
   .location-panel {
-    @apply flex flex-col gap-2 rounded-md border border-white/[0.08] bg-white/[0.02] p-2 backdrop-blur-md sm:p-2.5;
+    @apply flex flex-col gap-2 rounded-sm bg-white/[0.02] p-2 backdrop-blur-md sm:p-2.5;
   }
 
   .location-field-label {
