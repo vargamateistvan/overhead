@@ -44,6 +44,8 @@ export interface SkyTarget {
   headingDeg?: number
   altFt?: number
   speedKt?: number
+  /** Satellites: show name on the dome (bright / stations); bulk TLE sets use dots only. */
+  satelliteLabeled?: boolean
 }
 
 export interface AircraftState {

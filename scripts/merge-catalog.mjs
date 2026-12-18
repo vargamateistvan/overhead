@@ -1,25 +1,58 @@
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const catalogDir = join(root, 'public', 'catalog')
 
-function readJson(name) {
-  const raw = readFileSync(join(catalogDir, name), 'utf8')
+/** NorAD elements merged into omm.json; entries in `labeled` also get dome name tags. */
+const CATALOG_SOURCES = [
+  { file: 'stations.json', labeled: true, required: true },
+  { file: 'visual.json', labeled: true, required: true },
+  { file: 'starlink.json', labeled: false, required: false },
+  { file: 'oneweb.json', labeled: false, required: false },
+  { file: 'weather.json', labeled: false, required: false },
+  { file: 'gps-ops.json', labeled: false, required: false },
+  { file: 'galileo.json', labeled: false, required: false },
+  { file: 'science.json', labeled: false, required: false },
+  { file: 'resource.json', labeled: false, required: false },
+  { file: 'last-30-days.json', labeled: false, required: false },
+]
+
+function readJson(name, required) {
+  const path = join(catalogDir, name)
+  if (!existsSync(path)) {
+    if (required) {
+      console.error(`catalog merge: missing required ${name}`)
+      process.exit(1)
+    }
+    console.warn(`catalog merge: skipping optional ${name} (not present)`)
+    return null
+  }
+  const raw = readFileSync(path, 'utf8')
   const data = JSON.parse(raw)
   if (!Array.isArray(data) || data.length === 0) {
-    console.error(`catalog merge: ${name} is empty or not an array`)
-    process.exit(1)
+    if (required) {
+      console.error(`catalog merge: ${name} is empty or not an array`)
+      process.exit(1)
+    }
+    console.warn(`catalog merge: skipping empty ${name}`)
+    return null
   }
   return data
 }
 
-const stations = readJson('stations.json')
-const visual = readJson('visual.json')
 const byNorad = new Map()
-for (const rec of [...stations, ...visual]) {
-  byNorad.set(rec.NORAD_CAT_ID ?? rec.norad_cat_id, rec)
+const labeledNorads = new Set()
+
+for (const src of CATALOG_SOURCES) {
+  const records = readJson(src.file, src.required)
+  if (!records) continue
+  for (const rec of records) {
+    const norad = rec.NORAD_CAT_ID ?? rec.norad_cat_id
+    byNorad.set(norad, rec)
+    if (src.labeled) labeledNorads.add(norad)
+  }
 }
 
 const records = [...byNorad.values()]
@@ -36,9 +69,12 @@ if (!Number.isFinite(Date.parse(fetchedAt))) {
 
 const merged = {
   fetchedAt,
+  labeledNorads: [...labeledNorads].map(Number).filter(Number.isFinite),
   records,
 }
 
 mkdirSync(catalogDir, { recursive: true })
 writeFileSync(join(catalogDir, 'omm.json'), JSON.stringify(merged))
-console.log(`Wrote ${merged.records.length} OMM records to public/catalog/omm.json`)
+console.log(
+  `Wrote ${merged.records.length} OMM records (${merged.labeledNorads.length} labeled) to public/catalog/omm.json`,
+)

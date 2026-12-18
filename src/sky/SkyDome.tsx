@@ -257,6 +257,9 @@ export function SkyDome({
                 const pos = project(s.azimuthDeg, s.elevationDeg)
                 if (!pos.visible) return null
                 const isIss = s.id === 'sat-25544'
+                const selected = selectedId === s.id
+                const showLabel = isIss || s.satelliteLabeled === true || selected
+                const dotR = showLabel ? 2.8 : 1.4
                 return (
                   <g key={s.id} className="sky-target" tabIndex={0} onClick={() => onSelect(s.id)}>
                     {isIss ? (
@@ -265,18 +268,27 @@ export function SkyDome({
                         <rect x={-2} y={-6} width={4} height={12} fill={DOME_ACCENT} rx={0.5} />
                       </g>
                     ) : (
-                      <circle cx={pos.x} cy={pos.y} r={2.8} fill={DOME_ACCENT} filter="url(#glow-cyan)" />
+                      <circle
+                        cx={pos.x}
+                        cy={pos.y}
+                        r={dotR}
+                        fill={DOME_ACCENT}
+                        opacity={showLabel ? 1 : 0.55}
+                        filter={showLabel ? 'url(#glow-cyan)' : undefined}
+                      />
                     )}
-                    <text
-                      x={pos.x + (isIss ? 12 : 10)}
-                      y={pos.y - 2}
-                      fill={DOME_ACCENT_SOFT}
-                      fontSize={10}
-                      fontFamily="JetBrains Mono"
-                      fontWeight={600}
-                    >
-                      {s.label}
-                    </text>
+                    {showLabel ? (
+                      <text
+                        x={pos.x + (isIss ? 12 : 10)}
+                        y={pos.y - 2}
+                        fill={DOME_ACCENT_SOFT}
+                        fontSize={10}
+                        fontFamily="JetBrains Mono"
+                        fontWeight={600}
+                      >
+                        {s.label}
+                      </text>
+                    ) : null}
                   </g>
                 )
               })}

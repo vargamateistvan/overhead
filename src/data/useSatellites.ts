@@ -31,10 +31,20 @@ export function useSatellites(
     const base = import.meta.env.BASE_URL
     void fetch(`${base}catalog/omm.json`)
       .then((r) => r.json())
-      .then((data: { fetchedAt: string; records: Record<string, unknown>[] }) => {
-        setCatalogMeta({ fetchedAt: data.fetchedAt })
-        worker.postMessage({ type: 'init', records: data.records })
-      })
+      .then(
+        (data: {
+          fetchedAt: string
+          records: Record<string, unknown>[]
+          labeledNorads?: number[]
+        }) => {
+          setCatalogMeta({ fetchedAt: data.fetchedAt })
+          worker.postMessage({
+            type: 'init',
+            records: data.records,
+            labeledNorads: data.labeledNorads,
+          })
+        },
+      )
       .catch(() => {
         setCatalogMeta({ fetchedAt: '', stale: true })
       })
@@ -50,20 +60,31 @@ export function useSatellites(
             elevationDeg: number
             rangeKm: number
             speedKmh: number
-          }) => ({
+            labeled: boolean
+          }) => {
+            const name = s.name.trim()
+            const isStarlink = /starlink/i.test(name)
+            return {
             id: `sat-${s.norad}`,
             kind: 'satellite' as const,
-            label: s.name.trim(),
+            label: name,
             azimuthDeg: s.azimuthDeg,
             elevationDeg: s.elevationDeg,
             badge: `${Math.round(s.rangeKm)} km`,
-            subtitle: s.norad === ISS_NORAD ? 'Low Earth Orbit · Crewed station' : 'Satellite · LEO',
+            subtitle:
+              s.norad === ISS_NORAD
+                ? 'Low Earth Orbit · Crewed station'
+                : isStarlink
+                  ? 'Starlink · LEO'
+                  : 'Satellite · LEO',
+            satelliteLabeled: s.labeled,
             m1Label: 'Orbital speed',
             m1Val: `${Math.round(s.speedKmh).toLocaleString()} km/h`,
             m2Label: 'Azimuth / El',
             m2Val: formatAzEl(s.azimuthDeg, s.elevationDeg),
             note: `NORAD ${s.norad}`,
-          }),
+          }
+          },
         )
         setTargets(sats)
       }

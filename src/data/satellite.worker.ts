@@ -14,7 +14,7 @@ type OmmRecord = Record<string, unknown>
 type SatEntry = { norad: number; name: string; satrec: SatRec }
 
 type WorkerIn =
-  | { type: 'init'; records: OmmRecord[] }
+  | { type: 'init'; records: OmmRecord[]; labeledNorads?: number[] }
   | { type: 'tick'; timeMs: number; lat: number; lon: number; altKm: number }
 
 type SatOut = {
@@ -24,6 +24,7 @@ type SatOut = {
   elevationDeg: number
   rangeKm: number
   speedKmh: number
+  labeled: boolean
 }
 
 type WorkerOut =
@@ -32,11 +33,16 @@ type WorkerOut =
   | { type: 'issPass'; peakTimeMs: number; peakElDeg: number; peakAzDeg: number } | { type: 'issPass'; none: true }
 
 let satellites: SatEntry[] = []
+let labeledNorad = new Set<number>()
+/** When false (legacy catalog), every above-horizon sat keeps a dome label. */
+let hasExplicitLabelList = false
 
 self.onmessage = (ev: MessageEvent<WorkerIn>) => {
   const msg = ev.data
   if (msg.type === 'init') {
     satellites = []
+    hasExplicitLabelList = msg.labeledNorads !== undefined
+    labeledNorad = new Set(msg.labeledNorads ?? [])
     for (const rec of msg.records) {
       const norad = Number(rec.NORAD_CAT_ID)
       if (!Number.isFinite(norad)) continue
@@ -83,6 +89,7 @@ self.onmessage = (ev: MessageEvent<WorkerIn>) => {
         elevationDeg: elDeg,
         rangeKm,
         speedKmh,
+        labeled: !hasExplicitLabelList || labeledNorad.has(sat.norad),
       })
     }
 

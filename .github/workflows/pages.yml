@@ -21,10 +21,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Fetch satellite catalog
-        run: |
-          mkdir -p public/catalog
-          curl -sL "https://celestrak.org/NORAD/elements/gp.php?GROUP=stations&FORMAT=json" -o public/catalog/stations.json
-          curl -sL "https://celestrak.org/NORAD/elements/gp.php?GROUP=visual&FORMAT=json" -o public/catalog/visual.json
+        run: node scripts/fetch-catalog-groups.mjs
 
       - uses: actions/setup-node@v4
         with:

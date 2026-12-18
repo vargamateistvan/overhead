@@ -1,6 +1,6 @@
 # Overhead — Live Sky Dome
 
-Fullscreen polar sky view: live aircraft, bright satellites, stars, constellations, and planets for your location. React, TypeScript, Vite, Tailwind.
+Fullscreen polar sky view: live aircraft, satellites (bright + Starlink & ops TLEs), stars, constellations, and planets for your location. React, TypeScript, Vite, Tailwind.
 
 ## Develop
 
