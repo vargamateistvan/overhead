@@ -3,7 +3,7 @@
  * Matches https://www.adsb.lol/pow/challenge (browser worker + argon2.js).
  */
 import { createHash } from 'node:crypto'
-import argon2 from 'argon2'
+import { argon2id } from 'hash-wasm'
 
 const ADSB_LOL_ORIGIN = 'https://www.adsb.lol'
 
@@ -62,6 +62,19 @@ async function mintAnonymousKey(challenge, nonce) {
   return body.key
 }
 
+async function argon2Digest(pass, salt, { timeCost, memoryCost, parallelism }) {
+  const raw = await argon2id({
+    password: pass,
+    salt,
+    iterations: timeCost,
+    memorySize: memoryCost,
+    parallelism,
+    hashLength: 32,
+    outputType: 'binary',
+  })
+  return Buffer.from(raw)
+}
+
 async function solvePow(c) {
   let challenge = c.challenge
   const difficulty = c.difficulty
@@ -89,15 +102,7 @@ async function solvePow(c) {
     prefix.copy(pass, 0)
     pass.writeBigUInt64BE(counter, prefix.length)
 
-    const raw = await argon2.hash(pass, {
-      type: argon2.argon2id,
-      salt,
-      timeCost,
-      memoryCost,
-      parallelism,
-      hashLength: 32,
-      raw: true,
-    })
+    const raw = await argon2Digest(pass, salt, { timeCost, memoryCost, parallelism })
 
     if (leadingZeroBits(raw) >= difficulty) {
       const elapsed = ((Date.now() - started) / 1000).toFixed(1)
@@ -114,6 +119,9 @@ async function solvePow(c) {
 
 async function main() {
   const c = await fetchChallenge()
+  if (c.algorithm && c.algorithm !== 'argon2id') {
+    throw new Error(`Unsupported PoW algorithm: ${c.algorithm}`)
+  }
   if (c.vpn_proxy) {
     console.error(
       'Warning: adsb.lol flagged this IP as VPN/proxy; challenge may be harder or rejected.',

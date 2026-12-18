@@ -35,7 +35,17 @@ jobs:
       - name: Solve PoW and mint anonymous key
         id: mint
         run: |
-          KEY=$(node scripts/mint-adsb-lol-key.mjs 2> mint-adsb-lol.log)
+          set -o pipefail
+          if ! KEY=$(node scripts/mint-adsb-lol-key.mjs 2> mint-adsb-lol.log); then
+            echo "Mint failed. mint-adsb-lol.log:"
+            cat mint-adsb-lol.log
+            exit 1
+          fi
+          if [ -z "$KEY" ]; then
+            echo "Mint produced an empty key. mint-adsb-lol.log:"
+            cat mint-adsb-lol.log
+            exit 1
+          fi
           echo "::add-mask::$KEY"
           {
             echo 'key<<EOF'
