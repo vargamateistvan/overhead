@@ -10,7 +10,14 @@ import { CelestialBodyDefs, CelestialBodyGlyph } from './celestialGlyphs'
 import { CompassRose } from './CompassRose'
 import { DomeAxisLabels } from './DomeAxisLabels'
 import { DomeBezel } from './DomeBezel'
-import { ALTITUDE_RING_RADII, HORIZON_R } from './constants'
+import {
+  ALTITUDE_RING_RADII,
+  DOME_ACCENT,
+  DOME_ACCENT_SOFT,
+  DOME_GRID,
+  DOME_GRID_STRONG,
+  HORIZON_R,
+} from './constants'
 import { aircraftDomeLabelPos } from './project'
 
 type ConstSegment = { id: string; points: { az: number; el: number }[]; visible: boolean }
@@ -80,18 +87,18 @@ export function SkyDome({
             <radialGradient id="modern-dome-bg" cx="50%" cy="50%" r="50%">
               <stop
                 offset="0%"
-                stopColor={daylight ? '#1a2840' : '#0F2042'}
-                stopOpacity={daylight ? 0.65 : 0.55}
+                stopColor={daylight ? '#1a2438' : '#0f1828'}
+                stopOpacity={daylight ? 0.55 : 0.42}
               />
-              <stop offset="65%" stopColor="#070E20" stopOpacity={0.85} />
-              <stop offset="100%" stopColor="#040711" stopOpacity={0.98} />
+              <stop offset="65%" stopColor="#090d14" stopOpacity={0.82} />
+              <stop offset="100%" stopColor="#05070c" stopOpacity={0.97} />
             </radialGradient>
             <linearGradient id="sweep-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#22D3EE" stopOpacity={0.22} />
-              <stop offset="100%" stopColor="#22D3EE" stopOpacity={0} />
+              <stop offset="0%" stopColor={DOME_ACCENT} stopOpacity={0.12} />
+              <stop offset="100%" stopColor={DOME_ACCENT} stopOpacity={0} />
             </linearGradient>
             <filter id="glow-cyan" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="4" result="blur" />
+              <feGaussianBlur stdDeviation="2.75" result="blur" />
               <feMerge>
                 <feMergeNode in="blur" />
                 <feMergeNode in="SourceGraphic" />
@@ -114,36 +121,36 @@ export function SkyDome({
             <CelestialBodyDefs />
           </defs>
 
-          <circle cx={0} cy={0} r={416} fill="none" stroke="#22D3EE" strokeWidth={1.25} opacity={0.38} />
-          <circle cx={0} cy={0} r={410} fill="url(#modern-dome-bg)" stroke="#1E293B" strokeWidth={1.5} />
+          <circle cx={0} cy={0} r={416} fill="none" stroke={DOME_ACCENT} strokeWidth={1} opacity={0.22} />
+          <circle cx={0} cy={0} r={410} fill="url(#modern-dome-bg)" stroke={DOME_GRID_STRONG} strokeWidth={1.5} />
 
           <DomeBezel />
 
-          <g fill="none" stroke="#1E293B" strokeWidth={1} strokeDasharray="4 6">
+          <g fill="none" stroke={DOME_GRID} strokeWidth={1} strokeDasharray="4 6">
             {ALTITUDE_RING_RADII.map((r) => (
               <circle key={r} cx={0} cy={0} r={r} />
             ))}
           </g>
 
-          <g stroke="#1E293B" strokeWidth={1} opacity={0.7}>
+          <g stroke={DOME_GRID} strokeWidth={1} opacity={0.65}>
             <line x1={0} y1={-410} x2={0} y2={410} />
             <line x1={-410} y1={0} x2={410} y2={0} />
           </g>
           {viewMode === 'overhead' ? <DomeAxisLabels /> : null}
-          <circle cx={0} cy={0} r={8} fill="none" stroke="#22D3EE" strokeWidth={1} opacity={0.45} />
-          <circle cx={0} cy={0} r={2} fill="#22D3EE" opacity={0.8} />
+          <circle cx={0} cy={0} r={8} fill="none" stroke={DOME_ACCENT} strokeWidth={1} opacity={0.28} />
+          <circle cx={0} cy={0} r={2} fill={DOME_ACCENT} opacity={0.55} />
 
           <g className="radar-sweep-arm">
             <path
               d={`M 0,0 L 0,-${HORIZON_R} A ${HORIZON_R},${HORIZON_R} 0 0,1 215,-349 Z`}
               fill="url(#sweep-grad)"
-              opacity={0.45}
+              opacity={0.3}
             />
-            <line x1={0} y1={0} x2={0} y2={-HORIZON_R} stroke="#22D3EE" strokeWidth={1.2} opacity={0.45} />
+            <line x1={0} y1={0} x2={0} y2={-HORIZON_R} stroke={DOME_ACCENT} strokeWidth={1} opacity={0.26} />
           </g>
 
           {layers.constellations ? (
-            <g id="layer-constellations" stroke="#334155" strokeWidth={1.1} fill="none" strokeLinecap="round">
+            <g id="layer-constellations" stroke="#3D4A5C" strokeWidth={1.1} fill="none" strokeLinecap="round">
               {constellations.map((seg) => {
                 if (!seg.visible) return null
                 const pts = seg.points
@@ -254,16 +261,16 @@ export function SkyDome({
                   <g key={s.id} className="sky-target" tabIndex={0} onClick={() => onSelect(s.id)}>
                     {isIss ? (
                       <g transform={`translate(${pos.x}, ${pos.y}) rotate(20)`} filter="url(#glow-cyan)">
-                        <rect x={-8} y={-1.5} width={16} height={3} fill="#67E8F9" rx={0.5} />
-                        <rect x={-2} y={-6} width={4} height={12} fill="#22D3EE" rx={0.5} />
+                        <rect x={-8} y={-1.5} width={16} height={3} fill={DOME_ACCENT_SOFT} rx={0.5} />
+                        <rect x={-2} y={-6} width={4} height={12} fill={DOME_ACCENT} rx={0.5} />
                       </g>
                     ) : (
-                      <circle cx={pos.x} cy={pos.y} r={2.8} fill="#22D3EE" filter="url(#glow-cyan)" />
+                      <circle cx={pos.x} cy={pos.y} r={2.8} fill={DOME_ACCENT} filter="url(#glow-cyan)" />
                     )}
                     <text
                       x={pos.x + (isIss ? 12 : 10)}
                       y={pos.y - 2}
-                      fill="#22D3EE"
+                      fill={DOME_ACCENT_SOFT}
                       fontSize={10}
                       fontFamily="JetBrains Mono"
                       fontWeight={600}

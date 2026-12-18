@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { HORIZON_R } from './constants'
+import { DOME_ACCENT, DOME_ACCENT_SOFT, HORIZON_R } from './constants'
 import { rotateAzimuthForHeading } from './project'
 
 const DEG = Math.PI / 180
@@ -64,7 +64,7 @@ export function CompassRose({ headingDeg }: Props) {
           y={t.y}
           textAnchor="middle"
           dominantBaseline="central"
-          fill="#475569"
+          fill="#64748B"
           fontSize={8}
           fontWeight={500}
         >
@@ -78,7 +78,7 @@ export function CompassRose({ headingDeg }: Props) {
           y={c.y}
           textAnchor="middle"
           dominantBaseline="central"
-          fill={c.label === 'N' ? '#22D3EE' : c.major ? '#CBD5E1' : '#64748B'}
+          fill={c.label === 'N' ? DOME_ACCENT : c.major ? '#CBD5E1' : '#94A3B8'}
           fontSize={c.major ? 14 : 10}
           fontWeight={c.major ? 700 : 500}
           letterSpacing={c.major ? 0.6 : 0.2}
@@ -92,7 +92,7 @@ export function CompassRose({ headingDeg }: Props) {
             fontSize={c.major ? 9 : 8}
             fontWeight={600}
             letterSpacing={0}
-            fill={c.label === 'N' ? '#67E8F9' : '#64748B'}
+            fill={c.label === 'N' ? DOME_ACCENT_SOFT : '#64748B'}
           >
             {formatAzDeg(c.azimuthDeg)}
           </tspan>

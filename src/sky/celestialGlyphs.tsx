@@ -200,5 +200,5 @@ export function CelestialBodyGlyph({ target, x, y, selected }: GlyphProps) {
     )
   }
 
-  return <circle cx={x} cy={y} r={4} fill="#22D3EE" />
+  return <circle cx={x} cy={y} r={4} fill="#5DA9C4" />
 }

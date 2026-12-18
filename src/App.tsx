@@ -146,7 +146,7 @@ export default function App() {
       : 'Waiting for location…'
 
   return (
-    <div className="relative h-dvh w-full overflow-hidden bg-[radial-gradient(circle_at_50%_50%,rgb(8_14_28/0.15)_0%,rgb(3_5_12/0.45)_65%,rgb(2_4_10/0.88)_100%)]">
+    <div className="relative h-dvh w-full overflow-hidden bg-[radial-gradient(circle_at_50%_50%,rgb(14_20_32/0.22)_0%,rgb(6_9_14/0.55)_62%,rgb(2_4_8/0.94)_100%)]">
       <CommandBar
         place={place}
         coords={coords}

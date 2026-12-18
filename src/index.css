@@ -1,22 +1,22 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-dark-surface-container-lowest: #040711;
-  --color-dark-surface: #070c1b;
-  --color-dark-surface-container-low: #0c1428;
-  --color-dark-surface-container: #121d38;
-  --color-dark-surface-container-high: #1a284a;
-  --color-dark-surface-container-highest: #24355e;
+  --color-dark-surface-container-lowest: #05070c;
+  --color-dark-surface: #080b12;
+  --color-dark-surface-container-low: #0d121c;
+  --color-dark-surface-container: #121827;
+  --color-dark-surface-container-high: #1a2233;
+  --color-dark-surface-container-highest: #242d42;
   --color-dark-on-surface: #f1f5f9;
   --color-dark-on-surface-variant: #94a3b8;
-  --color-dark-primary: #22d3ee;
-  --color-dark-on-primary: #042f2e;
-  --color-dark-primary-container: #06b6d4;
+  --color-dark-primary: #5da9c4;
+  --color-dark-on-primary: #0a1418;
+  --color-dark-primary-container: #3d8499;
   --color-dark-secondary: #34d399;
   --color-dark-on-secondary: #022c22;
   --color-dark-tertiary: #fbbf24;
   --color-dark-on-tertiary: #451a03;
-  --color-dark-outline: #475569;
+  --color-dark-outline: #4b5a6e;
   --color-dark-outline-variant: #1e293b;
 
   --font-headline: 'Space Grotesk', sans-serif;
