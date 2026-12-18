@@ -13,17 +13,13 @@ Copy [`.env.example`](.env.example) to `.env.local` and set `VITE_ADSB_PROXY` to
 
 ## Aircraft proxy (Cloudflare Worker)
 
-ADSB feeds do not send CORS headers. Deploy the worker in [`worker/`](worker/):
+ADSB feeds do not send CORS headers. See [`proxy/README.md`](proxy/README.md). Local dev:
 
 ```bash
-cd worker
-npx wrangler deploy
+cd proxy && yarn install && yarn dev
 ```
 
-Set secrets/vars as needed:
-
-- `ADSB_LOL_API_KEY` — optional [adsb.lol](https://www.adsb.lol/) API key (recommended for production)
-- `ALLOWED_ORIGIN` — your GitHub Pages origin
+CI deploys via [`.github/workflows/deploy-proxy.yml`](.github/workflows/deploy-proxy.yml) when `proxy/**` changes on `main`.
 
 ## GitHub Pages
 

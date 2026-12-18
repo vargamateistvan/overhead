@@ -1,0 +1,17 @@
+{
+  "name": "overhead-adsb-proxy",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cloudflare Worker that proxies adsb.lol / adsb.fi for the Overhead web app.",
+  "packageManager": "yarn@1.22.22",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "type-check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250214.0",
+    "typescript": "~5.7.2",
+    "wrangler": "^3.114.0"
+  }
+}

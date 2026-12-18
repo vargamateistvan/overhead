@@ -1,0 +1,45 @@
+name: Deploy Proxy (Cloudflare Worker)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'proxy/**'
+      - '.github/workflows/deploy-proxy.yml'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    name: Deploy to Cloudflare Workers
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: yarn
+          cache-dependency-path: |
+            yarn.lock
+            proxy/yarn.lock
+
+      - name: Install app dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Install proxy dependencies
+        working-directory: proxy
+        run: yarn install --frozen-lockfile
+
+      - name: Type-check Worker
+        working-directory: proxy
+        run: yarn type-check
+
+      - name: Test proxy
+        run: yarn vitest run --config proxy/vitest.config.ts
+
+      - name: Deploy Worker
+        working-directory: proxy
+        run: yarn wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
