@@ -4,6 +4,7 @@ import {
   Horizon,
   Equator,
   Illumination,
+  MoonPhase,
   Observer as AstroObserverClass,
 } from 'astronomy-engine'
 import starsCatalog from '../catalog/stars.json'
@@ -27,6 +28,122 @@ const PLANETS: { body: Body; id: string; label: string }[] = [
   { body: Body.Jupiter, id: 'planet-jupiter', label: 'Jupiter' },
   { body: Body.Saturn, id: 'planet-saturn', label: 'Saturn' },
 ]
+
+type BodyFacts = {
+  subtitle: string
+  description: string
+  details: { label: string; value: string }[]
+}
+
+const BODY_FACTS: Record<string, BodyFacts> = {
+  'planet-mercury': {
+    subtitle: 'Rocky planet · closest to the Sun',
+    description:
+      'Mercury is a airless, cratered world with extreme temperatures. It is only visible low in twilight.',
+    details: [
+      { label: 'Type', value: 'Terrestrial' },
+      { label: 'Diameter', value: '4,879 km' },
+      { label: 'Day length', value: '59 Earth days' },
+      { label: 'Year', value: '88 Earth days' },
+      { label: 'Moons', value: '0' },
+    ],
+  },
+  'planet-venus': {
+    subtitle: 'Rocky planet · thick CO₂ clouds',
+    description:
+      'Venus is wrapped in bright sulfuric-acid clouds. It often appears as the brilliant “evening star” or “morning star.”',
+    details: [
+      { label: 'Type', value: 'Terrestrial' },
+      { label: 'Diameter', value: '12,104 km' },
+      { label: 'Day length', value: '243 Earth days (retrograde)' },
+      { label: 'Year', value: '225 Earth days' },
+      { label: 'Moons', value: '0' },
+    ],
+  },
+  'planet-mars': {
+    subtitle: 'Rocky planet · the Red Planet',
+    description:
+      'Mars is a cold desert world with iron-rich dust, giant volcanoes, and polar ice caps visible in telescopes.',
+    details: [
+      { label: 'Type', value: 'Terrestrial' },
+      { label: 'Diameter', value: '6,779 km' },
+      { label: 'Day length', value: '24.6 hours' },
+      { label: 'Year', value: '687 Earth days' },
+      { label: 'Moons', value: 'Phobos, Deimos' },
+    ],
+  },
+  'planet-jupiter': {
+    subtitle: 'Gas giant · largest planet',
+    description:
+      'Jupiter is a stormy ball of hydrogen and helium. The Great Red Spot is a centuries-old giant storm.',
+    details: [
+      { label: 'Type', value: 'Gas giant' },
+      { label: 'Diameter', value: '139,820 km' },
+      { label: 'Day length', value: '~10 hours' },
+      { label: 'Year', value: '12 Earth years' },
+      { label: 'Notable moons', value: 'Io, Europa, Ganymede, Callisto' },
+    ],
+  },
+  'planet-saturn': {
+    subtitle: 'Gas giant · ringed world',
+    description:
+      'Saturn’s rings are made of countless ice and rock particles. Ring tilt changes slowly as Saturn orbits the Sun.',
+    details: [
+      { label: 'Type', value: 'Gas giant' },
+      { label: 'Diameter', value: '116,460 km' },
+      { label: 'Day length', value: '~10.7 hours' },
+      { label: 'Year', value: '29 Earth years' },
+      { label: 'Largest moon', value: 'Titan' },
+    ],
+  },
+  sun: {
+    subtitle: 'G-type main-sequence star',
+    description:
+      'Our Sun is a 4.6-billion-year-old star. It dominates daylight skies and drives weather and seasons on Earth.',
+    details: [
+      { label: 'Type', value: 'Yellow dwarf (G2V)' },
+      { label: 'Diameter', value: '1.39 million km' },
+      { label: 'Surface temp', value: '~5,500 °C' },
+      { label: 'Distance', value: '1 AU (by definition)' },
+      { label: 'Age', value: '~4.6 billion years' },
+    ],
+  },
+  moon: {
+    subtitle: 'Earth’s natural satellite',
+    description:
+      'The Moon is about one-quarter Earth’s diameter. Its phases come from changing sunlit angle as it orbits Earth.',
+    details: [
+      { label: 'Type', value: 'Rocky satellite' },
+      { label: 'Diameter', value: '3,474 km' },
+      { label: 'Mean distance', value: '~384,400 km' },
+      { label: 'Orbital period', value: '27.3 days (sidereal)' },
+      { label: 'Synodic month', value: '29.5 days (phases)' },
+    ],
+  },
+}
+
+function moonIsWaxing(date: Date): boolean {
+  return MoonPhase(date) < 180
+}
+
+function phaseLabel(bodyKind: 'moon' | 'planet', phaseFraction: number, waxing: boolean): string {
+  const lit = Math.round(phaseFraction * 100)
+  if (bodyKind === 'moon') {
+    if (lit <= 2) return 'New Moon'
+    if (lit >= 98) return 'Full Moon'
+    const quarter = lit >= 45 && lit <= 55
+    if (quarter) return waxing ? 'First quarter' : 'Last quarter'
+    if (waxing) return lit < 50 ? 'Waxing crescent' : 'Waxing gibbous'
+    return lit < 50 ? 'Waning crescent' : 'Waning gibbous'
+  }
+  if (lit >= 98) return 'Nearly full'
+  if (lit <= 5) return 'Near new (thin crescent)'
+  return waxing ? `Crescent (${lit}% lit)` : `Gibbous (${lit}% lit)`
+}
+
+function kmFromAu(au: number): string {
+  return `${Math.round(au * 149_597_870.7).toLocaleString()} km`
+}
 
 export function toAstroObserver(o: AppObserver): Observer {
   return new AstroObserverClass(o.lat, o.lon, o.altM)
@@ -93,6 +210,9 @@ export function computePlanetsAndLuminaries(observer: AppObserver, date: Date): 
     if (hor.altitude <= 0) continue
     const ill = Illumination(body, date)
     const mag = ill.mag
+    const waxing = ill.phase_angle > 90
+    const facts = BODY_FACTS[id]
+    const phaseName = phaseLabel('planet', ill.phase_fraction, waxing)
     out.push({
       id,
       kind: 'planet',
@@ -100,12 +220,24 @@ export function computePlanetsAndLuminaries(observer: AppObserver, date: Date): 
       azimuthDeg: hor.azimuth,
       elevationDeg: hor.altitude,
       badge: `${mag >= 0 ? '+' : ''}${mag.toFixed(1)} mag`,
-      subtitle: `Planet · ${body}`,
-      m1Label: 'Illumination',
-      m1Val: `${(ill.phase_fraction * 100).toFixed(0)}%`,
+      subtitle: facts?.subtitle ?? `Planet · ${body}`,
+      m1Label: 'Phase',
+      m1Val: phaseName,
       m2Label: 'Azimuth / El',
       m2Val: formatAzEl(hor.azimuth, hor.altitude),
-      note: `Distance ${ill.geo_dist.toFixed(2)} AU`,
+      note: `${ill.geo_dist.toFixed(2)} AU · ${mag.toFixed(1)} mag`,
+      phaseFraction: ill.phase_fraction,
+      waxing,
+      ringTiltDeg: Number.isFinite(ill.ring_tilt) ? ill.ring_tilt : undefined,
+      phaseLabel: phaseName,
+      description: facts?.description,
+      details: [
+        { label: 'Illuminated', value: `${(ill.phase_fraction * 100).toFixed(0)}%` },
+        { label: 'Distance', value: `${ill.geo_dist.toFixed(2)} AU` },
+        { label: 'Heliocentric', value: `${ill.helio_dist.toFixed(2)} AU` },
+        ...(Number.isFinite(ill.ring_tilt) ? [{ label: 'Ring tilt', value: `${ill.ring_tilt!.toFixed(1)}°` }] : []),
+        ...(facts?.details ?? []),
+      ],
     })
   }
 
@@ -115,18 +247,56 @@ export function computePlanetsAndLuminaries(observer: AppObserver, date: Date): 
     if (hor.altitude <= 0) continue
     const kind = body === Body.Sun ? 'sun' : 'moon'
     const ill = Illumination(body, date)
+    const facts = BODY_FACTS[kind]
+    if (body === Body.Sun) {
+      out.push({
+        id: kind,
+        kind,
+        label: 'Sun',
+        azimuthDeg: hor.azimuth,
+        elevationDeg: hor.altitude,
+        subtitle: facts?.subtitle ?? 'Daylight',
+        m1Label: 'Altitude',
+        m1Val: `${hor.altitude.toFixed(1)}°`,
+        m2Label: 'Azimuth / El',
+        m2Val: formatAzEl(hor.azimuth, hor.altitude),
+        phaseFraction: 1,
+        description: facts?.description,
+        details: [
+          { label: 'Solar distance', value: `${ill.geo_dist.toFixed(4)} AU` },
+          ...(facts?.details ?? []),
+        ],
+        note: hor.altitude > 0 ? 'Above horizon' : 'Below horizon',
+      })
+      continue
+    }
+
+    const waxing = moonIsWaxing(date)
+    const phaseName = phaseLabel('moon', ill.phase_fraction, waxing)
     out.push({
       id: kind,
       kind,
-      label: body === Body.Sun ? 'Sun' : 'Moon',
+      label: 'Moon',
       azimuthDeg: hor.azimuth,
       elevationDeg: hor.altitude,
-      badge: body === Body.Moon ? `${ill.mag.toFixed(1)} mag` : undefined,
-      subtitle: body === Body.Sun ? 'Daylight' : 'Earth satellite',
+      badge: `${ill.mag.toFixed(1)} mag`,
+      subtitle: facts?.subtitle ?? 'Earth satellite',
       m1Label: 'Phase',
-      m1Val: `${(ill.phase_fraction * 100).toFixed(0)}%`,
+      m1Val: phaseName,
       m2Label: 'Azimuth / El',
       m2Val: formatAzEl(hor.azimuth, hor.altitude),
+      note: kmFromAu(ill.geo_dist),
+      phaseFraction: ill.phase_fraction,
+      waxing,
+      phaseLabel: phaseName,
+      description: facts?.description,
+      details: [
+        { label: 'Illuminated', value: `${(ill.phase_fraction * 100).toFixed(0)}%` },
+        { label: 'Distance', value: kmFromAu(ill.geo_dist) },
+        { label: 'Brightness', value: `${ill.mag.toFixed(1)} mag` },
+        { label: 'Phase angle', value: `${ill.phase_angle.toFixed(1)}°` },
+        ...(facts?.details ?? []),
+      ],
     })
   }
 

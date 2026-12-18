@@ -11,12 +11,18 @@ export function Inspector({ target, locked, onClose, onLockToggle }: Props) {
   if (!target) return null
 
   const isAircraft = target.kind === 'aircraft'
+  const isCelestial =
+    target.kind === 'planet' || target.kind === 'moon' || target.kind === 'sun' || target.kind === 'star'
   const titleClass = isAircraft
     ? 'font-mono text-[11px] leading-tight font-semibold text-dark-secondary tabular-nums'
     : 'font-mono text-[11px] leading-tight font-semibold text-dark-primary tabular-nums'
 
   return (
-    <article className="pointer-events-auto glass-panel w-full sm:max-w-[15rem] p-2 flex flex-col gap-2">
+    <article
+      className={`pointer-events-auto glass-panel w-full p-2 flex flex-col gap-2 ${
+        target.details?.length ? 'sm:max-w-[18rem]' : 'sm:max-w-[15rem]'
+      }`}
+    >
       <header className="flex items-start justify-between gap-gutter-sm">
         <div className="flex flex-col gap-gutter-xs">
           <div className="flex items-center gap-gutter-sm">
@@ -54,6 +60,10 @@ export function Inspector({ target, locked, onClose, onLockToggle }: Props) {
         </button>
       </header>
 
+      {target.description ? (
+        <p className="font-body text-[10px] leading-snug text-dark-on-surface-variant">{target.description}</p>
+      ) : null}
+
       <div className="grid grid-cols-2 gap-1.5">
         <div className="glass-inset p-1.5">
           <span className="block font-label text-[9px] leading-tight font-medium text-dark-on-surface-variant">
@@ -72,6 +82,25 @@ export function Inspector({ target, locked, onClose, onLockToggle }: Props) {
           </span>
         </div>
       </div>
+
+      {target.details && target.details.length > 0 ? (
+        <div
+          className={`glass-scroll grid gap-1 max-h-[9.5rem] overflow-y-auto overscroll-contain ${
+            isCelestial ? 'grid-cols-1' : 'grid-cols-2'
+          }`}
+        >
+          {target.details.map((row) => (
+            <div key={row.label} className="glass-inset px-1.5 py-1 flex items-baseline justify-between gap-2">
+              <span className="font-label text-[9px] leading-tight font-medium text-dark-on-surface-variant shrink-0">
+                {row.label}
+              </span>
+              <span className="font-mono text-[10px] leading-tight font-semibold text-dark-on-surface tabular-nums text-right">
+                {row.value}
+              </span>
+            </div>
+          ))}
+        </div>
+      ) : null}
 
       <footer className="flex items-center justify-between gap-gutter-sm">
         <span className="font-mono text-[9px] leading-tight text-dark-on-surface-variant tabular-nums truncate max-w-[55%]">

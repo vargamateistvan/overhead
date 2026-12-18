@@ -26,6 +26,18 @@ export interface SkyTarget {
   m2Label?: string
   m2Val?: string
   note?: string
+  /** 0–1 of the disk lit (moon & inner planets). */
+  phaseFraction?: number
+  /** True = waxing (evening crescent / growing), false = waning. */
+  waxing?: boolean
+  /** Saturn ring opening angle (degrees), when applicable. */
+  ringTiltDeg?: number
+  /** Human-readable phase label (e.g. Waxing gibbous). */
+  phaseLabel?: string
+  /** Short overview for the inspector. */
+  description?: string
+  /** Extra inspector rows (type, distance, etc.). */
+  details?: { label: string; value: string }[]
   /** Aircraft track on map (deg, 0=north). */
   headingDeg?: number
   altFt?: number

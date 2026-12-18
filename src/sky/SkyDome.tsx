@@ -1,6 +1,7 @@
 import type { AircraftState, SkyTarget } from '../types'
 import type { AppLayers, ViewMode } from '../types'
 import { aircraftCallsign, aircraftSubtitle } from '../data/aircraft'
+import { CelestialBodyDefs, CelestialBodyGlyph } from './celestialGlyphs'
 import { CompassRose } from './CompassRose'
 import { DomeBezel } from './DomeBezel'
 import { HORIZON_R } from './constants'
@@ -109,6 +110,7 @@ export function SkyDome({
                 <feMergeNode in="SourceGraphic" />
               </feMerge>
             </filter>
+            <CelestialBodyDefs />
           </defs>
 
           <circle cx={0} cy={0} r={416} fill="none" stroke="#22D3EE" strokeWidth={1.25} opacity={0.38} />
@@ -190,39 +192,47 @@ export function SkyDome({
               {planets.map((p) => {
                 const pos = project(p.azimuthDeg, p.elevationDeg)
                 if (!pos.visible) return null
-                const isSun = p.kind === 'sun'
-                const isMoon = p.kind === 'moon'
-                const color = isSun ? '#FBBF24' : isMoon ? '#A5F3FC' : '#22D3EE'
+                const selected = selectedId === p.id
+                const labelColor =
+                  p.kind === 'sun' ? '#FCD34D' : p.kind === 'moon' ? '#E4E4E7' : '#FDE68A'
+                const labelOffset = p.kind === 'sun' || p.kind === 'moon' ? 14 : 12
                 return (
                   <g
                     key={p.id}
                     className="sky-target"
                     tabIndex={0}
                     onClick={() => onSelect(p.id)}
+                    onKeyDown={(e) => e.key === 'Enter' && onSelect(p.id)}
                   >
-                    {!isSun ? (
-                      <circle
-                        cx={pos.x}
-                        cy={pos.y}
-                        r={7}
-                        fill="none"
-                        stroke={color}
-                        strokeWidth={1}
-                        opacity={0.5}
-                      />
-                    ) : null}
-                    <circle
-                      cx={pos.x}
-                      cy={pos.y}
-                      r={isSun ? 5 : 3.8}
-                      fill={color}
-                      filter={isSun ? undefined : 'url(#glow-cyan)'}
-                    />
-                    <text x={pos.x + 11} y={pos.y + 2} fill={color} fontSize={11} fontWeight={600}>
+                    <CelestialBodyGlyph target={p} x={pos.x} y={pos.y} selected={selected} />
+                    <circle cx={pos.x} cy={pos.y} r={14} fill="transparent" />
+                    <text
+                      x={pos.x + labelOffset}
+                      y={pos.y + 2}
+                      fill={labelColor}
+                      fontSize={11}
+                      fontWeight={600}
+                    >
                       {p.label}
                     </text>
-                    {p.badge ? (
-                      <text x={pos.x + 11} y={pos.y + 14} fill="#64748B" fontSize={10} fontFamily="JetBrains Mono">
+                    {selected && p.phaseLabel ? (
+                      <text
+                        x={pos.x + labelOffset}
+                        y={pos.y + 14}
+                        fill="#94A3B8"
+                        fontSize={10}
+                        fontFamily="JetBrains Mono"
+                      >
+                        {p.phaseLabel}
+                      </text>
+                    ) : p.badge && !selected ? (
+                      <text
+                        x={pos.x + labelOffset}
+                        y={pos.y + 14}
+                        fill="#64748B"
+                        fontSize={10}
+                        fontFamily="JetBrains Mono"
+                      >
                         {p.badge}
                       </text>
                     ) : null}
