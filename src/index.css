@@ -82,6 +82,9 @@
   .radar-sweep-arm {
     animation: none;
   }
+  .location-icon-spin {
+    animation: none !important;
+  }
 }
 
 @layer components {
@@ -149,6 +152,14 @@
   .glass-input {
     @apply rounded-full border border-white/10 bg-white/[0.03] px-2 py-0.5 text-[10px] text-dark-on-surface backdrop-blur-sm placeholder:text-dark-on-surface-variant/70;
     @apply focus:border-dark-primary/35 focus:bg-white/[0.05] focus:outline-none;
+  }
+
+  .location-panel {
+    @apply flex flex-col gap-2 rounded-md border border-white/[0.08] bg-white/[0.02] p-2 backdrop-blur-md sm:p-2.5;
+  }
+
+  .location-field-label {
+    @apply font-label text-[9px] font-medium uppercase tracking-wide text-dark-on-surface-variant/90;
   }
 
   .glass-scroll {
