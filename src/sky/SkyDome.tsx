@@ -20,6 +20,7 @@ import {
 } from './constants'
 import { isPrimarySatellite } from '../data/satellites'
 import { aircraftDomeLabelPos } from './project'
+import { useDomeZoomSurface } from './useDomeZoomSurface'
 
 type ConstSegment = { id: string; points: { az: number; el: number }[]; visible: boolean }
 
@@ -39,6 +40,8 @@ type Props = {
   sunAlt: number
   viewMode: ViewMode
   headingDeg: number
+  zoom: number
+  onZoomChange: (value: number | ((prev: number) => number)) => void
   onSelect: (id: string) => void
   onHeadingDrag?: (deltaDeg: number) => void
 }
@@ -56,33 +59,33 @@ export function SkyDome({
   sunAlt,
   viewMode,
   headingDeg,
+  zoom,
+  onZoomChange,
   onSelect,
   onHeadingDrag,
 }: Props) {
   const daylight = sunAlt > 0
+  const { rootRef, surfaceProps } = useDomeZoomSurface({
+    zoom,
+    onZoomChange,
+    onHeadingDrag: viewMode === 'overhead' ? onHeadingDrag : undefined,
+  })
 
   return (
-    <main className="flex h-full w-full items-center justify-center pointer-events-auto">
-      <div className="relative aspect-square size-[min(100dvw,100dvh)] max-h-[100dvh]">
+    <main
+      ref={rootRef}
+      className="flex h-full w-full items-center justify-center overflow-hidden pointer-events-auto touch-none"
+      {...surfaceProps}
+    >
+      <div
+        className="relative aspect-square size-[min(100dvw,100dvh)] max-h-[100dvh] will-change-transform"
+        style={{ transform: `scale(${zoom})` }}
+      >
         <svg
           viewBox="-470 -470 940 940"
-          className="w-full h-full select-none touch-none"
+          className="w-full h-full select-none"
           role="img"
           aria-label="Polar overhead sky dome"
-          onPointerDown={(e) => {
-            if (!onHeadingDrag) return
-            const startX = e.clientX
-            const onMove = (ev: PointerEvent) => {
-              const dx = ev.clientX - startX
-              onHeadingDrag(dx * 0.25)
-            }
-            const onUp = () => {
-              window.removeEventListener('pointermove', onMove)
-              window.removeEventListener('pointerup', onUp)
-            }
-            window.addEventListener('pointermove', onMove)
-            window.addEventListener('pointerup', onUp)
-          }}
         >
           <defs>
             <radialGradient id="modern-dome-bg" cx="50%" cy="50%" r="50%">

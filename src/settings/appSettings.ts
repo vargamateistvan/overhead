@@ -1,4 +1,5 @@
 import type { AppLayers, SatelliteTierFilter, ViewMode } from '../types'
+import { clampDomeZoom, DOME_ZOOM_DEFAULT } from '../sky/domeZoom'
 
 export const APP_SETTINGS_KEY = 'overhead.settings'
 
@@ -13,6 +14,7 @@ export type StoredAppSettings = {
   layers: AppLayers
   satelliteFilter: SatelliteTierFilter
   manualHeading: number
+  domeZoom?: number
 }
 
 export const DEFAULT_LAYERS: AppLayers = {
@@ -69,6 +71,10 @@ export function parseAppSettings(raw: string): StoredAppSettings | null {
       typeof data.manualHeading === 'number' && Number.isFinite(data.manualHeading)
         ? ((data.manualHeading % 360) + 360) % 360
         : 0
+    const domeZoom =
+      typeof data.domeZoom === 'number' && Number.isFinite(data.domeZoom)
+        ? clampDomeZoom(data.domeZoom)
+        : DOME_ZOOM_DEFAULT
     let pausedAt: string | undefined
     if (data.pausedAt !== undefined) {
       if (typeof data.pausedAt !== 'string' || !Number.isFinite(Date.parse(data.pausedAt))) {
@@ -86,6 +92,7 @@ export function parseAppSettings(raw: string): StoredAppSettings | null {
       layers,
       satelliteFilter: data.satelliteFilter as SatelliteTierFilter,
       manualHeading,
+      domeZoom,
     }
   } catch {
     return null

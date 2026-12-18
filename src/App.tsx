@@ -20,6 +20,7 @@ import { useSatellites } from './data/useSatellites'
 import { useGeolocation } from './sensors/useGeolocation'
 import { useOrientation } from './sensors/useOrientation'
 import { CoffeeWidget } from './CoffeeWidget'
+import { clampDomeZoom, DOME_ZOOM_DEFAULT, stepDomeZoom } from './sky/domeZoom'
 import { SkyDome } from './sky/SkyDome'
 import { formatAzEl } from './sky/project'
 import { useSkyProjection } from './sky/useSkyProjection'
@@ -51,6 +52,15 @@ export default function App() {
   const [live, setLive] = useState(initialSettings.live)
   const [hudHidden, setHudHidden] = useState(initialSettings.hudHidden)
   const [nightVision, setNightVision] = useState(initialSettings.nightVision)
+  const [domeZoom, setDomeZoomState] = useState(() =>
+    clampDomeZoom(initialSettings.domeZoom ?? DOME_ZOOM_DEFAULT),
+  )
+  const setDomeZoom = (value: number | ((prev: number) => number)) => {
+    setDomeZoomState((prev) => {
+      const next = typeof value === 'function' ? value(prev) : value
+      return clampDomeZoom(next)
+    })
+  }
   const [viewMode, setViewMode] = useState<ViewMode>(initialSettings.viewMode)
   const [layers, setLayers] = useState<AppLayers>(initialSettings.layers)
   const [satelliteFilter, setSatelliteFilter] = useState<SatelliteTierFilter>(
@@ -114,8 +124,9 @@ export default function App() {
       layers,
       satelliteFilter,
       manualHeading,
+      domeZoom,
     })
-  }, [live, pausedAt, hudHidden, nightVision, viewMode, layers, satelliteFilter, manualHeading])
+  }, [live, pausedAt, hudHidden, nightVision, viewMode, layers, satelliteFilter, manualHeading, domeZoom])
 
   const cycleSatelliteLayer = () => {
     if (!layers.satellites) {
@@ -242,6 +253,10 @@ export default function App() {
         scrubWindowEndMs={scrubWindow.endMs}
         onApplySimTime={applySimTime}
         onResumeLive={resumeLive}
+        domeZoom={domeZoom}
+        onDomeZoomIn={() => setDomeZoom((z) => stepDomeZoom(z, 0.2))}
+        onDomeZoomOut={() => setDomeZoom((z) => stepDomeZoom(z, -0.2))}
+        onDomeZoomReset={() => setDomeZoom(DOME_ZOOM_DEFAULT)}
         onLiveToggle={() =>
           setLive((v) => {
             if (v) {
@@ -284,6 +299,8 @@ export default function App() {
         sunAlt={sunAlt}
         viewMode={viewMode}
         headingDeg={headingDeg}
+        zoom={domeZoom}
+        onZoomChange={setDomeZoom}
         onSelect={(id) => setSelectedId(id)}
         onHeadingDrag={(delta) => setManualHeading((h) => (h + delta + 360) % 360)}
         />

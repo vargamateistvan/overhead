@@ -20,6 +20,10 @@ type Props = {
   scrubWindowEndMs: number
   onApplySimTime: (time: Date) => void
   onResumeLive: () => void
+  domeZoom: number
+  onDomeZoomIn: () => void
+  onDomeZoomOut: () => void
+  onDomeZoomReset: () => void
   onLiveToggle: () => void
   onHudToggle: () => void
   onNightVisionToggle: () => void
@@ -53,6 +57,10 @@ export function CommandBar(props: Props) {
     scrubWindowEndMs,
     onApplySimTime,
     onResumeLive,
+    domeZoom,
+    onDomeZoomIn,
+    onDomeZoomOut,
+    onDomeZoomReset,
     onLiveToggle,
     onHudToggle,
     onNightVisionToggle,
@@ -122,6 +130,35 @@ export function CommandBar(props: Props) {
                 </span>
                 <span className="hidden sm:inline font-label text-[10px]">
                   {viewMode === 'aim' ? 'Aim' : 'Overhead'}
+                </span>
+              </button>
+              <span className="hud-toolbar-divider" aria-hidden="true" />
+              <button
+                type="button"
+                aria-label="Zoom out on sky dome"
+                onClick={onDomeZoomOut}
+                className="hud-toolbar-btn hud-toolbar-btn-icon"
+              >
+                <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
+                  zoom_out
+                </span>
+              </button>
+              <button
+                type="button"
+                aria-label={`Sky dome zoom ${Math.round(domeZoom * 100)} percent. Reset zoom.`}
+                onClick={onDomeZoomReset}
+                className={`hud-toolbar-btn min-w-[2.25rem] tabular-nums ${domeZoom !== 1 ? 'hud-toolbar-btn-active' : ''}`}
+              >
+                <span className="font-mono text-[9px]">{Math.round(domeZoom * 100)}%</span>
+              </button>
+              <button
+                type="button"
+                aria-label="Zoom in on sky dome"
+                onClick={onDomeZoomIn}
+                className="hud-toolbar-btn hud-toolbar-btn-icon"
+              >
+                <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
+                  zoom_in
                 </span>
               </button>
               <span className="hud-toolbar-divider" aria-hidden="true" />
