@@ -94,9 +94,9 @@ export function CommandBar(props: Props) {
   return (
     <header className="hud-shell lg:flex-row lg:items-start lg:justify-between lg:gap-2">
       <article className="pointer-events-auto hud-station hud-station-observer">
-        <div className="flex flex-col gap-2 p-2 sm:p-2.5">
-          <div className="flex flex-col gap-2 min-w-0 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-2 min-w-0">
+        <div className="flex flex-col gap-1.5 p-2 sm:gap-2 sm:p-2.5">
+          <div className="flex flex-col gap-1.5 min-w-0 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
+            <div className="hidden items-center gap-2 min-w-0 sm:flex">
               <LocationSourceIcon
                 usingDeviceLocation={usingDeviceLocation}
                 locationPinned={locationPinned}
@@ -219,11 +219,37 @@ export function CommandBar(props: Props) {
           ) : null}
 
           <div className="flex flex-col gap-1 min-w-0">
-            <h1 className="font-headline text-[14px] leading-tight font-semibold text-dark-on-surface truncate">
-              {place.label}
-            </h1>
+            <div className="flex items-center gap-2 min-w-0 sm:hidden">
+              <LocationSourceIcon
+                usingDeviceLocation={usingDeviceLocation}
+                locationPinned={locationPinned}
+                locating={locating}
+              />
+              <h1 className="min-w-0 flex-1 font-headline text-[13px] leading-tight font-semibold text-dark-on-surface truncate">
+                {place.label}
+              </h1>
+              {!needsLocationInput && !changeLocationOpen ? (
+                <button
+                  type="button"
+                  className="hud-ghost-btn shrink-0 px-1.5"
+                  aria-label="Change location"
+                  onClick={() => setChangeLocationOpen(true)}
+                >
+                  <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                    tune
+                  </span>
+                </button>
+              ) : null}
+            </div>
+
+            <div className="hidden min-w-0 sm:block">
+              <h1 className="font-headline text-[14px] leading-tight font-semibold text-dark-on-surface truncate">
+                {place.label}
+              </h1>
+            </div>
+
             <div className="flex flex-col gap-1 min-w-0">
-              <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+              <div className="hidden flex-wrap items-center gap-1.5 min-w-0 sm:flex">
                 <p className="hud-coords-strip min-w-0 flex-1">{coords}</p>
                 {!needsLocationInput && !changeLocationOpen ? (
                   <button
@@ -239,20 +265,24 @@ export function CommandBar(props: Props) {
                 ) : null}
               </div>
               {!showLocationForm && locationError ? (
-                <p className="text-[9px] text-dark-tertiary leading-snug">{locationError}</p>
+                <p className="text-[9px] text-dark-tertiary leading-snug max-sm:line-clamp-1">
+                  {locationError}
+                </p>
               ) : null}
             </div>
           </div>
 
           {!showLocationForm && !needsLocationInput ? (
-            <TimeScrubber
-              live={live}
-              simTime={simTime}
-              windowStartMs={scrubWindowStartMs}
-              windowEndMs={scrubWindowEndMs}
-              onSimTime={onApplySimTime}
-              onResumeLive={onResumeLive}
-            />
+            <div className={live ? 'hidden sm:block' : undefined}>
+              <TimeScrubber
+                live={live}
+                simTime={simTime}
+                windowStartMs={scrubWindowStartMs}
+                windowEndMs={scrubWindowEndMs}
+                onSimTime={onApplySimTime}
+                onResumeLive={onResumeLive}
+              />
+            </div>
           ) : null}
 
           {showLocationForm ? (
@@ -276,7 +306,7 @@ export function CommandBar(props: Props) {
       {!hudHidden ? (
         <nav
           aria-label="Sky layers"
-          className="pointer-events-auto hud-layer-rail lg:w-auto lg:max-w-[min(100%,42rem)]"
+          className="pointer-events-auto hud-layer-rail hud-layer-rail-dock lg:w-auto lg:max-w-[min(100%,42rem)]"
         >
           <div className="hud-layer-rail-scroll gap-1.5 p-1.5 sm:p-2.5">
             <LayerChip

@@ -231,7 +231,7 @@ export default function App() {
 
   return (
     <div
-      className={`app-root relative h-dvh w-full overflow-hidden ${
+      className={`app-root relative flex h-dvh w-full flex-col overflow-hidden sm:block ${
         nightVision
           ? 'bg-[radial-gradient(circle_at_50%_50%,rgb(40_0_0/0.35)_0%,rgb(8_0_0/0.75)_55%,rgb(0_0_0/1)_100%)]'
           : 'bg-[radial-gradient(circle_at_50%_50%,rgb(14_20_32/0.22)_0%,rgb(6_9_14/0.55)_62%,rgb(2_4_8/0.94)_100%)]'
@@ -286,7 +286,7 @@ export default function App() {
       />
 
       <div
-        className={`pointer-events-none absolute inset-0 z-10 flex items-center justify-center ${
+        className={`sky-stage pointer-events-none relative z-10 flex min-h-0 flex-1 items-center justify-center overflow-hidden @container sm:absolute sm:inset-0 ${
           nightVision ? 'night-vision-dome' : ''
         }`}
       >
@@ -310,7 +310,7 @@ export default function App() {
         />
       </div>
 
-      <div className="hud-footer pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col gap-1 p-2 sm:gap-1.5 sm:p-2.5 lg:flex-row lg:items-end lg:justify-between">
+      <div className="hud-footer pointer-events-none relative z-20 flex shrink-0 flex-col gap-1 p-2 sm:absolute sm:inset-x-0 sm:bottom-0 sm:gap-1.5 sm:p-2.5 lg:flex-row lg:items-end lg:justify-between">
         <SummaryStrip
           hidden={hudHidden}
           summary={summary}
