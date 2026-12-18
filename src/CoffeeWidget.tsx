@@ -7,7 +7,12 @@ const BMC_SCRIPT_ID = 'bmc-widget-script'
 /** Bright accent on dark sky (`--color-dark-tertiary`); teal primary was too low-contrast. */
 const BMC_WIDGET_COLOR = 'fbbf24'
 
-export function CoffeeWidget() {
+type CoffeeWidgetProps = {
+  /** Hide while the inspector panel is open so it does not overlap detail UI. */
+  suppressed?: boolean
+}
+
+export function CoffeeWidget({ suppressed = false }: CoffeeWidgetProps) {
   const isWideViewport = useMediaQuery(`(min-width: ${COFFEE_WIDGET_MIN_WIDTH_PX}px)`)
 
   useEffect(() => {
@@ -42,6 +47,11 @@ export function CoffeeWidget() {
   }, [isWideViewport])
 
   useEffect(() => {
+    document.documentElement.toggleAttribute('data-bmc-suppressed', suppressed)
+    return () => document.documentElement.removeAttribute('data-bmc-suppressed')
+  }, [suppressed])
+
+  useEffect(() => {
     const styleId = 'bmc-hide-style'
     let style = document.getElementById(styleId) as HTMLStyleElement | null
     if (!style) {
@@ -52,6 +62,11 @@ export function CoffeeWidget() {
     style.textContent = `
 @media (max-width: ${COFFEE_WIDGET_MIN_WIDTH_PX - 1}px){
   #bmc-wbtn,#bmc-widget-banner,.bmc-btn-container{display:none!important}
+}
+html[data-bmc-suppressed] #bmc-wbtn,
+html[data-bmc-suppressed] #bmc-widget-banner,
+html[data-bmc-suppressed] .bmc-btn-container{
+  display:none!important;
 }
 #bmc-wbtn{
   background-color:#fbbf24!important;

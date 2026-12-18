@@ -195,7 +195,7 @@ export default function App() {
 
   return (
     <div className="relative h-dvh w-full overflow-hidden bg-[radial-gradient(circle_at_50%_50%,rgb(14_20_32/0.22)_0%,rgb(6_9_14/0.55)_62%,rgb(2_4_8/0.94)_100%)]">
-      <CoffeeWidget />
+      <CoffeeWidget suppressed={inspectorTarget != null && !hudHidden} />
       <CommandBar
         place={place}
         coords={coords}
