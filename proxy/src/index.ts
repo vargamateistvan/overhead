@@ -38,12 +38,10 @@ export default {
     }
 
     const upstream = await fetchAircraftUpstream(lat, lon, dist, env.ADSB_LOL_API_KEY)
-    const body = await upstream.text()
     const headers = new Headers(upstream.headers)
-    headers.set('Content-Type', 'application/json')
     for (const [k, v] of Object.entries(cors)) headers.set(k, v)
 
-    const response = new Response(body, { status: upstream.status, headers })
+    const response = new Response(upstream.body, { status: upstream.status, headers })
 
     if (upstream.ok) {
       const toCache = response.clone()

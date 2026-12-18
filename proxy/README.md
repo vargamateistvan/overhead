@@ -18,6 +18,8 @@ yarn wrangler secret put ADSB_LOL_API_KEY   # optional, recommended for producti
 
 Set `ALLOWED_ORIGIN` in [`wrangler.toml`](wrangler.toml) to your Pages URL(s), comma-separated. Localhost is always allowed for development.
 
+**Note:** `opendata.adsb.fi` often answers Cloudflare Worker IPs with an HTML 403 challenge. The proxy prefers **adsb.lol** and only uses adsb.fi when it returns real JSON. For production traffic, set `ADSB_LOL_API_KEY` so lol does not hit the anonymous 500 req/day shared-IP limit.
+
 ## Deploy
 
 Manual:

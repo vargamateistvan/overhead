@@ -21,11 +21,26 @@ type AdsbResponse = { ac?: AdsbAc[]; msg?: string; now?: number }
 
 const PROXY = import.meta.env.VITE_ADSB_PROXY as string | undefined
 
+/** Poll radius — smaller than API max so the dome stays readable. */
+export const AIRCRAFT_FETCH_RADIUS_NM = 50
+/** Skip faint horizon clutter (still above 0° geometrically). */
+export const AIRCRAFT_MIN_ELEVATION_DEG = 8
+/** Max plane glyphs on the dome at once. */
+export const AIRCRAFT_MAX_DISPLAY = 30
+
 export type AircraftFeedStatus = 'idle' | 'loading' | 'ok' | 'limited' | 'error'
+
+export function prioritizeAircraftForDome(aircraft: AircraftState[]): AircraftState[] {
+  const eligible = aircraft.filter((a) => a.elevationDeg >= AIRCRAFT_MIN_ELEVATION_DEG)
+  eligible.sort(
+    (a, b) => b.elevationDeg - a.elevationDeg || a.altFt - b.altFt,
+  )
+  return eligible.slice(0, AIRCRAFT_MAX_DISPLAY)
+}
 
 export async function fetchAircraft(
   observer: Observer,
-  distNm = 150,
+  distNm = AIRCRAFT_FETCH_RADIUS_NM,
 ): Promise<{ aircraft: AircraftState[]; status: AircraftFeedStatus; message?: string }> {
   if (!PROXY?.trim()) {
     return { aircraft: [], status: 'error', message: 'Set VITE_ADSB_PROXY to your Worker URL' }
@@ -88,5 +103,5 @@ export async function fetchAircraft(
     })
   }
 
-  return { aircraft, status: 'ok' }
+  return { aircraft: prioritizeAircraftForDome(aircraft), status: 'ok' }
 }

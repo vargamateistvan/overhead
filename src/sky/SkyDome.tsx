@@ -45,7 +45,7 @@ export function SkyDome({
 }: Props) {
   const daylight = sunAlt > 0
   const filteredAc = aircraft.filter((ac) => matchesAltFilter(ac.altFt, altFilter))
-  const showLabelsForAc = filteredAc.length <= 12
+  const showLabelsForAc = filteredAc.length <= 8
 
   return (
     <main className="lg:absolute lg:inset-0 z-10 flex-1 flex items-center justify-center p-gutter-sm min-h-0">
@@ -272,7 +272,7 @@ export function SkyDome({
                 const rad = ((heading - 90) * Math.PI) / 180
                 const tx = pos.x - Math.cos(rad) * 48
                 const ty = pos.y - Math.sin(rad) * 48
-                const showFull = selected || showLabelsForAc || ac.elevationDeg > 35
+                const showFull = selected || (showLabelsForAc && ac.elevationDeg >= 20)
                 return (
                   <g
                     key={ac.hex}

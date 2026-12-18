@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { aircraftCacheKey, clampNum, fiAircraftUrl, lolAircraftUrl } from '../src/aircraft'
+import {
+  aircraftCacheKey,
+  clampNum,
+  fiAircraftUrl,
+  isAdsbAircraftJson,
+  lolAircraftUrl,
+} from '../src/aircraft'
 
 describe('clampNum', () => {
   it('clamps latitude', () => {
@@ -12,6 +18,16 @@ describe('aircraftCacheKey', () => {
   it('rounds lat/lon to two decimals', () => {
     expect(aircraftCacheKey(37.7749, -122.4194, 150)).toContain('lat=37.77')
     expect(aircraftCacheKey(37.7749, -122.4194, 150)).toContain('lon=-122.42')
+  })
+})
+
+describe('isAdsbAircraftJson', () => {
+  it('accepts adsb-style payload', () => {
+    expect(isAdsbAircraftJson('{"ac":[],"msg":"ok"}')).toBe(true)
+  })
+
+  it('rejects HTML challenge pages', () => {
+    expect(isAdsbAircraftJson('<!DOCTYPE html><title>Attention Required')).toBe(false)
   })
 })
 
