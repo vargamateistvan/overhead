@@ -1,6 +1,17 @@
+import { useEffect, useState } from 'react'
 import type { AstronomyEvent, IssPassPreview } from '../data/astronomyEvents'
 import { AstronomyEventsBox } from './AstronomyEventsBox'
 import { SummaryStrip } from './SummaryStrip'
+
+const MOBILE_SKY_EVENTS_KEY = 'overhead.mobileSkyEventsOpen'
+
+function loadMobileSkyEventsOpen(): boolean {
+  try {
+    return sessionStorage.getItem(MOBILE_SKY_EVENTS_KEY) !== '0'
+  } catch {
+    return true
+  }
+}
 
 type Props = {
   hidden: boolean
@@ -29,6 +40,16 @@ export function InfoPanel({
   spaceWeatherLine,
   aircraftStatus,
 }: Props) {
+  const [mobileSkyEventsOpen, setMobileSkyEventsOpen] = useState(loadMobileSkyEventsOpen)
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(MOBILE_SKY_EVENTS_KEY, mobileSkyEventsOpen ? '1' : '0')
+    } catch {
+      // ignore
+    }
+  }, [mobileSkyEventsOpen])
+
   if (hidden) return null
 
   const stripProps = {
@@ -46,15 +67,24 @@ export function InfoPanel({
   return (
     <aside
       aria-label="Sky information"
-      className="hud-corner-panel hud-corner-panel-left info-panel-dock glass-scroll"
+      className={`hud-corner-panel hud-corner-panel-left info-panel-dock glass-scroll ${
+        mobileSkyEventsOpen ? '' : 'info-panel-events-collapsed'
+      }`}
     >
-      <div className="info-panel-events-slot sm:hidden">
+      <div
+        className={`info-panel-events-slot sm:hidden ${
+          mobileSkyEventsOpen ? '' : 'info-panel-events-slot-collapsed'
+        }`}
+      >
         <AstronomyEventsBox
           embedded
           hidden={false}
           nowMs={nowMs}
           maxItems={4}
           issPass={issPass}
+          mobileToggle
+          mobileExpanded={mobileSkyEventsOpen}
+          onMobileExpandedChange={setMobileSkyEventsOpen}
           onSelectEvent={onSelectEvent}
         />
       </div>

@@ -438,6 +438,11 @@
     :root {
       --hud-playback-h: 5.85rem;
       --hud-info-h: min(28vh, 7.75rem);
+      --hud-info-h-collapsed: 2.35rem;
+    }
+
+    .app-root:has(.info-panel-events-collapsed) {
+      --hud-info-h: var(--hud-info-h-collapsed);
     }
 
     .sky-stage {
@@ -555,6 +560,14 @@
 
     .info-panel-events-slot {
       @apply flex min-h-0 flex-1 flex-col overflow-hidden;
+    }
+
+    .info-panel-events-slot-collapsed {
+      @apply flex-none;
+    }
+
+    .astronomy-events-mobile-toggle {
+      min-height: 1.35rem;
     }
 
     .info-panel-dock .astronomy-events-embedded {
