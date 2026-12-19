@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import {
   iosCompassHeading,
   lookDirectionFromOrientation,
+  overheadHeadingDeg,
+  screenRollDeg,
   shortestHeadingDeltaDeg,
   smoothHeadingDeg,
   tiltCompensatedHeadingDeg,
@@ -39,6 +41,15 @@ describe('orientationMath', () => {
     const look = lookDirectionFromOrientation(0, 135, 0)
     expect(look?.azimuthDeg).toBeCloseTo(0, 5)
     expect(look?.elevationDeg).toBeCloseTo(45, 5)
+  })
+
+  it('falls back to facing direction when the phone is upright', () => {
+    expect(tiltCompensatedHeadingDeg(0, 90, 0)).toBeNull()
+    expect(overheadHeadingDeg(0, 90, 0)).toBeCloseTo(0, 5)
+  })
+
+  it('reports near-zero roll when the phone is held upright', () => {
+    expect(screenRollDeg(0, 90, 0)).toBeCloseTo(0, 4)
   })
 
   it('adjusts iOS compass heading for screen rotation and rejects bad accuracy', () => {

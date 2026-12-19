@@ -17,7 +17,13 @@ export function useSkyProjection(
       if (elevationDeg <= 0) return { x: 0, y: 0, visible: false }
 
       if (viewMode === 'aim' && boresight) {
-        return aimProject(azimuthDeg, elevationDeg, boresight.azimuthDeg, boresight.elevationDeg)
+        return aimProject(
+          azimuthDeg,
+          elevationDeg,
+          boresight.azimuthDeg,
+          boresight.elevationDeg,
+          boresight.rollDeg,
+        )
       }
 
       const az = rotateAzimuthForHeading(azimuthDeg, headingDeg)

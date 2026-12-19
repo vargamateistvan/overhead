@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  aimProject,
   aircraftDomeLabelPos,
   altAzToSvg,
   aircraftElevationDeg,
@@ -47,6 +48,22 @@ describe('elevationDegForRingRadius', () => {
     expect(elevationDegForRingRadius(HORIZON_R)).toBe(0)
     expect(elevationDegForRingRadius(0)).toBe(90)
     expect(elevationDegForRingRadius(205)).toBe(45)
+  })
+})
+
+describe('aimProject', () => {
+  it('keeps a higher target above the boresight when roll is zero', () => {
+    const pos = aimProject(0, 50, 0, 40)
+    expect(pos.visible).toBe(true)
+    expect(pos.y).toBeLessThan(0)
+    expect(pos.x).toBeCloseTo(0, 4)
+  })
+
+  it('rotates the view when the phone rolls', () => {
+    const flat = aimProject(0, 50, 0, 40, 0)
+    const rolled = aimProject(0, 50, 0, 40, 90)
+    expect(rolled.x).toBeCloseTo(-flat.y, 4)
+    expect(rolled.y).toBeCloseTo(flat.x, 4)
   })
 })
 

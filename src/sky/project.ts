@@ -124,6 +124,7 @@ export function aimProject(
   elevationDeg: number,
   boresightAzDeg: number,
   boresightElDeg: number,
+  rollDeg = 0,
 ): { x: number; y: number; visible: boolean } {
   const dAz = ((azimuthDeg - boresightAzDeg + 540) % 360) - 180
   const dEl = elevationDeg - boresightElDeg
@@ -131,9 +132,16 @@ export function aimProject(
   if (sep > 90 || elevationDeg <= 0) return { x: 0, y: 0, visible: false }
   const r = (sep / 90) * HORIZON_R
   const az = Math.atan2(dAz * DEG, dEl * DEG + 1e-6)
-  const x = r * Math.sin(az)
-  const y = -r * Math.cos(az)
-  return { x, y, visible: true }
+  const x0 = r * Math.sin(az)
+  const y0 = -r * Math.cos(az)
+  const roll = rollDeg * DEG
+  const cos = Math.cos(roll)
+  const sin = Math.sin(roll)
+  return {
+    x: x0 * cos - y0 * sin,
+    y: x0 * sin + y0 * cos,
+    visible: true,
+  }
 }
 
 function angularSeparationDeg(dAzDeg: number, dElDeg: number): number {

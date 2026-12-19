@@ -1,4 +1,4 @@
-export type Boresight = { azimuthDeg: number; elevationDeg: number }
+export type Boresight = { azimuthDeg: number; elevationDeg: number; rollDeg: number }
 
 type Vec3 = { x: number; y: number; z: number }
 type Mat3 = [number, number, number, number, number, number, number, number, number]
@@ -31,7 +31,15 @@ export function smoothBoresight(current: Boresight | null, target: Boresight, fa
   return {
     azimuthDeg: smoothHeadingDeg(current.azimuthDeg, target.azimuthDeg, factor),
     elevationDeg: current.elevationDeg + (target.elevationDeg - current.elevationDeg) * factor,
+    rollDeg: smoothHeadingDeg(current.rollDeg, target.rollDeg, factor),
   }
+}
+
+/** Frame-rate independent follow factor. Larger turns catch up faster. */
+export function followFactor(deltaDeg: number, dtSec: number): number {
+  const dt = Math.min(0.05, Math.max(0.008, dtSec))
+  const tau = Math.abs(deltaDeg) > 18 ? 0.045 : 0.12
+  return 1 - Math.exp(-dt / tau)
 }
 
 function rotZ(deg: number): Mat3 {
@@ -108,18 +116,88 @@ export function tiltCompensatedHeadingDeg(
   return headingFromEarthVector(earth)
 }
 
+function normalizeVec(v: Vec3): Vec3 | null {
+  const len = Math.hypot(v.x, v.y, v.z)
+  if (len < 1e-6) return null
+  return { x: v.x / len, y: v.y / len, z: v.z / len }
+}
+
+function dot(a: Vec3, b: Vec3): number {
+  return a.x * b.x + a.y * b.y + a.z * b.z
+}
+
+function cross(a: Vec3, b: Vec3): Vec3 {
+  return {
+    x: a.y * b.z - a.z * b.y,
+    y: a.z * b.x - a.x * b.z,
+    z: a.x * b.y - a.y * b.x,
+  }
+}
+
 /** Direction out the back of the phone, in horizon az/el. */
 export function lookDirectionFromOrientation(
   alpha: number,
   beta: number,
   gamma: number,
-): Boresight | null {
+): { azimuthDeg: number; elevationDeg: number } | null {
   const earth = apply(deviceToEarthMatrix(alpha, beta, gamma), { x: 0, y: 0, z: -1 })
   const azimuthDeg = headingFromEarthVector(earth)
   if (azimuthDeg == null) return null
   return {
     azimuthDeg,
     elevationDeg: Math.max(0, Math.min(90, elevationFromEarthVector(earth))),
+  }
+}
+
+/**
+ * Overhead heading: screen-up projected on the horizon.
+ * When the phone is upright and screen-up points at the sky, use the facing direction.
+ */
+export function overheadHeadingDeg(
+  alpha: number,
+  beta: number,
+  gamma: number,
+  screenAngleDeg = 0,
+): number | null {
+  const screen = tiltCompensatedHeadingDeg(alpha, beta, gamma, screenAngleDeg)
+  if (screen != null) return screen
+  return lookDirectionFromOrientation(alpha, beta, gamma)?.azimuthDeg ?? null
+}
+
+/** Roll of the screen relative to the local sky-up direction, degrees. */
+export function screenRollDeg(
+  alpha: number,
+  beta: number,
+  gamma: number,
+  screenAngleDeg = 0,
+): number {
+  const matrix = deviceToEarthMatrix(alpha, beta, gamma)
+  const look = normalizeVec(apply(matrix, { x: 0, y: 0, z: -1 }))
+  const screenUp = normalizeVec(apply(matrix, screenUpInDevice(screenAngleDeg)))
+  if (!look || !screenUp) return 0
+
+  const worldUp = { x: 0, y: 0, z: 1 }
+  const projected = {
+    x: worldUp.x - look.x * dot(worldUp, look),
+    y: worldUp.y - look.y * dot(worldUp, look),
+    z: worldUp.z - look.z * dot(worldUp, look),
+  }
+  const skyUp = normalizeVec(projected) ?? { x: 0, y: 1, z: 0 }
+  const right = normalizeVec(cross(look, skyUp)) ?? { x: 1, y: 0, z: 0 }
+  return (Math.atan2(dot(screenUp, right), dot(screenUp, skyUp)) * 180) / Math.PI
+}
+
+export function boresightFromOrientation(
+  alpha: number,
+  beta: number,
+  gamma: number,
+  screenAngleDeg = 0,
+): Boresight | null {
+  const look = lookDirectionFromOrientation(alpha, beta, gamma)
+  if (!look) return null
+  return {
+    ...look,
+    rollDeg: screenRollDeg(alpha, beta, gamma, screenAngleDeg),
   }
 }
 
