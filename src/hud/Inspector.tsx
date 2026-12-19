@@ -5,6 +5,7 @@ type Props = {
   locked: boolean
   extraDetails?: { label: string; value: string }[]
   catalogLoading?: boolean
+  className?: string
   onClose: () => void
   onLockToggle: () => void
 }
@@ -14,6 +15,7 @@ export function Inspector({
   locked,
   extraDetails,
   catalogLoading,
+  className = '',
   onClose,
   onLockToggle,
 }: Props) {
@@ -34,7 +36,7 @@ export function Inspector({
 
   return (
     <article
-      className={`pointer-events-auto hud-station ms-auto w-[min(100%,18rem)] shrink-0 p-2 flex flex-col gap-2 ${
+      className={`pointer-events-auto hud-station w-[min(100%,18rem)] shrink-0 p-2 flex flex-col gap-2 ${className} ${
         target.details?.length ? 'sm:max-w-[18rem]' : 'sm:max-w-[15rem]'
       }`}
     >

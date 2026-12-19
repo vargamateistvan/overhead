@@ -9,7 +9,6 @@ type Props = {
   latLonLine: string | null
   simTime: Date
   sunAltDeg: number | null
-  live: boolean
   viewMode: ViewMode
   aimReady: boolean
   motionPermissionGranted: boolean
@@ -37,7 +36,6 @@ export function ObserverStation({
   latLonLine,
   simTime,
   sunAltDeg,
-  live,
   viewMode,
   aimReady,
   motionPermissionGranted,
@@ -113,16 +111,6 @@ export function ObserverStation({
               <ObserverStat label="Position" value={latLonLine ?? 'Set location'} className="col-span-2" />
               <ObserverStat label="Simulation" value={timeLabel} />
               <ObserverStat label="Conditions" value={skyLabel} />
-              <ObserverStat
-                label="View"
-                value={viewMode === 'aim' ? 'Aim mode' : 'Overhead map'}
-                className="col-span-2"
-              />
-              <ObserverStat
-                label="Time source"
-                value={live ? 'Live clock' : 'Scrubbing'}
-                className="col-span-2"
-              />
             </div>
 
             {aimReady && !motionPermissionGranted ? (

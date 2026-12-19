@@ -7,7 +7,6 @@ type Props = {
   latLonLine: string | null
   simTime: Date
   sunAltDeg: number | null
-  live: boolean
   hudHidden: boolean
   nightVision: boolean
   layers: AppLayers
@@ -42,7 +41,6 @@ export function CommandBar(props: Props) {
     latLonLine,
     simTime,
     sunAltDeg,
-    live,
     hudHidden,
     nightVision,
     layers,
@@ -78,7 +76,6 @@ export function CommandBar(props: Props) {
         latLonLine={latLonLine}
         simTime={simTime}
         sunAltDeg={sunAltDeg}
-        live={live}
         viewMode={viewMode}
         aimReady={aimReady}
         motionPermissionGranted={motionPermissionGranted}

@@ -7,8 +7,7 @@ import { CommandBar } from './hud/CommandBar'
 import { PlaybackBar } from './hud/PlaybackBar'
 import { clampTimeMs, defaultScrubWindow } from './hud/timeScrub'
 import { Inspector } from './hud/Inspector'
-import { SummaryStrip } from './hud/SummaryStrip'
-import { AstronomyEventsBox } from './hud/AstronomyEventsBox'
+import { InfoPanel } from './hud/InfoPanel'
 import type { AstronomyEvent } from './data/astronomyEvents'
 import { KEYBOARD_SHORTCUTS_TEXT, useKeyboardShortcuts } from './hud/useKeyboardShortcuts'
 import {
@@ -407,12 +406,6 @@ export default function App() {
       }`}
     >
       <CoffeeWidget suppressed={nightVision || (inspectorTarget != null && !hudHidden)} />
-      <AstronomyEventsBox
-        hidden={hudHidden}
-        suppressed={inspectorTarget != null && !hudHidden}
-        nowMs={simTime.getTime()}
-        onSelectEvent={jumpToAstronomyEvent}
-      />
       {shortcutHint ? (
         <p className="pointer-events-none absolute left-1/2 top-2 z-30 -translate-x-1/2 rounded-sm bg-black/70 px-3 py-1 font-mono text-[9px] text-dark-on-surface">
           {shortcutHint}
@@ -423,7 +416,6 @@ export default function App() {
         latLonLine={latLonLine}
         simTime={simTime}
         sunAltDeg={sunAlt}
-        live={live}
         hudHidden={hudHidden}
         layers={layers}
         viewMode={viewMode}
@@ -499,47 +491,40 @@ export default function App() {
         onLiveToggle={onLiveToggle}
       />
 
-      <div
-        className={`hud-footer pointer-events-none absolute inset-x-0 z-20 flex flex-row items-end gap-2 p-2 sm:gap-1.5 sm:p-2.5 ${
-          observer != null && !hudHidden
-            ? 'bottom-[calc(6.5rem+env(safe-area-inset-bottom,0px))]'
-            : 'bottom-0'
-        } ${
-          inspectorTarget != null && !hudHidden ? 'justify-end' : 'justify-start'
-        }`}
-      >
-        <SummaryStrip
-          hidden={hudHidden}
-          compact={inspectorTarget != null}
-          summary={summary}
-          issPassLine={issPass?.line ?? null}
-          onIssPassClick={issPass ? jumpToIssPass : undefined}
-          meteorPeakLine={meteorPeakLine ?? undefined}
-          catalogAge={catalogAge}
-          catalogStale={catalogStale}
-          conditionsLine={conditionsLine ?? undefined}
-          spaceWeatherLine={spaceWeatherLine ?? undefined}
-          aircraftStatus={
-            acStatus === 'limited' || acStatus === 'error' ? acMessage : undefined
-          }
+      <InfoPanel
+        hidden={hudHidden}
+        nowMs={simTime.getTime()}
+        onSelectEvent={jumpToAstronomyEvent}
+        summary={summary}
+        issPassLine={issPass?.line ?? null}
+        onIssPassClick={issPass ? jumpToIssPass : undefined}
+        meteorPeakLine={meteorPeakLine ?? undefined}
+        catalogAge={catalogAge}
+        catalogStale={catalogStale}
+        conditionsLine={conditionsLine ?? undefined}
+        spaceWeatherLine={spaceWeatherLine ?? undefined}
+        aircraftStatus={
+          acStatus === 'limited' || acStatus === 'error' ? acMessage : undefined
+        }
+      />
+
+      {!hudHidden ? (
+        <Inspector
+          className="hud-corner-panel hud-corner-panel-right"
+          target={inspectorTarget}
+          locked={lockedId != null && lockedId === effectiveSelected}
+          extraDetails={catalogDetails.length > 0 ? catalogDetails : undefined}
+          catalogLoading={starCatalogStatus === 'loading'}
+          onClose={() => {
+            setSelectedId(null)
+            setLockedId(null)
+          }}
+          onLockToggle={() => {
+            if (lockedId === effectiveSelected) setLockedId(null)
+            else if (effectiveSelected) setLockedId(effectiveSelected)
+          }}
         />
-        {!hudHidden ? (
-          <Inspector
-            target={inspectorTarget}
-            locked={lockedId != null && lockedId === effectiveSelected}
-            extraDetails={catalogDetails.length > 0 ? catalogDetails : undefined}
-            catalogLoading={starCatalogStatus === 'loading'}
-            onClose={() => {
-              setSelectedId(null)
-              setLockedId(null)
-            }}
-            onLockToggle={() => {
-              if (lockedId === effectiveSelected) setLockedId(null)
-              else if (effectiveSelected) setLockedId(effectiveSelected)
-            }}
-          />
-        ) : null}
-      </div>
+      ) : null}
     </div>
   )
 }

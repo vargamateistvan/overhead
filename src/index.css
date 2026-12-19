@@ -137,7 +137,7 @@
   }
 
   .hud-station {
-    @apply w-full min-w-0 rounded-sm bg-black/28 backdrop-blur-md shadow-md shadow-black/20;
+    @apply w-full min-w-0 rounded-sm bg-black/12 backdrop-blur-sm shadow-sm shadow-black/10;
   }
 
   .hud-station-observer {
@@ -145,7 +145,7 @@
   }
 
   .hud-layer-rail {
-    @apply w-full min-w-0 shrink-0 rounded-sm bg-black/25 backdrop-blur-md shadow-md shadow-black/18;
+    @apply w-full min-w-0 shrink-0 rounded-sm bg-black/10 backdrop-blur-sm shadow-sm shadow-black/10;
   }
 
   .hud-coords-strip {
@@ -159,7 +159,7 @@
   }
 
   .hud-toolbar {
-    @apply flex w-full max-w-full flex-nowrap items-stretch gap-0 rounded-sm bg-white/[0.04] p-0.5 backdrop-blur-sm;
+    @apply flex w-full max-w-full flex-nowrap items-stretch gap-0 rounded-sm bg-white/[0.02] p-0.5 backdrop-blur-sm;
     @apply max-sm:justify-between max-sm:gap-px;
     @apply sm:inline-flex sm:w-auto sm:items-center;
   }
@@ -366,17 +366,45 @@
     padding-right: max(0.5rem, env(safe-area-inset-right, 0px));
   }
 
+  .hud-corner-panel {
+    @apply absolute z-[24] max-h-[min(40vh,12rem)] w-[min(46vw,16.5rem)];
+    bottom: max(0.25rem, env(safe-area-inset-bottom, 0px));
+  }
+
+  .hud-corner-panel-left {
+    left: max(0.5rem, env(safe-area-inset-left, 0px));
+  }
+
+  .hud-corner-panel-right {
+    right: max(0.5rem, env(safe-area-inset-right, 0px));
+  }
+
   .playback-dock {
-    @apply pointer-events-none absolute inset-x-0 bottom-0 z-[25] flex justify-center;
-    padding-bottom: max(0.25rem, env(safe-area-inset-bottom, 0px));
+    @apply pointer-events-none absolute z-[25] flex justify-center;
+    bottom: max(0.25rem, env(safe-area-inset-bottom, 0px));
+    left: max(0.5rem, env(safe-area-inset-left, 0px));
+    right: max(0.5rem, env(safe-area-inset-right, 0px));
+    padding-left: min(9.75rem, 42vw);
+    padding-right: min(9.75rem, 42vw);
+  }
+
+  @media (min-width: 640px) {
+    .playback-dock {
+      padding-left: min(17rem, 38vw);
+      padding-right: min(17rem, 38vw);
+    }
   }
 
   .playback-bar {
-    @apply pointer-events-auto w-full max-w-[min(100%,42rem)] border-t border-white/[0.05] bg-black/10 px-2 py-1.5 backdrop-blur-sm sm:px-3 sm:py-2;
+    @apply pointer-events-auto w-full max-w-[min(100%,40rem)] border-t border-white/[0.04] bg-black/6 px-2 py-1.5 backdrop-blur-sm sm:px-3 sm:py-2;
   }
 
   .playback-transport {
-    @apply flex shrink-0 flex-col gap-0.5 rounded-sm bg-black/10 p-0.5;
+    @apply flex shrink-0 flex-col gap-0.5 rounded-sm bg-black/6 p-0.5;
+  }
+
+  .info-panel-dock {
+    @apply flex flex-col gap-1 overflow-y-auto overscroll-contain border-t border-white/[0.04] bg-black/6 p-1.5 backdrop-blur-sm sm:p-2;
   }
 
   .playback-transport-btn {
@@ -398,7 +426,7 @@
   }
 
   .glass-inset {
-    @apply rounded-sm bg-white/[0.02] backdrop-blur-md;
+    @apply rounded-sm bg-white/[0.012] backdrop-blur-sm;
   }
 
   .glass-btn {
@@ -498,11 +526,16 @@
 
   html.night-vision .hud-station,
   html.night-vision .hud-layer-rail {
-    @apply bg-black/60 shadow-black/50;
+    @apply bg-black/35 shadow-black/40;
   }
 
   html.night-vision .playback-bar {
-    @apply border-white/[0.04] bg-black/25;
+    @apply border-white/[0.04] bg-black/18;
+  }
+
+  html.night-vision .info-panel-dock,
+  html.night-vision .hud-corner-panel.hud-station {
+    @apply border-white/[0.04] bg-black/18;
   }
 
   html.night-vision .hud-coords-strip,
