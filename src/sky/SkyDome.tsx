@@ -19,9 +19,17 @@ import {
   DOME_GRID,
   DOME_GRID_STRONG,
   HORIZON_R,
+  DOME_MONO_FONT,
 } from './constants'
 import { isPrimarySatellite, ISS_SAT_ID } from '../data/satellites'
-import { prepareSatellitesForDomeDraw } from './satelliteDome'
+import { prepareSatellitesForDomeDraw, splitSatellitesForRender } from './satelliteDome'
+import {
+  MINOR_SAT_CANVAS_HIT_PX,
+  pickNearestSatellite,
+  svgClientToViewBox,
+  viewBoxHitRadiusFromScreenPx,
+} from './satelliteCanvas'
+import { SatelliteCanvas } from './satelliteCanvasLayer'
 import { aircraftDomeLabelPos } from './project'
 import { domeSvgOversampleScale } from './domeZoom'
 import { useDomeZoomSurface } from './useDomeZoomSurface'
@@ -105,10 +113,21 @@ export function SkyDome({
     onSelect(id)
   }
 
-  const satellitesForDraw = useMemo(
-    () => prepareSatellitesForDomeDraw(satellites, project, selectedId),
-    [satellites, project, selectedId],
-  )
+  const { svgSatellites, canvasSatellites } = useMemo(() => {
+    const prepared = prepareSatellitesForDomeDraw(satellites, project, selectedId)
+    return splitSatellitesForRender(prepared, selectedId)
+  }, [satellites, project, selectedId])
+
+  const tryPickCanvasSatellite = (clientX: number, clientY: number) => {
+    if (canvasSatellites.length === 0) return
+    const svg = svgRef?.current ?? surfaceRef.current?.querySelector('svg')
+    if (!svg || !(svg instanceof SVGSVGElement)) return
+    const vb = svgClientToViewBox(svg, clientX, clientY)
+    if (!vb) return
+    const hitR = viewBoxHitRadiusFromScreenPx(svg, MINOR_SAT_CANVAS_HIT_PX)
+    const id = pickNearestSatellite(canvasSatellites, project, vb.x, vb.y, hitR)
+    if (id) pickTarget(id)
+  }
 
   const milkyWayPts = useMemo(() => {
     if (!layers.milkyWay || milkyWayPolyline.length < 2) return ''
@@ -163,6 +182,12 @@ export function SkyDome({
           onMotionGesture?.()
           domeSurfaceProps.onPointerDown(e)
         }}
+        onPointerUp={(e) => {
+          domeSurfaceProps.onPointerUp(e)
+          if (e.button !== 0) return
+          if ((e.target as Element).closest?.('.sky-target')) return
+          tryPickCanvasSatellite(e.clientX, e.clientY)
+        }}
         className={`relative aspect-square size-[min(100dvw,100dvh)] max-h-[100dvh] will-change-transform ${
           canPan ? (isGrabbing ? 'cursor-grabbing' : 'cursor-grab') : ''
         }`}
@@ -173,7 +198,8 @@ export function SkyDome({
           viewBox="-470 -470 940 940"
           width={svgRasterPx}
           height={svgRasterPx}
-          className="h-full w-full select-none"
+          className="h-full w-full select-none font-mono"
+          fontFamily={DOME_MONO_FONT}
           textRendering="geometricPrecision"
           role="img"
           aria-label="Polar overhead sky dome"
@@ -344,7 +370,7 @@ export function SkyDome({
                         y={pos.y + 14}
                         fill="#94A3B8"
                         fontSize={10}
-                        fontFamily="IBM Plex Mono"
+                        fontFamily={DOME_MONO_FONT}
                       >
                         {p.phaseLabel}
                       </text>
@@ -354,7 +380,7 @@ export function SkyDome({
                         y={pos.y + 14}
                         fill="#64748B"
                         fontSize={10}
-                        fontFamily="IBM Plex Mono"
+                        fontFamily={DOME_MONO_FONT}
                       >
                         {p.badge}
                       </text>
@@ -367,21 +393,17 @@ export function SkyDome({
 
           {layers.satellites ? (
             <g id="layer-satellites">
-              {satellitesForDraw.map((s) => {
+              {svgSatellites.map((s) => {
                 const pos = project(s.azimuthDeg, s.elevationDeg)
                 if (!pos.visible) return null
                 const isIss = s.id === ISS_SAT_ID
                 const selected = selectedId === s.id
                 const isPrimary = isPrimarySatellite(s)
                 const dotR = isPrimary ? 2.6 : 1.1
-                const labelSize = selected ? 9 : isPrimary ? 9 : 5.5
-                const labelWeight = selected || isPrimary ? 600 : 500
+                const labelSize = selected ? 9 : 9
+                const labelWeight = 600
                 const labelDx = isIss ? 11 : isPrimary ? 9 : 5
-                const label = isIss
-                  ? 'ISS'
-                  : isPrimary || selected
-                    ? s.label
-                    : satelliteShortLabel(s.label)
+                const label = isIss ? 'ISS' : s.label
                 return (
                   <g key={s.id} className="sky-target" tabIndex={0} onClick={() => pickTarget(s.id)}>
                     {isIss ? (
@@ -406,19 +428,19 @@ export function SkyDome({
                       fill={DOME_ACCENT_SOFT}
                       fillOpacity={isPrimary ? 1 : 0.75}
                       fontSize={labelSize}
-                      fontFamily="IBM Plex Mono"
+                      fontFamily={DOME_MONO_FONT}
                       fontWeight={labelWeight}
                     >
                       {label}
                     </text>
-                    {!isPrimary && s.badge ? (
+                    {s.badge && !isIss ? (
                       <text
                         x={pos.x + labelDx}
                         y={pos.y + 7}
                         fill="#64748B"
                         fillOpacity={0.9}
-                        fontSize={4.5}
-                        fontFamily="IBM Plex Mono"
+                        fontSize={isPrimary ? 10 : 4.5}
+                        fontFamily={DOME_MONO_FONT}
                       >
                         {s.badge}
                       </text>
@@ -534,7 +556,7 @@ export function SkyDome({
                       y={labels.line1.y}
                       textAnchor={labels.textAnchor}
                       fill={focused || selected ? color : '#F1F5F9'}
-                      fontFamily="IBM Plex Mono"
+                      fontFamily={DOME_MONO_FONT}
                       fontSize={11}
                       fontWeight={600}
                     >
@@ -545,7 +567,7 @@ export function SkyDome({
                       y={labels.line2.y}
                       textAnchor={labels.textAnchor}
                       fill="#CBD5E1"
-                      fontFamily="IBM Plex Mono"
+                      fontFamily={DOME_MONO_FONT}
                       fontSize={10}
                     >
                       {aircraftSubtitle(ac)} · {ac.altFt.toLocaleString()} ft
@@ -558,18 +580,15 @@ export function SkyDome({
 
           {viewMode === 'overhead' ? <CompassRose headingDeg={headingDeg} /> : null}
         </svg>
+        {layers.satellites ? (
+          <SatelliteCanvas
+            satellites={canvasSatellites}
+            project={project}
+            domeSizePx={domeSizePx}
+            zoom={zoom}
+          />
+        ) : null}
       </div>
     </main>
   )
-}
-
-/** Compact dome label for bulk TLE satellites (Starlink, etc.). */
-function satelliteShortLabel(name: string): string {
-  const starlink = /^STARLINK[-\s]?/i.exec(name)
-  if (starlink) {
-    const rest = name.slice(starlink[0].length).trim()
-    return rest ? `SL ${rest}` : 'SL'
-  }
-  if (name.length > 16) return `${name.slice(0, 14)}…`
-  return name
 }

@@ -1,4 +1,4 @@
-import { compareSatellitesForDomeDraw, ISS_SAT_ID } from '../data/satellites'
+import { compareSatellitesForDomeDraw, isPrimarySatellite, ISS_SAT_ID } from '../data/satellites'
 import type { SkyTarget } from '../types'
 
 /** Hide other sats this close to ISS on the dome (docked Progress, POISK, etc.). */
@@ -24,4 +24,18 @@ export function prepareSatellitesForDomeDraw(
     if (!pos.visible) return false
     return Math.hypot(pos.x - issPos.x, pos.y - issPos.y) >= ISS_DOME_OVERLAP_HIDE_RADIUS
   })
+}
+
+/** SVG for ISS / labeled / selected; canvas for remaining minor dots. */
+export function splitSatellitesForRender(
+  prepared: SkyTarget[],
+  selectedId: string | null,
+): { svgSatellites: SkyTarget[]; canvasSatellites: SkyTarget[] } {
+  const canvasSatellites = prepared.filter(
+    (s) => !isPrimarySatellite(s) && s.id !== selectedId,
+  )
+  const svgSatellites = prepared.filter(
+    (s) => isPrimarySatellite(s) || s.id === selectedId,
+  )
+  return { svgSatellites, canvasSatellites }
 }

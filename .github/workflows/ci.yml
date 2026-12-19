@@ -22,3 +22,8 @@ jobs:
       - run: yarn --cwd proxy type-check
       - run: yarn vitest run --config proxy/vitest.config.ts
       - run: yarn build
+      - run: yarn test:e2e:install
+      - run: yarn test:e2e
+        env:
+          CI: true
+          VITE_BASE: /

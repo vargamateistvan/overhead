@@ -3,8 +3,11 @@ import { clampDomeZoom, DOME_ZOOM_DEFAULT } from '../sky/domeZoom'
 
 export const APP_SETTINGS_KEY = 'overhead.settings'
 
+/** Bump when adding persisted fields; add a migrate step from SETTINGS_VERSION - 1. */
+export const SETTINGS_VERSION = 2 as const
+
 export type StoredAppSettings = {
-  v: 2
+  v: typeof SETTINGS_VERSION
   live: boolean
   pausedAt?: string
   hudHidden: boolean
@@ -27,6 +30,17 @@ export const DEFAULT_LAYERS: AppLayers = {
   comets: true,
 }
 
+const LAYER_KEYS: (keyof AppLayers)[] = [
+  'aircraft',
+  'stars',
+  'constellations',
+  'planets',
+  'satellites',
+  'milkyWay',
+  'meteors',
+  'comets',
+]
+
 const SATELLITE_FILTERS: SatelliteTierFilter[] = ['all', 'primary', 'minor']
 const VIEW_MODES: ViewMode[] = ['overhead', 'aim']
 
@@ -34,25 +48,35 @@ function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null
 }
 
-function readLayers(raw: unknown, migrateFromV1 = false): AppLayers | null {
+function readLayersStrict(raw: unknown): AppLayers | null {
   if (!isRecord(raw)) return null
-  const core: (keyof AppLayers)[] = ['aircraft', 'stars', 'constellations', 'planets', 'satellites']
   const layers = {} as AppLayers
-  for (const key of core) {
+  for (const key of LAYER_KEYS) {
     if (typeof raw[key] !== 'boolean') return null
     layers[key] = raw[key]
-  }
-  for (const key of ['milkyWay', 'meteors', 'comets'] as const) {
-    if (typeof raw[key] === 'boolean') layers[key] = raw[key]
-    else layers[key] = migrateFromV1 ? true : false
-  }
-  if (!migrateFromV1 && (typeof raw.milkyWay !== 'boolean' || typeof raw.meteors !== 'boolean' || typeof raw.comets !== 'boolean')) {
-    return null
   }
   return layers
 }
 
-function migrateV1(data: Record<string, unknown>): StoredAppSettings | null {
+function readLayersMigrateV1(raw: unknown): AppLayers | null {
+  if (!isRecord(raw)) return null
+  const strict = readLayersStrict({
+    ...raw,
+    milkyWay: typeof raw.milkyWay === 'boolean' ? raw.milkyWay : true,
+    meteors: typeof raw.meteors === 'boolean' ? raw.meteors : true,
+    comets: typeof raw.comets === 'boolean' ? raw.comets : true,
+  })
+  if (!strict) return null
+  const core: (keyof AppLayers)[] = ['aircraft', 'stars', 'constellations', 'planets', 'satellites']
+  for (const key of core) {
+    if (typeof raw[key] !== 'boolean') return null
+  }
+  return strict
+}
+
+type SettingsCore = Omit<StoredAppSettings, 'v' | 'layers'>
+
+function readSettingsCore(data: Record<string, unknown>): SettingsCore | null {
   if (typeof data.live !== 'boolean') return null
   if (typeof data.hudHidden !== 'boolean') return null
   const nightVision = typeof data.nightVision === 'boolean' ? data.nightVision : false
@@ -65,8 +89,6 @@ function migrateV1(data: Record<string, unknown>): StoredAppSettings | null {
   ) {
     return null
   }
-  const layers = readLayers(data.layers, true)
-  if (!layers) return null
   const manualHeading =
     typeof data.manualHeading === 'number' && Number.isFinite(data.manualHeading)
       ? ((data.manualHeading % 360) + 360) % 360
@@ -83,34 +105,45 @@ function migrateV1(data: Record<string, unknown>): StoredAppSettings | null {
     pausedAt = data.pausedAt
   }
   return {
-    v: 2,
     live: data.live,
     pausedAt,
     hudHidden: data.hudHidden,
     nightVision,
     viewMode: data.viewMode as ViewMode,
-    layers,
     satelliteFilter: data.satelliteFilter as SatelliteTierFilter,
     manualHeading,
     domeZoom,
   }
 }
 
-function parseV2(data: Record<string, unknown>): StoredAppSettings | null {
-  const base = migrateV1(data)
-  if (!base) return null
-  const layers = readLayers(data.layers, false)
+function migrateFromV1(data: Record<string, unknown>): StoredAppSettings | null {
+  const core = readSettingsCore(data)
+  if (!core) return null
+  const layers = readLayersMigrateV1(data.layers)
   if (!layers) return null
-  return { ...base, v: 2, layers }
+  return { v: SETTINGS_VERSION, ...core, layers }
+}
+
+function parseV2(data: Record<string, unknown>): StoredAppSettings | null {
+  const core = readSettingsCore(data)
+  if (!core) return null
+  const layers = readLayersStrict(data.layers)
+  if (!layers) return null
+  return { v: SETTINGS_VERSION, ...core, layers }
+}
+
+/** Parse localStorage JSON; migrates older `v` when supported. */
+export function migrateSettings(data: unknown): StoredAppSettings | null {
+  if (!isRecord(data)) return null
+  const version = data.v
+  if (version === 1) return migrateFromV1(data)
+  if (version === SETTINGS_VERSION) return parseV2(data)
+  return null
 }
 
 export function parseAppSettings(raw: string): StoredAppSettings | null {
   try {
-    const data = JSON.parse(raw) as unknown
-    if (!isRecord(data)) return null
-    if (data.v === 1) return migrateV1(data)
-    if (data.v === 2) return parseV2(data)
-    return null
+    return migrateSettings(JSON.parse(raw) as unknown)
   } catch {
     return null
   }
@@ -125,12 +158,15 @@ export function loadAppSettings(): StoredAppSettings | null {
 
 export function saveAppSettings(settings: StoredAppSettings): void {
   if (typeof window === 'undefined') return
-  localStorage.setItem(APP_SETTINGS_KEY, JSON.stringify(settings))
+  localStorage.setItem(
+    APP_SETTINGS_KEY,
+    JSON.stringify({ ...settings, v: SETTINGS_VERSION }),
+  )
 }
 
 export function defaultAppSettings(): StoredAppSettings {
   return {
-    v: 2,
+    v: SETTINGS_VERSION,
     live: true,
     hudHidden: false,
     nightVision: false,

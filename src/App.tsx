@@ -31,6 +31,7 @@ import {
   defaultAppSettings,
   loadAppSettings,
   saveAppSettings,
+  SETTINGS_VERSION,
 } from './settings/appSettings'
 import type { AppLayers, SatelliteTierFilter, SkyTarget, ViewMode } from './types'
 import { appendSeeingHints, formatObservingSummary } from './data/observingQuality'
@@ -159,7 +160,7 @@ export default function App() {
 
   useEffect(() => {
     saveAppSettings({
-      v: 2,
+      v: SETTINGS_VERSION,
       live,
       pausedAt: live ? undefined : pausedAt.toISOString(),
       hudHidden,

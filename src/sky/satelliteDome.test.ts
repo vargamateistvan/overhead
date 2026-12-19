@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ISS_SAT_ID } from '../data/satellites'
 import type { SkyTarget } from '../types'
-import { prepareSatellitesForDomeDraw } from './satelliteDome'
+import { prepareSatellitesForDomeDraw, splitSatellitesForRender } from './satelliteDome'
 
 function sat(id: string, labeled?: boolean, az = 0, el = 45): SkyTarget {
   return {
@@ -46,5 +46,19 @@ describe('prepareSatellitesForDomeDraw', () => {
       'sat-54149',
     )
     expect(out).toHaveLength(2)
+  })
+
+  it('splits minors to canvas and primaries to svg', () => {
+    const iss = sat(ISS_SAT_ID, true, 0, 60)
+    const minor = sat('sat-minor', false, 120, 40)
+    const primary = sat('sat-54149', true, 200, 55)
+    const prepared = prepareSatellitesForDomeDraw([minor, primary, iss], (az, el) => ({
+      x: az * 10,
+      y: el * 10,
+      visible: true,
+    }))
+    const { svgSatellites, canvasSatellites } = splitSatellitesForRender(prepared, null)
+    expect(svgSatellites.map((t) => t.id).sort()).toEqual([ISS_SAT_ID, 'sat-54149'].sort())
+    expect(canvasSatellites.map((t) => t.id)).toEqual(['sat-minor'])
   })
 })

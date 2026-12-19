@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { DOME_ACCENT, DOME_ACCENT_SOFT, HORIZON_R } from './constants'
+import { DOME_ACCENT, DOME_ACCENT_SOFT, DOME_MONO_FONT, HORIZON_R } from './constants'
 import { rotateAzimuthForHeading } from './project'
 
 const DEG = Math.PI / 180
@@ -56,7 +56,7 @@ export function CompassRose({ headingDeg }: Props) {
   )
 
   return (
-    <g id="compass-rose" aria-hidden="true" pointerEvents="none" fontFamily="IBM Plex Mono">
+    <g id="compass-rose" aria-hidden="true" pointerEvents="none" fontFamily={DOME_MONO_FONT}>
       {intermediate.map((t) => (
         <text
           key={t.azimuthDeg}

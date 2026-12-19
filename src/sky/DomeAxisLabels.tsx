@@ -3,12 +3,13 @@ import {
   DOME_ACCENT,
   HORIZON_R,
   elevationDegForRingRadius,
+  DOME_MONO_FONT,
 } from './constants'
 
 /** Elevation and azimuth degree labels on the fixed N/E dome axes. */
 export function DomeAxisLabels() {
   return (
-    <g id="dome-axis-degrees" aria-hidden="true" pointerEvents="none" fontFamily="IBM Plex Mono">
+    <g id="dome-axis-degrees" aria-hidden="true" pointerEvents="none" fontFamily={DOME_MONO_FONT}>
       {ALTITUDE_RING_RADII.map((r) => {
         const el = elevationDegForRingRadius(r)
         return (
