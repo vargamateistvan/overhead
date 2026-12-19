@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { SkyTarget } from '../types'
 import {
+  clientToDomeViewBox,
   minorSatelliteLabelFontSize,
   pickNearestSatellite,
   satelliteShortLabel,
@@ -32,6 +33,15 @@ describe('pickNearestSatellite', () => {
 
   it('returns null when nothing is close enough', () => {
     expect(pickNearestSatellite([sat('a', 0, 30)], project, 50, 50, 5)).toBeNull()
+  })
+})
+
+describe('clientToDomeViewBox', () => {
+  it('maps the surface center to the dome origin', () => {
+    const rect = new DOMRect(100, 50, 400, 400)
+    const vb = clientToDomeViewBox(300, 250, rect, { x: 0, y: 0 }, 1)
+    expect(vb.x).toBeCloseTo(0, 4)
+    expect(vb.y).toBeCloseTo(0, 4)
   })
 })
 

@@ -24,10 +24,10 @@ import {
 import { isPrimarySatellite, ISS_SAT_ID } from '../data/satellites'
 import { prepareSatellitesForDomeDraw, splitSatellitesForRender } from './satelliteDome'
 import {
+  clientToDomeViewBox,
   MINOR_SAT_CANVAS_HIT_PX,
   pickNearestSatellite,
-  svgClientToViewBox,
-  viewBoxHitRadiusFromScreenPx,
+  viewBoxHitRadiusFromClientPx,
 } from './satelliteCanvas'
 import { SatelliteCanvas } from './satelliteCanvasLayer'
 import { aircraftDomeLabelPos } from './project'
@@ -101,6 +101,8 @@ export function SkyDome({
     canPan,
     isGrabbing,
     consumeSelectSuppression,
+    pan,
+    peekPointerDrag,
   } = useDomeZoomSurface({
     zoom,
     onZoomChange,
@@ -118,15 +120,22 @@ export function SkyDome({
     return splitSatellitesForRender(prepared, selectedId)
   }, [satellites, project, selectedId])
 
-  const tryPickCanvasSatellite = (clientX: number, clientY: number) => {
-    if (canvasSatellites.length === 0) return
-    const svg = svgRef?.current ?? surfaceRef.current?.querySelector('svg')
-    if (!svg || !(svg instanceof SVGSVGElement)) return
-    const vb = svgClientToViewBox(svg, clientX, clientY)
-    if (!vb) return
-    const hitR = viewBoxHitRadiusFromScreenPx(svg, MINOR_SAT_CANVAS_HIT_PX)
+  const maybePickCanvasSatellite = (clientX: number, clientY: number, fromSkyTarget: boolean) => {
+    if (fromSkyTarget || canvasSatellites.length === 0) return
+    if (peekPointerDrag()) return
+    if (consumeSelectSuppression()) return
+    const surface = surfaceRef.current
+    if (!surface) return
+    const rect = surface.getBoundingClientRect()
+    const vb = clientToDomeViewBox(clientX, clientY, rect, pan, zoom)
+    const hitR = viewBoxHitRadiusFromClientPx(MINOR_SAT_CANVAS_HIT_PX, rect, zoom)
     const id = pickNearestSatellite(canvasSatellites, project, vb.x, vb.y, hitR)
-    if (id) pickTarget(id)
+    if (id) onSelect(id)
+  }
+
+  const canvasPickTarget = (e: { clientX: number; clientY: number; target: EventTarget | null }) => {
+    const fromSkyTarget = Boolean((e.target as Element).closest?.('.sky-target'))
+    maybePickCanvasSatellite(e.clientX, e.clientY, fromSkyTarget)
   }
 
   const milkyWayPts = useMemo(() => {
@@ -182,12 +191,12 @@ export function SkyDome({
           onMotionGesture?.()
           domeSurfaceProps.onPointerDown(e)
         }}
-        onPointerUp={(e) => {
-          domeSurfaceProps.onPointerUp(e)
+        onPointerUp={(e) => domeSurfaceProps.onPointerUp(e)}
+        onPointerUpCapture={(e) => {
           if (e.button !== 0) return
-          if ((e.target as Element).closest?.('.sky-target')) return
-          tryPickCanvasSatellite(e.clientX, e.clientY)
+          canvasPickTarget(e)
         }}
+        onClick={(e) => canvasPickTarget(e)}
         className={`relative aspect-square size-[min(100dvw,100dvh)] max-h-[100dvh] will-change-transform ${
           canPan ? (isGrabbing ? 'cursor-grabbing' : 'cursor-grab') : ''
         }`}

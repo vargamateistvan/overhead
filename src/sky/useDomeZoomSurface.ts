@@ -271,11 +271,15 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag, allowRes
     if (pointersRef.current.size === 0) stopDrag()
   }
 
+  const peekPointerDrag = () => dragMovedRef.current
+
   return {
     rootRef,
     surfaceRef,
     canPan,
     isGrabbing,
+    pan,
+    peekPointerDrag,
     consumeSelectSuppression,
     domeSurfaceProps: {
       onPointerDown,

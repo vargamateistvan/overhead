@@ -1,6 +1,6 @@
 import type { SkyTarget } from '../types'
 import { DOME_VIEW_HALF, DOME_VIEW_SIZE } from './constants'
-import { clampDomeZoom, DOME_ZOOM_MINOR_LABELS } from './domeZoom'
+import { clampDomeZoom, DOME_ZOOM_MINOR_LABELS, type DomePan } from './domeZoom'
 
 /** Map SVG viewBox coords (origin at dome center) onto the canvas bitmap. */
 export function applyDomeCanvasTransform(
@@ -16,7 +16,7 @@ export function applyDomeCanvasTransform(
 type ProjectFn = (az: number, el: number) => { x: number; y: number; visible: boolean }
 
 export const MINOR_SAT_DOT_RADIUS = 1.1
-export const MINOR_SAT_CANVAS_HIT_PX = 10
+export const MINOR_SAT_CANVAS_HIT_PX = 14
 
 export function shouldDrawMinorSatelliteLabels(zoom: number): boolean {
   return clampDomeZoom(zoom) >= DOME_ZOOM_MINOR_LABELS - 1e-3
@@ -40,25 +40,32 @@ export function satelliteShortLabel(name: string): string {
   return name
 }
 
-export function svgClientToViewBox(
-  svg: SVGSVGElement,
+/** Map a screen point into dome viewBox coords (matches pan/zoom on the surface). */
+export function clientToDomeViewBox(
   clientX: number,
   clientY: number,
-): { x: number; y: number } | null {
-  const ctm = svg.getScreenCTM()
-  if (!ctm) return null
-  const pt = svg.createSVGPoint()
-  pt.x = clientX
-  pt.y = clientY
-  const loc = pt.matrixTransform(ctm.inverse())
-  return { x: loc.x, y: loc.y }
+  surfaceRect: DOMRect,
+  pan: DomePan,
+  zoom: number,
+): { x: number; y: number } {
+  const cx = surfaceRect.left + surfaceRect.width / 2
+  const cy = surfaceRect.top + surfaceRect.height / 2
+  const halfPx = Math.min(surfaceRect.width, surfaceRect.height) / 2
+  const localX = (clientX - cx - pan.x) / zoom
+  const localY = (clientY - cy - pan.y) / zoom
+  const vbScale = halfPx > 0 ? DOME_VIEW_HALF / halfPx : 1
+  return { x: localX * vbScale, y: localY * vbScale }
 }
 
-export function viewBoxHitRadiusFromScreenPx(svg: SVGSVGElement, radiusPx: number): number {
-  const rect = svg.getBoundingClientRect()
-  const size = Math.min(rect.width, rect.height)
-  if (size <= 0) return radiusPx
-  return radiusPx * (DOME_VIEW_SIZE / size)
+export function viewBoxHitRadiusFromClientPx(
+  radiusPx: number,
+  surfaceRect: DOMRect,
+  zoom: number,
+): number {
+  const halfPx = Math.min(surfaceRect.width, surfaceRect.height) / 2
+  if (halfPx <= 0 || zoom <= 0) return radiusPx
+  const localPx = radiusPx / zoom
+  return localPx * (DOME_VIEW_HALF / halfPx)
 }
 
 export function pickNearestSatellite(
