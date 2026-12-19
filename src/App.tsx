@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { formatAuroraLine } from './data/spaceWeather'
 import { useObservingConditions } from './data/useObservingConditions'
 import { useSpaceWeather } from './data/useSpaceWeather'
@@ -7,6 +7,7 @@ import { CommandBar } from './hud/CommandBar'
 import { clampTimeMs, defaultScrubWindow, formatSimTimeLabel } from './hud/timeScrub'
 import { Inspector } from './hud/Inspector'
 import { SummaryStrip } from './hud/SummaryStrip'
+import { KEYBOARD_SHORTCUTS_TEXT, useKeyboardShortcuts } from './hud/useKeyboardShortcuts'
 import { computeConstellationSegments, computePlanetsAndLuminaries, computeStars, sunAltitude } from './data/celestial'
 import {
   aircraftCallsign,
@@ -15,13 +16,15 @@ import {
 } from './data/aircraft'
 import { formatCatalogAgeLine } from './data/catalogFreshness'
 import { useAircraftPoll } from './data/useAircraftPoll'
-import { filterSatellitesByTier } from './data/satellites'
+import { useAircraftTrails } from './data/useAircraftTrails'
+import { filterSatellitesByTier, ISS_SAT_ID } from './data/satellites'
 import { useSatellites } from './data/useSatellites'
 import { useGeolocation } from './sensors/useGeolocation'
 import { useOrientation } from './sensors/useOrientation'
 import { CoffeeWidget } from './CoffeeWidget'
 import { clampDomeZoom, DOME_ZOOM_DEFAULT } from './sky/domeZoom'
 import { SkyDome } from './sky/SkyDome'
+import { exportDomePng } from './sky/exportDomePng'
 import { formatAzEl } from './sky/project'
 import { useSkyProjection } from './sky/useSkyProjection'
 import {
@@ -30,6 +33,24 @@ import {
   saveAppSettings,
 } from './settings/appSettings'
 import type { AppLayers, SatelliteTierFilter, SkyTarget, ViewMode } from './types'
+import { appendSeeingHints, formatObservingSummary } from './data/observingQuality'
+import { useBortle } from './data/useBortle'
+import {
+  computeMilkyWayPolyline,
+  milkyWayVisible,
+  moonAltitudeAndLit,
+} from './data/milkyWay'
+import {
+  defaultHorizonMask,
+  horizonMaskPolygonPoints,
+  isBlockedByHorizon,
+  loadHorizonMask,
+  saveHorizonMask,
+  type HorizonMask,
+} from './data/horizonMask'
+import { computeMeteorTargets, peakMeteorLine } from './data/meteors'
+import { useCometCatalog } from './data/useComets'
+import { computeCometTargets } from './data/comets'
 
 function formatCoords(lat: number, lon: number): string {
   const ns = lat >= 0 ? 'N' : 'S'
@@ -68,6 +89,8 @@ export default function App() {
   )
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [lockedId, setLockedId] = useState<string | null>(null)
+  const [shortcutHint, setShortcutHint] = useState<string | null>(null)
+  const [horizonMask, setHorizonMask] = useState<HorizonMask>(() => defaultHorizonMask())
   const [pausedAt, setPausedAt] = useState(
     () => new Date(initialSettings.pausedAt ?? Date.now()),
   )
@@ -76,7 +99,13 @@ export default function App() {
     return defaultScrubWindow(anchor)
   })
 
+  const domeSvgRef = useRef<SVGSVGElement | null>(null)
+
   const simTime = live ? new Date() : pausedAt
+
+  useEffect(() => {
+    if (observer) setHorizonMask(loadHorizonMask(observer))
+  }, [observer?.lat, observer?.lon])
 
   const applySimTime = (time: Date) => {
     const ms = clampTimeMs(time.getTime(), scrubWindow.startMs, scrubWindow.endMs)
@@ -88,6 +117,7 @@ export default function App() {
     setScrubWindow(defaultScrubWindow())
     setLive(true)
   }
+
   const {
     headingDeg,
     manualHeading,
@@ -99,9 +129,20 @@ export default function App() {
     permissionGranted,
     requestPermission,
   } = useOrientation(viewMode, initialSettings.manualHeading)
-  const project = useSkyProjection(viewMode, headingDeg, boresight)
+  const projectBase = useSkyProjection(viewMode, headingDeg, boresight)
 
-  const { targets: satTargets, catalogMeta, catalogStale, issPassLine } = useSatellites(
+  const project = useCallback(
+    (azimuthDeg: number, elevationDeg: number) => {
+      const base = projectBase(azimuthDeg, elevationDeg)
+      if (isBlockedByHorizon(horizonMask, azimuthDeg, elevationDeg)) {
+        return { ...base, visible: false }
+      }
+      return base
+    },
+    [projectBase, horizonMask],
+  )
+
+  const { targets: satTargets, catalogMeta, catalogStale, issPass } = useSatellites(
     observer,
     simTime,
     live,
@@ -118,7 +159,7 @@ export default function App() {
 
   useEffect(() => {
     saveAppSettings({
-      v: 1,
+      v: 2,
       live,
       pausedAt: live ? undefined : pausedAt.toISOString(),
       hudHidden,
@@ -148,6 +189,7 @@ export default function App() {
     setLayers((l) => ({ ...l, satellites: false }))
     setSatelliteFilter('primary')
   }
+
   const aircraftPinIds = useMemo(() => {
     const ids = [selectedId, lockedId].filter((id): id is string => Boolean(id?.startsWith('ac-')))
     return [...new Set(ids)]
@@ -158,6 +200,13 @@ export default function App() {
     live,
     aircraftPinIds,
   )
+
+  const aircraftFocusHex = selectedId?.startsWith('ac-') ? selectedId : lockedId?.startsWith('ac-') ? lockedId : null
+  const observerKey =
+    observer != null ? `${observer.lat.toFixed(3)},${observer.lon.toFixed(3)}` : null
+  const aircraftTrail = useAircraftTrails(aircraft, live, aircraftFocusHex, observerKey)
+
+  const cometRecords = useCometCatalog()
 
   const stars = useMemo(
     () => (observer ? computeStars(observer, simTime) : []),
@@ -171,13 +220,50 @@ export default function App() {
     () => (observer ? computeConstellationSegments(observer, simTime) : []),
     [observer, simTime.getTime()],
   )
+  const meteors = useMemo(
+    () => (observer && layers.meteors ? computeMeteorTargets(observer, simTime) : []),
+    [observer, simTime.getTime(), layers.meteors],
+  )
+  const comets = useMemo(
+    () => (observer && layers.comets ? computeCometTargets(observer, simTime, cometRecords) : []),
+    [observer, simTime.getTime(), layers.comets, cometRecords],
+  )
 
   const sunAlt = observer ? sunAltitude(observer, simTime) : -90
+  const moonSky = observer ? moonAltitudeAndLit(observer, simTime) : { alt: 0, litPct: 0 }
+  const milkyWayPolyline = useMemo(
+    () =>
+      observer && layers.milkyWay && milkyWayVisible(sunAlt, moonSky.alt, moonSky.litPct)
+        ? computeMilkyWayPolyline(observer, simTime)
+        : [],
+    [observer, simTime.getTime(), layers.milkyWay, sunAlt, moonSky],
+  )
+  const horizonObstruction = useMemo(
+    () => horizonMaskPolygonPoints(horizonMask),
+    [horizonMask],
+  )
 
-  const { conditionsLine } = useObservingConditions(observer, live)
+  const { conditions, conditionsLine: rawConditionsLine } = useObservingConditions(observer, live)
+  const bortle = useBortle(observer, live)
+  const conditionsLine = useMemo(() => {
+    const summary = formatObservingSummary(conditions, observer, simTime, bortle)
+    if (summary) return appendSeeingHints(summary, conditions)
+    if (observer && !live) {
+      return formatObservingSummary(
+        { cloudCoverPct: 0, visibilityM: null, isDay: sunAlt > 0, fetchedAt: '' },
+        observer,
+        simTime,
+        bortle,
+      )
+    }
+    return appendSeeingHints(rawConditionsLine, conditions)
+  }, [conditions, observer, simTime, bortle, live, sunAlt, rawConditionsLine])
+
   const spaceWeather = useSpaceWeather(live)
   const spaceWeatherLine =
     observer != null ? formatAuroraLine(spaceWeather, observer.lat, sunAlt) : null
+
+  const meteorPeakLine = peakMeteorLine(simTime)
 
   const aircraftTargets: SkyTarget[] = useMemo(
     () =>
@@ -203,11 +289,11 @@ export default function App() {
 
   const targetById = useMemo(() => {
     const map = new Map<string, SkyTarget>()
-    for (const t of [...stars, ...planets, ...satTargets, ...aircraftTargets]) {
+    for (const t of [...stars, ...planets, ...satTargets, ...meteors, ...comets, ...aircraftTargets]) {
       map.set(t.id, t)
     }
     return map
-  }, [stars, planets, satTargets, aircraftTargets])
+  }, [stars, planets, satTargets, meteors, comets, aircraftTargets])
 
   const effectiveSelected = lockedId ?? selectedId
   const inspectorTarget = effectiveSelected ? targetById.get(effectiveSelected) ?? null : null
@@ -230,6 +316,65 @@ export default function App() {
       ? `${formatCoords(observer.lat, observer.lon)} · ${formatSimTimeLabel(simTime)}`
       : 'Waiting for location…'
 
+  const jumpToIssPass = () => {
+    if (!issPass) return
+    let { startMs, endMs } = scrubWindow
+    if (issPass.peakTimeMs < startMs || issPass.peakTimeMs > endMs) {
+      const win = defaultScrubWindow(issPass.peakTimeMs)
+      startMs = win.startMs
+      endMs = win.endMs
+      setScrubWindow(win)
+    }
+    const ms = clampTimeMs(issPass.peakTimeMs, startMs, endMs)
+    setPausedAt(new Date(ms))
+    setLive(false)
+    setSelectedId(ISS_SAT_ID)
+  }
+
+  const onLiveToggle = () =>
+    setLive((v) => {
+      if (v) {
+        const now = Date.now()
+        setPausedAt(new Date(now))
+        setScrubWindow(defaultScrubWindow(now))
+      }
+      return !v
+    })
+
+  const keyboardHandlers = useMemo(
+    () => ({
+      onLiveToggle,
+      onHudToggle: () => setHudHidden((v) => !v),
+      onNightVisionToggle: () => setNightVision((v) => !v),
+      onLayerToggle: (key: keyof AppLayers) => setLayers((l) => ({ ...l, [key]: !l[key] })),
+      onClearSelection: () => {
+        setSelectedId(null)
+        setLockedId(null)
+      },
+      onShowShortcuts: () => {
+        setShortcutHint(KEYBOARD_SHORTCUTS_TEXT)
+        window.setTimeout(() => setShortcutHint(null), 5000)
+      },
+    }),
+    [],
+  )
+  useKeyboardShortcuts(keyboardHandlers, layers)
+
+  const handleHorizonMaskChange = (mask: HorizonMask) => {
+    setHorizonMask(mask)
+    if (observer) saveHorizonMask(observer, mask)
+  }
+
+  const handleExportPng = async () => {
+    const el = domeSvgRef.current
+    if (!el) return
+    try {
+      await exportDomePng(el)
+    } catch {
+      // ignore
+    }
+  }
+
   return (
     <div
       className={`app-root relative h-dvh w-full overflow-hidden ${
@@ -239,9 +384,15 @@ export default function App() {
       }`}
     >
       <CoffeeWidget suppressed={nightVision || (inspectorTarget != null && !hudHidden)} />
+      {shortcutHint ? (
+        <p className="pointer-events-none absolute left-1/2 top-2 z-30 -translate-x-1/2 rounded-sm bg-black/70 px-3 py-1 font-mono text-[9px] text-dark-on-surface">
+          {shortcutHint}
+        </p>
+      ) : null}
       <CommandBar
         place={place}
         coords={coords}
+        observer={observer}
         live={live}
         hudHidden={hudHidden}
         layers={layers}
@@ -255,20 +406,13 @@ export default function App() {
         simTime={simTime}
         scrubWindowStartMs={scrubWindow.startMs}
         scrubWindowEndMs={scrubWindow.endMs}
+        horizonMask={horizonMask}
+        onHorizonMaskChange={handleHorizonMaskChange}
         onApplySimTime={applySimTime}
         onResumeLive={resumeLive}
         domeZoom={domeZoom}
         onDomeZoomChange={setDomeZoom}
-        onLiveToggle={() =>
-          setLive((v) => {
-            if (v) {
-              const now = Date.now()
-              setPausedAt(new Date(now))
-              setScrubWindow(defaultScrubWindow(now))
-            }
-            return !v
-          })
-        }
+        onLiveToggle={onLiveToggle}
         onHudToggle={() => setHudHidden((v) => !v)}
         nightVision={nightVision}
         onNightVisionToggle={() => setNightVision((v) => !v)}
@@ -283,6 +427,7 @@ export default function App() {
         onSearch={searchPlace}
         onManualCoords={setManual}
         onResumeDeviceLocation={resumeDeviceLocation}
+        onExportPng={() => void handleExportPng()}
       />
 
       <div
@@ -291,25 +436,31 @@ export default function App() {
         }`}
       >
         <SkyDome
-        layers={layers}
-        stars={stars}
-        planets={planets}
-        satellites={visibleSatellites}
-        aircraft={aircraft}
-        constellations={constellations}
-        selectedId={effectiveSelected}
-        aircraftFocusId={selectedId ?? lockedId}
-        project={project}
-        sunAlt={sunAlt}
-        viewMode={viewMode}
-        headingDeg={headingDeg}
-        zoom={domeZoom}
-        onZoomChange={setDomeZoom}
-        onSelect={(id) => setSelectedId(id)}
-        onHeadingDrag={(delta) => setManualHeading((h) => (h + delta + 360) % 360)}
-        onMotionGesture={() => {
-          if (needsPermission && !permissionGranted) void requestPermission()
-        }}
+          layers={layers}
+          stars={stars}
+          planets={planets}
+          satellites={visibleSatellites}
+          aircraft={aircraft}
+          aircraftTrail={aircraftTrail}
+          meteors={meteors}
+          comets={comets}
+          milkyWayPolyline={milkyWayPolyline}
+          horizonObstruction={horizonObstruction}
+          constellations={constellations}
+          selectedId={effectiveSelected}
+          aircraftFocusId={selectedId ?? lockedId}
+          project={project}
+          sunAlt={sunAlt}
+          viewMode={viewMode}
+          headingDeg={headingDeg}
+          zoom={domeZoom}
+          svgRef={domeSvgRef}
+          onZoomChange={setDomeZoom}
+          onSelect={(id) => setSelectedId(id)}
+          onHeadingDrag={(delta) => setManualHeading((h) => (h + delta + 360) % 360)}
+          onMotionGesture={() => {
+            if (needsPermission && !permissionGranted) void requestPermission()
+          }}
         />
       </div>
 
@@ -322,7 +473,9 @@ export default function App() {
           hidden={hudHidden}
           compact={inspectorTarget != null}
           summary={summary}
-          issPassLine={issPassLine}
+          issPassLine={issPass?.line ?? null}
+          onIssPassClick={issPass ? jumpToIssPass : undefined}
+          meteorPeakLine={meteorPeakLine ?? undefined}
           catalogAge={catalogAge}
           catalogStale={catalogStale}
           conditionsLine={conditionsLine ?? undefined}

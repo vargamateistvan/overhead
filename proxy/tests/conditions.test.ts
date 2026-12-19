@@ -12,6 +12,12 @@ describe('parseOpenMeteoConditions', () => {
       visibilityM: 12000,
       isDay: false,
       fetchedAt: '2026-01-01T00:00:00.000Z',
+      relativeHumidityPct: null,
+      dewpointC: null,
+      windSpeedMs: null,
+      cloudLowPct: null,
+      cloudMidPct: null,
+      cloudHighPct: null,
     })
   })
 })

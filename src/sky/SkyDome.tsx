@@ -1,4 +1,5 @@
-import { useMemo } from 'react'
+import { useMemo, type RefObject } from 'react'
+import type { AircraftSample } from '../data/aircraftTrails'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import type { AircraftState, SkyTarget } from '../types'
 import type { AppLayers, ViewMode } from '../types'
@@ -35,7 +36,13 @@ type Props = {
   planets: SkyTarget[]
   satellites: SkyTarget[]
   aircraft: AircraftState[]
+  aircraftTrail?: AircraftSample[]
+  meteors?: SkyTarget[]
+  comets?: SkyTarget[]
+  milkyWayPolyline?: { az: number; el: number }[]
+  horizonObstruction?: { az: number; el: number }[]
   constellations: ConstSegment[]
+  svgRef?: RefObject<SVGSVGElement | null>
   selectedId: string | null
   /** Clicked or locked aircraft — always show dome labels for this target. */
   aircraftFocusId: string | null
@@ -56,10 +63,16 @@ export function SkyDome({
   planets,
   satellites,
   aircraft,
+  aircraftTrail = [],
+  meteors = [],
+  comets = [],
+  milkyWayPolyline = [],
+  horizonObstruction = [],
   constellations,
   selectedId,
   aircraftFocusId,
   project,
+  svgRef,
   sunAlt,
   viewMode,
   headingDeg,
@@ -97,6 +110,41 @@ export function SkyDome({
     [satellites, project, selectedId],
   )
 
+  const milkyWayPts = useMemo(() => {
+    if (!layers.milkyWay || milkyWayPolyline.length < 2) return ''
+    return milkyWayPolyline
+      .map((p) => project(p.az, p.el))
+      .filter((p) => p.visible)
+      .map((p) => `${p.x},${p.y}`)
+      .join(' ')
+  }, [layers.milkyWay, milkyWayPolyline, project])
+
+  const obstructionPath = useMemo(() => {
+    if (horizonObstruction.length < 2) return null
+    const inner: string[] = []
+    const outer: string[] = []
+    for (const pt of horizonObstruction) {
+      const pi = project(pt.az % 360, pt.el)
+      if (pi.visible) inner.push(`${pi.x},${pi.y}`)
+    }
+    for (let i = horizonObstruction.length - 1; i >= 0; i--) {
+      const pt = horizonObstruction[i]
+      const po = project(pt.az % 360, 0)
+      if (po.visible) outer.push(`${po.x},${po.y}`)
+    }
+    if (inner.length < 2 || outer.length < 2) return null
+    return `${inner.join(' ')} ${outer.join(' ')}`
+  }, [horizonObstruction, project])
+
+  const trailLine = useMemo(() => {
+    if (aircraftTrail.length < 2) return ''
+    return aircraftTrail
+      .map((s) => project(s.azimuthDeg, s.elevationDeg))
+      .filter((p) => p.visible)
+      .map((p) => `${p.x},${p.y}`)
+      .join(' ')
+  }, [aircraftTrail, project])
+
   const devicePixelRatio =
     typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1
   const svgOversample = domeSvgOversampleScale(zoom, devicePixelRatio)
@@ -121,6 +169,7 @@ export function SkyDome({
         style={{ transform }}
       >
         <svg
+          ref={svgRef}
           viewBox="-470 -470 940 940"
           width={svgRasterPx}
           height={svgRasterPx}
@@ -191,6 +240,28 @@ export function SkyDome({
             />
             <line x1={0} y1={0} x2={0} y2={-HORIZON_R} stroke={DOME_ACCENT} strokeWidth={1} opacity={0.26} />
           </g>
+
+          {obstructionPath ? (
+            <polygon
+              points={obstructionPath}
+              fill="#02040a"
+              fillOpacity={0.72}
+              stroke="none"
+              pointerEvents="none"
+            />
+          ) : null}
+
+          {milkyWayPts ? (
+            <polyline
+              points={milkyWayPts}
+              fill="none"
+              stroke="#7c8aad"
+              strokeWidth={10}
+              strokeLinecap="round"
+              opacity={0.09}
+              pointerEvents="none"
+            />
+          ) : null}
 
           {layers.constellations ? (
             <g id="layer-constellations" stroke="#3D4A5C" strokeWidth={1.1} fill="none" strokeLinecap="round">
@@ -273,7 +344,7 @@ export function SkyDome({
                         y={pos.y + 14}
                         fill="#94A3B8"
                         fontSize={10}
-                        fontFamily="JetBrains Mono"
+                        fontFamily="IBM Plex Mono"
                       >
                         {p.phaseLabel}
                       </text>
@@ -283,7 +354,7 @@ export function SkyDome({
                         y={pos.y + 14}
                         fill="#64748B"
                         fontSize={10}
-                        fontFamily="JetBrains Mono"
+                        fontFamily="IBM Plex Mono"
                       >
                         {p.badge}
                       </text>
@@ -335,7 +406,7 @@ export function SkyDome({
                       fill={DOME_ACCENT_SOFT}
                       fillOpacity={isPrimary ? 1 : 0.75}
                       fontSize={labelSize}
-                      fontFamily="JetBrains Mono"
+                      fontFamily="IBM Plex Mono"
                       fontWeight={labelWeight}
                     >
                       {label}
@@ -347,7 +418,7 @@ export function SkyDome({
                         fill="#64748B"
                         fillOpacity={0.9}
                         fontSize={4.5}
-                        fontFamily="JetBrains Mono"
+                        fontFamily="IBM Plex Mono"
                       >
                         {s.badge}
                       </text>
@@ -358,8 +429,56 @@ export function SkyDome({
             </g>
           ) : null}
 
+          {layers.meteors ? (
+            <g id="layer-meteors">
+              {meteors.map((m) => {
+                const pos = project(m.azimuthDeg, m.elevationDeg)
+                if (!pos.visible) return null
+                return (
+                  <g key={m.id} className="sky-target" tabIndex={0} onClick={() => pickTarget(m.id)}>
+                    <circle cx={pos.x} cy={pos.y} r={5} fill="none" stroke="#a78bfa" strokeWidth={1} />
+                    <line x1={pos.x} y1={pos.y} x2={pos.x + 8} y2={pos.y - 6} stroke="#a78bfa" strokeWidth={1} />
+                    <text x={pos.x + 10} y={pos.y + 2} fill="#c4b5fd" fontSize={9}>
+                      {m.label}
+                    </text>
+                  </g>
+                )
+              })}
+            </g>
+          ) : null}
+
+          {layers.comets ? (
+            <g id="layer-comets">
+              {comets.map((c) => {
+                const pos = project(c.azimuthDeg, c.elevationDeg)
+                if (!pos.visible) return null
+                const selected = selectedId === c.id
+                return (
+                  <g key={c.id} className="sky-target" tabIndex={0} onClick={() => pickTarget(c.id)}>
+                    <circle cx={pos.x} cy={pos.y} r={selected ? 4 : 3} fill="#93c5fd" opacity={0.9} />
+                    <text x={pos.x + 8} y={pos.y + 2} fill="#dbeafe" fontSize={10}>
+                      {c.label}
+                    </text>
+                  </g>
+                )
+              })}
+            </g>
+          ) : null}
+
           {layers.aircraft ? (
             <g id="layer-aircraft">
+              {trailLine ? (
+                <polyline
+                  points={trailLine}
+                  fill="none"
+                  stroke="#34D399"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  opacity={0.55}
+                  pointerEvents="none"
+                />
+              ) : null}
               {aircraft.map((ac) => {
                 const pos = project(ac.azimuthDeg, ac.elevationDeg)
                 if (!pos.visible) return null
@@ -415,7 +534,7 @@ export function SkyDome({
                       y={labels.line1.y}
                       textAnchor={labels.textAnchor}
                       fill={focused || selected ? color : '#F1F5F9'}
-                      fontFamily="JetBrains Mono"
+                      fontFamily="IBM Plex Mono"
                       fontSize={11}
                       fontWeight={600}
                     >
@@ -426,7 +545,7 @@ export function SkyDome({
                       y={labels.line2.y}
                       textAnchor={labels.textAnchor}
                       fill="#CBD5E1"
-                      fontFamily="JetBrains Mono"
+                      fontFamily="IBM Plex Mono"
                       fontSize={10}
                     >
                       {aircraftSubtitle(ac)} · {ac.altFt.toLocaleString()} ft

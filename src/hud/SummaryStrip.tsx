@@ -1,19 +1,22 @@
 type Props = {
   summary: string
   issPassLine: string | null
+  onIssPassClick?: () => void
+  meteorPeakLine?: string
   catalogAge: string | null
   catalogStale?: boolean
   conditionsLine?: string
   spaceWeatherLine?: string
   aircraftStatus?: string
   hidden: boolean
-  /** Hide noisy footer context while a target inspector is open. */
   compact?: boolean
 }
 
 export function SummaryStrip({
   summary,
   issPassLine,
+  onIssPassClick,
+  meteorPeakLine,
   catalogAge,
   catalogStale,
   conditionsLine,
@@ -23,7 +26,7 @@ export function SummaryStrip({
   compact = false,
 }: Props) {
   if (hidden) return null
-  if (compact && !issPassLine) return null
+  if (compact && !issPassLine && !meteorPeakLine) return null
 
   return (
     <div className="pointer-events-auto hud-station me-auto min-w-0 max-w-md flex-1 px-2 py-1.5 flex flex-col gap-0.5 sm:flex-none sm:w-auto">
@@ -38,7 +41,22 @@ export function SummaryStrip({
         </div>
       ) : null}
       {issPassLine ? (
-        <p className="font-mono text-[10px] leading-tight text-dark-primary tabular-nums">{issPassLine}</p>
+        onIssPassClick ? (
+          <button
+            type="button"
+            className="text-left font-mono text-[10px] leading-tight text-dark-primary tabular-nums hover:underline"
+            onClick={onIssPassClick}
+          >
+            {issPassLine}
+          </button>
+        ) : (
+          <p className="font-mono text-[10px] leading-tight text-dark-primary tabular-nums">{issPassLine}</p>
+        )
+      ) : null}
+      {!compact && meteorPeakLine ? (
+        <p className="font-mono text-[10px] leading-tight text-dark-secondary tabular-nums">
+          {meteorPeakLine}
+        </p>
       ) : null}
       {!compact && conditionsLine ? (
         <p className="font-mono text-[10px] leading-tight text-dark-on-surface-variant">{conditionsLine}</p>

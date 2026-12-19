@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+/* Text fonts: run `node scripts/download-fonts.mjs` then use @font-face in assets/fonts.css */
+@import './assets/fonts.css';
 
 @theme {
   --color-dark-surface-container-lowest: #05070c;
@@ -19,11 +21,11 @@
   --color-dark-outline: #4b5a6e;
   --color-dark-outline-variant: #1e293b;
 
-  --font-headline: 'Space Grotesk', sans-serif;
-  --font-title: 'Space Grotesk', sans-serif;
-  --font-body: 'Plus Jakarta Sans', sans-serif;
-  --font-label: 'Plus Jakarta Sans', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-headline: 'Sora', system-ui, sans-serif;
+  --font-title: 'Sora', system-ui, sans-serif;
+  --font-body: 'Outfit', system-ui, sans-serif;
+  --font-label: 'Outfit', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
   --spacing-gutter-xs: 4px;
   --spacing-gutter-sm: 8px;
@@ -42,6 +44,11 @@
   }
   body {
     @apply bg-dark-surface-container-lowest text-dark-on-surface font-body m-0 min-h-dvh overflow-hidden;
+  }
+
+  .font-headline,
+  .font-title {
+    letter-spacing: 0.02em;
   }
 
   html.night-vision {
@@ -235,7 +242,41 @@
   }
 
   .hud-time-range {
-    @apply w-full h-2 cursor-pointer appearance-none rounded-full bg-white/[0.08];
+    @apply w-full h-2 cursor-pointer appearance-none rounded-full bg-transparent;
+  }
+
+  .twilight-band-day {
+    background: rgb(251 191 36 / 0.38);
+  }
+  .twilight-band-civil {
+    background: rgb(245 158 11 / 0.28);
+  }
+  .twilight-band-nautical {
+    background: rgb(99 102 241 / 0.22);
+  }
+  .twilight-band-astro {
+    background: rgb(59 130 246 / 0.18);
+  }
+  .twilight-band-night {
+    background: rgb(15 23 42 / 0.55);
+  }
+
+  .twilight-tick {
+    @apply absolute z-20 h-3 w-px -translate-x-1/2 rounded-full opacity-90;
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .twilight-tick-sun {
+    @apply w-0.5 bg-amber-300;
+  }
+  .twilight-tick-civil {
+    @apply bg-amber-500/80;
+  }
+  .twilight-tick-nautical {
+    @apply bg-indigo-400/80;
+  }
+  .twilight-tick-astro {
+    @apply bg-sky-400/70;
   }
 
   .hud-time-range:disabled {
@@ -279,13 +320,17 @@
   }
 
   .hud-layer-chip {
-    @apply inline-flex items-center gap-1 rounded-sm bg-white/[0.04] px-2 py-1 font-label text-[10px] leading-tight text-dark-on-surface-variant transition-colors;
+    @apply inline-flex shrink-0 items-center gap-0.5 rounded-sm bg-white/[0.04] px-1.5 py-0.5 font-label text-[9px] leading-none text-dark-on-surface-variant transition-colors;
     @apply hover:bg-white/[0.08] hover:text-dark-on-surface;
-    @apply max-sm:px-1.5 max-sm:py-1 max-sm:gap-0;
+  }
+
+  .hud-layer-chip .material-symbols-outlined {
+    @apply text-[12px] leading-none;
   }
 
   .hud-layer-rail-scroll {
-    @apply flex flex-nowrap items-center gap-1 overflow-x-auto overscroll-x-contain sm:flex-wrap sm:overflow-visible;
+    @apply flex flex-nowrap items-center justify-end gap-0.5 overflow-x-auto overscroll-x-contain;
+    scrollbar-width: thin;
   }
 
   .hud-layer-chip-sky {
@@ -304,7 +349,9 @@
   }
 
   .hud-layer-rail-dock {
-    @apply max-sm:fixed max-sm:inset-x-2 max-sm:bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] max-sm:z-30;
+    @apply ml-auto w-max max-w-full;
+    @apply max-sm:fixed max-sm:bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] max-sm:right-2 max-sm:left-auto max-sm:z-30;
+    @apply lg:shrink-0;
   }
 
   .hud-footer {

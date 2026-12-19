@@ -22,7 +22,12 @@ export function Inspector({
   const mergedDetails = [...(target.details ?? []), ...(extraDetails ?? [])]
   const isAircraft = target.kind === 'aircraft'
   const isCelestial =
-    target.kind === 'planet' || target.kind === 'moon' || target.kind === 'sun' || target.kind === 'star'
+    target.kind === 'planet' ||
+    target.kind === 'moon' ||
+    target.kind === 'sun' ||
+    target.kind === 'star' ||
+    target.kind === 'meteor' ||
+    target.kind === 'comet'
   const titleClass = isAircraft
     ? 'font-mono text-[11px] leading-tight font-semibold text-dark-secondary tabular-nums'
     : 'font-mono text-[11px] leading-tight font-semibold text-dark-primary tabular-nums'

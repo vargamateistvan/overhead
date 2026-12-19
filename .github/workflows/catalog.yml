@@ -27,6 +27,7 @@ jobs:
         run: |
           node scripts/fetch-catalog-groups.mjs
           node scripts/merge-catalog.mjs
+          node scripts/fetch-comets.mjs
 
       - name: Commit and push catalog updates
         env:

@@ -16,7 +16,7 @@ export function useSatellites(
   targets: SkyTarget[]
   catalogMeta: CatalogMeta | null
   catalogStale: boolean
-  issPassLine: string | null
+  issPass: { line: string; peakTimeMs: number } | null
 } {
   const workerRef = useRef<Worker | null>(null)
   const observerRef = useRef(observer)
@@ -24,7 +24,7 @@ export function useSatellites(
   const catalogReadyRef = useRef(false)
   const [targets, setTargets] = useState<SkyTarget[]>([])
   const [catalogMeta, setCatalogMeta] = useState<CatalogMeta | null>(null)
-  const [issPassLine, setIssPassLine] = useState<string | null>(null)
+  const [issPass, setIssPass] = useState<{ line: string; peakTimeMs: number } | null>(null)
   const tickMs = live ? Date.now() : simTime.getTime()
   observerRef.current = observer
   tickMsRef.current = tickMs
@@ -114,10 +114,11 @@ export function useSatellites(
       if (msg.type === 'issPass' && 'peakTimeMs' in msg) {
         const t = new Date(msg.peakTimeMs)
         const timeStr = t.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
-        setIssPassLine(`Next bright pass: ISS · ${timeStr} · Max ${msg.peakElDeg.toFixed(0)}°`)
+        const line = `Next bright pass: ISS · ${timeStr} · Max ${msg.peakElDeg.toFixed(0)}°`
+        setIssPass({ line, peakTimeMs: msg.peakTimeMs })
       }
       if (msg.type === 'issPass' && 'none' in msg && catalogReadyRef.current) {
-        setIssPassLine(null)
+        setIssPass(null)
       }
     }
 
@@ -147,5 +148,5 @@ export function useSatellites(
       ? isCatalogStale(catalogMeta.fetchedAt)
       : true)
 
-  return { targets, catalogMeta, catalogStale, issPassLine }
+  return { targets, catalogMeta, catalogStale, issPass }
 }

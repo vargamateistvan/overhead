@@ -1,11 +1,14 @@
 import { useState } from 'react'
-import type { AppLayers, PlaceInfo, SatelliteTierFilter, ViewMode } from '../types'
+import type { AppLayers, Observer, PlaceInfo, SatelliteTierFilter, ViewMode } from '../types'
+import type { HorizonMask } from '../data/horizonMask'
+import { HorizonMaskEditor } from './HorizonMaskEditor'
 import { DomeZoomControl } from './DomeZoomControl'
 import { TimeScrubber } from './TimeScrubber'
 
 type Props = {
   place: PlaceInfo
   coords: string
+  observer: Observer | null
   live: boolean
   hudHidden: boolean
   nightVision: boolean
@@ -38,12 +41,16 @@ type Props = {
   onSearch: (q: string) => Promise<boolean>
   onManualCoords: (lat: number, lon: number) => void
   onResumeDeviceLocation: () => void
+  horizonMask: HorizonMask
+  onHorizonMaskChange: (mask: HorizonMask) => void
+  onExportPng: () => void
 }
 
 export function CommandBar(props: Props) {
   const {
     place,
     coords,
+    observer,
     live,
     hudHidden,
     nightVision,
@@ -76,6 +83,9 @@ export function CommandBar(props: Props) {
     onSearch,
     onManualCoords,
     onResumeDeviceLocation,
+    horizonMask,
+    onHorizonMaskChange,
+    onExportPng,
   } = props
 
   const [changeLocationOpen, setChangeLocationOpen] = useState(false)
@@ -91,8 +101,8 @@ export function CommandBar(props: Props) {
         : 'Manual'
 
   return (
-    <header className="hud-shell lg:flex-row lg:items-start lg:justify-between lg:gap-2">
-      <article className="pointer-events-auto hud-station hud-station-observer">
+    <header className="hud-shell lg:flex-row lg:items-start lg:justify-end lg:gap-2">
+      <article className="pointer-events-auto hud-station hud-station-observer lg:mr-auto">
         <div className="flex flex-col gap-1.5 p-2 sm:gap-2 sm:p-2.5">
           <div className="flex flex-col gap-1.5 min-w-0 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
             <div className="hidden items-center gap-2 min-w-0 sm:flex">
@@ -177,6 +187,18 @@ export function CommandBar(props: Props) {
                   {hudHidden ? 'fullscreen_exit' : 'fullscreen'}
                 </span>
               </button>
+              <span className="hud-toolbar-divider" aria-hidden="true" />
+              <button
+                type="button"
+                aria-label="Export sky dome as PNG"
+                title="Export PNG"
+                onClick={onExportPng}
+                className="hud-toolbar-btn hud-toolbar-btn-icon"
+              >
+                <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
+                  download
+                </span>
+              </button>
             </div>
           </div>
 
@@ -253,6 +275,7 @@ export function CommandBar(props: Props) {
               <TimeScrubber
                 live={live}
                 simTime={simTime}
+                observer={observer}
                 windowStartMs={scrubWindowStartMs}
                 windowEndMs={scrubWindowEndMs}
                 onSimTime={onApplySimTime}
@@ -267,6 +290,8 @@ export function CommandBar(props: Props) {
               canUseDeviceLocation={usingDeviceLocation || locationPinned}
               usingDeviceLocation={usingDeviceLocation}
               locationError={locationError}
+              horizonMask={horizonMask}
+              onHorizonMaskChange={onHorizonMaskChange}
               onSearch={onSearch}
               onManualCoords={onManualCoords}
               onResumeDeviceLocation={() => {
@@ -282,12 +307,13 @@ export function CommandBar(props: Props) {
       {!hudHidden ? (
         <nav
           aria-label="Sky layers"
-          className="pointer-events-auto hud-layer-rail hud-layer-rail-dock lg:w-auto lg:max-w-[min(100%,42rem)]"
+          className="pointer-events-auto hud-layer-rail hud-layer-rail-dock lg:w-auto"
         >
-          <div className="hud-layer-rail-scroll gap-1.5 p-1.5 sm:p-2.5">
+          <div className="hud-layer-rail-scroll p-1 sm:p-1.5">
             <LayerChip
               layer="aircraft"
               label="Aircraft"
+              shortLabel="Ac"
               icon="flight"
               active={layers.aircraft}
               variant="aircraft"
@@ -296,6 +322,7 @@ export function CommandBar(props: Props) {
             <LayerChip
               layer="stars"
               label="Stars"
+              shortLabel="Stars"
               icon="star"
               active={layers.stars}
               onClick={() => onLayerToggle('stars')}
@@ -303,6 +330,7 @@ export function CommandBar(props: Props) {
             <LayerChip
               layer="constellations"
               label="Constellations"
+              shortLabel="Const"
               icon="polyline"
               active={layers.constellations}
               onClick={() => onLayerToggle('constellations')}
@@ -310,6 +338,7 @@ export function CommandBar(props: Props) {
             <LayerChip
               layer="planets"
               label="Planets"
+              shortLabel="Planets"
               icon="public"
               active={layers.planets}
               onClick={() => onLayerToggle('planets')}
@@ -317,11 +346,35 @@ export function CommandBar(props: Props) {
             <LayerChip
               layer="satellites"
               label={satelliteLayerLabel(satellitesOn, satelliteFilter)}
-              labelCompact={satelliteLayerLabelCompact(satellitesOn, satelliteFilter)}
+              shortLabel={satelliteLayerLabelCompact(satellitesOn, satelliteFilter)}
               icon="satellite_alt"
               active={satellitesOn}
               ariaLabel={satelliteLayerAria(satellitesOn, satelliteFilter)}
               onClick={onSatelliteCycle}
+            />
+            <LayerChip
+              layer="milkyWay"
+              label="Milky Way"
+              shortLabel="MW"
+              icon="blur_on"
+              active={layers.milkyWay}
+              onClick={() => onLayerToggle('milkyWay')}
+            />
+            <LayerChip
+              layer="meteors"
+              label="Meteor showers"
+              shortLabel="Meteors"
+              icon="flare"
+              active={layers.meteors}
+              onClick={() => onLayerToggle('meteors')}
+            />
+            <LayerChip
+              layer="comets"
+              label="Comets"
+              shortLabel="Comets"
+              icon="auto_awesome"
+              active={layers.comets}
+              onClick={() => onLayerToggle('comets')}
             />
           </div>
         </nav>
@@ -363,7 +416,7 @@ function LocationSourceIcon({
   )
 }
 
-type LocationTab = 'search' | 'coords' | 'device'
+type LocationTab = 'search' | 'coords' | 'device' | 'horizon'
 
 function LocationForm({
   required,
@@ -373,12 +426,16 @@ function LocationForm({
   onSearch,
   onManualCoords,
   onResumeDeviceLocation,
+  horizonMask,
+  onHorizonMaskChange,
   onClose,
 }: {
   required: boolean
   canUseDeviceLocation: boolean
   usingDeviceLocation: boolean
   locationError: string | null
+  horizonMask: HorizonMask
+  onHorizonMaskChange: (mask: HorizonMask) => void
   onSearch: (q: string) => Promise<boolean>
   onManualCoords: (lat: number, lon: number) => void
   onResumeDeviceLocation: () => void
@@ -448,6 +505,15 @@ function LocationForm({
             GPS
           </button>
         ) : null}
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'horizon'}
+          className={`hud-segment ${tab === 'horizon' ? 'hud-segment-active' : ''}`}
+          onClick={() => setTab('horizon')}
+        >
+          Horizon
+        </button>
       </div>
 
       {tab === 'search' ? (
@@ -539,6 +605,10 @@ function LocationForm({
           </button>
         </div>
       ) : null}
+
+      {tab === 'horizon' ? (
+        <HorizonMaskEditor mask={horizonMask} onChange={onHorizonMaskChange} />
+      ) : null}
     </section>
   )
 }
@@ -552,9 +622,9 @@ function satelliteLayerLabel(on: boolean, tier: SatelliteTierFilter): string {
 
 function satelliteLayerLabelCompact(on: boolean, tier: SatelliteTierFilter): string {
   if (!on) return 'Sats'
-  if (tier === 'primary') return 'Sats · Bright'
-  if (tier === 'minor') return 'Sats · Small'
-  return 'Sats · All'
+  if (tier === 'primary') return 'Sats+'
+  if (tier === 'minor') return 'Sats−'
+  return 'Sats*'
 }
 
 function satelliteLayerAria(on: boolean, tier: SatelliteTierFilter): string {
@@ -565,7 +635,7 @@ function satelliteLayerAria(on: boolean, tier: SatelliteTierFilter): string {
 
 function LayerChip({
   label,
-  labelCompact,
+  shortLabel,
   icon,
   active,
   variant,
@@ -574,7 +644,7 @@ function LayerChip({
 }: {
   layer: string
   label: string
-  labelCompact?: string
+  shortLabel: string
   icon: string
   active: boolean
   variant?: 'aircraft'
@@ -589,22 +659,14 @@ function LayerChip({
       type="button"
       aria-pressed={active}
       aria-label={ariaLabel ?? label}
+      title={label}
       onClick={onClick}
       className={`hud-layer-chip ${active ? activeClass : ''}`}
     >
-      <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
+      <span className="material-symbols-outlined" aria-hidden="true">
         {icon}
       </span>
-      <span className="sr-only sm:not-sr-only sm:inline">
-        {labelCompact ? (
-          <>
-            <span className="sm:hidden">{labelCompact}</span>
-            <span className="hidden sm:inline">{label}</span>
-          </>
-        ) : (
-          label
-        )}
-      </span>
+      <span>{shortLabel}</span>
     </button>
   )
 }

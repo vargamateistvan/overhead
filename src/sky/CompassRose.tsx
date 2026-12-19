@@ -56,7 +56,7 @@ export function CompassRose({ headingDeg }: Props) {
   )
 
   return (
-    <g id="compass-rose" aria-hidden="true" pointerEvents="none" fontFamily="JetBrains Mono">
+    <g id="compass-rose" aria-hidden="true" pointerEvents="none" fontFamily="IBM Plex Mono">
       {intermediate.map((t) => (
         <text
           key={t.azimuthDeg}

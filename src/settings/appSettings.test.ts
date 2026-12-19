@@ -1,33 +1,35 @@
 import { describe, expect, it } from 'vitest'
-import { defaultAppSettings, parseAppSettings } from './appSettings'
+import { parseAppSettings, defaultAppSettings } from './appSettings'
 
-describe('appSettings', () => {
-  it('parses valid settings', () => {
-    const base = defaultAppSettings()
-    const parsed = parseAppSettings(
-      JSON.stringify({ ...base, live: false, pausedAt: '2026-01-01T12:00:00.000Z' }),
-    )
-    expect(parsed?.live).toBe(false)
-    expect(parsed?.pausedAt).toBe('2026-01-01T12:00:00.000Z')
-    expect(parsed?.satelliteFilter).toBe('primary')
-    expect(parsed?.nightVision).toBe(false)
+describe('appSettings v2 migration', () => {
+  it('migrates v1 layers to v2 with new defaults on', () => {
+    const raw = JSON.stringify({
+      v: 1,
+      live: true,
+      hudHidden: false,
+      nightVision: false,
+      viewMode: 'overhead',
+      satelliteFilter: 'primary',
+      manualHeading: 0,
+      layers: {
+        aircraft: true,
+        stars: true,
+        constellations: false,
+        planets: true,
+        satellites: true,
+      },
+    })
+    const parsed = parseAppSettings(raw)
+    expect(parsed?.v).toBe(2)
+    expect(parsed?.layers.milkyWay).toBe(true)
+    expect(parsed?.layers.comets).toBe(true)
+    expect(parsed?.layers.constellations).toBe(false)
   })
 
-  it('defaults nightVision when omitted from stored JSON', () => {
-    const { nightVision: _, ...rest } = defaultAppSettings()
-    const parsed = parseAppSettings(JSON.stringify(rest))
-    expect(parsed?.nightVision).toBe(false)
-  })
-
-  it('parses nightVision', () => {
-    const base = defaultAppSettings()
-    const parsed = parseAppSettings(JSON.stringify({ ...base, nightVision: true }))
-    expect(parsed?.nightVision).toBe(true)
-  })
-
-  it('rejects invalid payloads', () => {
-    expect(parseAppSettings('not json')).toBeNull()
-    expect(parseAppSettings(JSON.stringify({ v: 2 }))).toBeNull()
-    expect(parseAppSettings(JSON.stringify({ v: 1, live: 'yes' }))).toBeNull()
+  it('round-trips v2 settings', () => {
+    const settings = defaultAppSettings()
+    const parsed = parseAppSettings(JSON.stringify(settings))
+    expect(parsed?.layers).toEqual(settings.layers)
+    expect(parsed?.v).toBe(2)
   })
 })

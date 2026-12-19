@@ -1,6 +1,22 @@
-export type SkyKind = 'aircraft' | 'star' | 'planet' | 'satellite' | 'sun' | 'moon'
+export type SkyKind =
+  | 'aircraft'
+  | 'star'
+  | 'planet'
+  | 'satellite'
+  | 'sun'
+  | 'moon'
+  | 'meteor'
+  | 'comet'
 
-export type LayerKey = 'aircraft' | 'stars' | 'constellations' | 'planets' | 'satellites'
+export type LayerKey =
+  | 'aircraft'
+  | 'stars'
+  | 'constellations'
+  | 'planets'
+  | 'satellites'
+  | 'milkyWay'
+  | 'meteors'
+  | 'comets'
 
 /** Which satellite tiers to draw when the satellites layer is on. */
 export type SatelliteTierFilter = 'all' | 'primary' | 'minor'
@@ -73,4 +89,7 @@ export interface AppLayers {
   constellations: boolean
   planets: boolean
   satellites: boolean
+  milkyWay: boolean
+  meteors: boolean
+  comets: boolean
 }

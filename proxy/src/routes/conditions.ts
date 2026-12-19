@@ -9,6 +9,12 @@ export type ConditionsPayload = {
   visibilityM: number | null
   isDay: boolean
   fetchedAt: string
+  relativeHumidityPct?: number | null
+  dewpointC?: number | null
+  windSpeedMs?: number | null
+  cloudLowPct?: number | null
+  cloudMidPct?: number | null
+  cloudHighPct?: number | null
 }
 
 export function conditionsCacheKey(lat: number, lon: number): string {
@@ -19,7 +25,10 @@ export function openMeteoUrl(lat: number, lon: number): string {
   const url = new URL('https://api.open-meteo.com/v1/forecast')
   url.searchParams.set('latitude', String(lat))
   url.searchParams.set('longitude', String(lon))
-  url.searchParams.set('current', 'cloud_cover,visibility,is_day')
+  url.searchParams.set(
+    'current',
+    'cloud_cover,visibility,is_day,relative_humidity_2m,dew_point_2m,wind_speed_10m,cloud_cover_low,cloud_cover_mid,cloud_cover_high',
+  )
   url.searchParams.set('timezone', 'auto')
   return url.toString()
 }
@@ -33,11 +42,21 @@ export function parseOpenMeteoConditions(data: unknown, fetchedAt: string): Cond
   const visibility =
     current.visibility == null ? null : Number(current.visibility)
   if (!Number.isFinite(cloud)) return null
+  const num = (k: string) => {
+    const v = Number(current[k])
+    return Number.isFinite(v) ? v : null
+  }
   return {
     cloudCoverPct: Math.min(100, Math.max(0, cloud)),
     visibilityM: visibility != null && Number.isFinite(visibility) ? visibility : null,
     isDay: isDayRaw === 1 || isDayRaw === true,
     fetchedAt,
+    relativeHumidityPct: num('relative_humidity_2m'),
+    dewpointC: num('dew_point_2m'),
+    windSpeedMs: num('wind_speed_10m'),
+    cloudLowPct: num('cloud_cover_low'),
+    cloudMidPct: num('cloud_cover_mid'),
+    cloudHighPct: num('cloud_cover_high'),
   }
 }
 

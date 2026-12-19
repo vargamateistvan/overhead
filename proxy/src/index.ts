@@ -3,6 +3,7 @@ import { handleAircraft } from './routes/aircraftRoute'
 import { handleConditions } from './routes/conditions'
 import { handleSpaceWeather } from './routes/spaceWeather'
 import { handleStarInfo } from './routes/starInfo'
+import { handleSkyBrightness } from './routes/skyBrightness'
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -29,6 +30,8 @@ export default {
         return handleSpaceWeather(cors)
       case '/star-info':
         return handleStarInfo(url, cors)
+      case '/sky-brightness':
+        return handleSkyBrightness(url, cors)
       default:
         return new Response('Not found', { status: 404, headers: cors })
     }

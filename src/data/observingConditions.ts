@@ -3,6 +3,12 @@ export type ObservingConditions = {
   visibilityM: number | null
   isDay: boolean
   fetchedAt: string
+  relativeHumidityPct?: number | null
+  dewpointC?: number | null
+  windSpeedMs?: number | null
+  cloudLowPct?: number | null
+  cloudMidPct?: number | null
+  cloudHighPct?: number | null
 }
 
 export function formatConditionsLine(conditions: ObservingConditions | null): string | null {

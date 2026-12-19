@@ -8,6 +8,7 @@ Cloudflare Worker with CORS for the static [Overhead](https://github.com/) app. 
 | `GET /conditions?lat=&lon=` | Open-Meteo forecast | ~30m |
 | `GET /space-weather` | NOAA SWPC planetary K-index | ~30m |
 | `GET /star-info?hip=` | SIMBAD `sim-id` JSON | ~24h |
+| `GET /sky-brightness?lat=&lon=` | NASA GIBS Black Marble tile sample | ~24h |
 
 No extra API keys are required for conditions, space weather, or star info. Aircraft still benefits from optional `ADSB_LOL_API_KEY`.
 

@@ -43,3 +43,7 @@ On GitHub, [`.github/workflows/catalog.yml`](.github/workflows/catalog.yml) runs
 ```bash
 yarn test
 ```
+
+## Fonts
+
+Self-hosted **Sora** (titles), **Outfit** (UI), **IBM Plex Mono** (data), and Material Symbols: run `node scripts/download-fonts.mjs` before release if `src/assets/*.woff2` need refreshing.
