@@ -12,10 +12,12 @@ const UA =
 
 /** @type {Record<string, string>} */
 const CSS_REQUESTS = {
-  'sora-latin.woff2': 'https://fonts.googleapis.com/css2?family=Sora:wght@400..700&display=swap',
-  'outfit-latin.woff2': 'https://fonts.googleapis.com/css2?family=Outfit:wght@400..600&display=swap',
-  'ibm-plex-mono-latin.woff2':
-    'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap',
+  'space-grotesk-latin.woff2':
+    'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500..700&display=swap',
+  'plus-jakarta-sans-latin.woff2':
+    'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..600&display=swap',
+  'jetbrains-mono-latin.woff2':
+    'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap',
 }
 
 function pickLatinWoff2(css) {

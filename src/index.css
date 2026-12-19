@@ -21,11 +21,11 @@
   --color-dark-outline: #4b5a6e;
   --color-dark-outline-variant: #1e293b;
 
-  --font-headline: 'Sora', system-ui, sans-serif;
-  --font-title: 'Sora', system-ui, sans-serif;
-  --font-body: 'Outfit', system-ui, sans-serif;
-  --font-label: 'Outfit', system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-headline: 'Space Grotesk', system-ui, sans-serif;
+  --font-title: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-label: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
   --spacing-gutter-xs: 4px;
   --spacing-gutter-sm: 8px;

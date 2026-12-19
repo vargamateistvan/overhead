@@ -49,4 +49,4 @@ yarn test
 
 ## Fonts
 
-Self-hosted **Sora** (titles), **Outfit** (UI), **IBM Plex Mono** (data), and Material Symbols: run `node scripts/download-fonts.mjs` before release if `src/assets/*.woff2` need refreshing.
+Self-hosted **Space Grotesk** (titles), **Plus Jakarta Sans** (UI), **JetBrains Mono** (data), and Material Symbols: run `node scripts/download-fonts.mjs` before release if `src/assets/*.woff2` need refreshing.
