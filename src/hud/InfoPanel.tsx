@@ -1,4 +1,4 @@
-import type { AstronomyEvent } from '../data/astronomyEvents'
+import type { AstronomyEvent, IssPassPreview } from '../data/astronomyEvents'
 import { AstronomyEventsBox } from './AstronomyEventsBox'
 import { SummaryStrip } from './SummaryStrip'
 
@@ -7,8 +7,7 @@ type Props = {
   nowMs: number
   onSelectEvent?: (event: AstronomyEvent) => void
   summary: string
-  issPassLine: string | null
-  onIssPassClick?: () => void
+  issPass?: IssPassPreview | null
   meteorPeakLine?: string
   catalogAge: string | null
   catalogStale?: boolean
@@ -22,8 +21,7 @@ export function InfoPanel({
   nowMs,
   onSelectEvent,
   summary,
-  issPassLine,
-  onIssPassClick,
+  issPass = null,
   meteorPeakLine,
   catalogAge,
   catalogStale,
@@ -36,8 +34,7 @@ export function InfoPanel({
   const stripProps = {
     hidden: false as const,
     summary,
-    issPassLine,
-    onIssPassClick,
+    issPassLine: null as string | null,
     meteorPeakLine,
     catalogAge,
     catalogStale,
@@ -57,6 +54,7 @@ export function InfoPanel({
           hidden={false}
           nowMs={nowMs}
           maxItems={3}
+          issPass={issPass}
           onSelectEvent={onSelectEvent}
         />
       </div>
@@ -66,6 +64,7 @@ export function InfoPanel({
           hidden={false}
           nowMs={nowMs}
           maxItems={5}
+          issPass={issPass}
           onSelectEvent={onSelectEvent}
         />
       </div>

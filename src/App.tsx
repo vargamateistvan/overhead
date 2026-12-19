@@ -348,6 +348,10 @@ export default function App() {
   }
 
   const jumpToAstronomyEvent = (event: AstronomyEvent) => {
+    if (event.kind === 'issPass') {
+      jumpToIssPass()
+      return
+    }
     const t = Date.parse(event.at)
     if (!Number.isFinite(t)) return
     jumpToTimeMs(t, null)
@@ -496,8 +500,11 @@ export default function App() {
         nowMs={simTime.getTime()}
         onSelectEvent={jumpToAstronomyEvent}
         summary={summary}
-        issPassLine={issPass?.line ?? null}
-        onIssPassClick={issPass ? jumpToIssPass : undefined}
+        issPass={
+          issPass
+            ? { peakTimeMs: issPass.peakTimeMs, peakElDeg: issPass.peakElDeg }
+            : null
+        }
         meteorPeakLine={meteorPeakLine ?? undefined}
         catalogAge={catalogAge}
         catalogStale={catalogStale}

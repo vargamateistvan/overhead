@@ -1,5 +1,6 @@
 import {
   type AstronomyEvent,
+  type IssPassPreview,
   eventKindAccent,
   formatAstronomyEventWhen,
   upcomingAstronomyEvents,
@@ -11,6 +12,7 @@ type Props = {
   embedded?: boolean
   nowMs?: number
   maxItems?: number
+  issPass?: IssPassPreview | null
   onSelectEvent?: (event: AstronomyEvent) => void
 }
 
@@ -20,11 +22,12 @@ export function AstronomyEventsBox({
   embedded = false,
   nowMs = Date.now(),
   maxItems = 6,
+  issPass = null,
   onSelectEvent,
 }: Props) {
   if (hidden || suppressed) return null
 
-  const events = upcomingAstronomyEvents(nowMs, maxItems)
+  const events = upcomingAstronomyEvents(nowMs, maxItems, issPass)
   if (events.length === 0) return null
 
   const shellClass = embedded

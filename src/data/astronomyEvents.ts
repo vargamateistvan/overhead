@@ -6,6 +6,14 @@ export type AstronomyEventKind =
   | 'solarEclipse'
   | 'opposition'
   | 'meteorShower'
+  | 'issPass'
+
+export type IssPassPreview = {
+  peakTimeMs: number
+  peakElDeg: number
+}
+
+export const ISS_PASS_EVENT_ID = 'live-iss-pass'
 
 export type AstronomyEvent = {
   id: string
@@ -26,8 +34,9 @@ const EVENT_PRIORITY: Record<AstronomyEventKind, number> = {
   solarEclipse: 0,
   lunarEclipse: 1,
   meteorShower: 2,
-  opposition: 3,
-  season: 4,
+  issPass: 3,
+  opposition: 4,
+  season: 5,
 }
 
 const data = catalog as AstronomyEventsCatalog
@@ -36,23 +45,46 @@ export function astronomyEventsCatalog(): AstronomyEventsCatalog {
   return data
 }
 
+export function astronomyEventFromIssPass(pass: IssPassPreview): AstronomyEvent {
+  return {
+    id: ISS_PASS_EVENT_ID,
+    kind: 'issPass',
+    title: 'ISS pass',
+    at: new Date(pass.peakTimeMs).toISOString(),
+    detail: `Max ${Math.round(pass.peakElDeg)}°`,
+  }
+}
+
+function catalogEventsInHorizon(nowMs: number): AstronomyEvent[] {
+  const horizonEnd = nowMs + (data.horizonDays ?? 548) * 86_400_000
+  return data.events.filter((e) => {
+    const t = Date.parse(e.at)
+    return Number.isFinite(t) && t >= nowMs - 12 * 3_600_000 && t <= horizonEnd
+  })
+}
+
+function sortSkyEvents(events: AstronomyEvent[]): AstronomyEvent[] {
+  return [...events].sort((a, b) => {
+    const dt = Date.parse(a.at) - Date.parse(b.at)
+    if (dt !== 0) return dt
+    return EVENT_PRIORITY[a.kind] - EVENT_PRIORITY[b.kind]
+  })
+}
+
 export function upcomingAstronomyEvents(
   nowMs = Date.now(),
   limit = 6,
+  issPass?: IssPassPreview | null,
 ): AstronomyEvent[] {
-  const horizonEnd =
-    nowMs + (data.horizonDays ?? 548) * 86_400_000
-  return data.events
-    .filter((e) => {
-      const t = Date.parse(e.at)
-      return Number.isFinite(t) && t >= nowMs - 12 * 3_600_000 && t <= horizonEnd
-    })
-  .sort((a, b) => {
-      const dt = Date.parse(a.at) - Date.parse(b.at)
-      if (dt !== 0) return dt
-      return EVENT_PRIORITY[a.kind] - EVENT_PRIORITY[b.kind]
-    })
-    .slice(0, limit)
+  const merged = catalogEventsInHorizon(nowMs)
+  if (
+    issPass &&
+    Number.isFinite(issPass.peakTimeMs) &&
+    issPass.peakTimeMs >= nowMs - 12 * 3_600_000
+  ) {
+    merged.push(astronomyEventFromIssPass(issPass))
+  }
+  return sortSkyEvents(merged).slice(0, limit)
 }
 
 export function formatAstronomyEventWhen(iso: string, nowMs = Date.now()): string {
@@ -75,6 +107,7 @@ export function eventKindAccent(kind: AstronomyEventKind): string {
     case 'lunarEclipse':
       return 'text-dark-tertiary'
     case 'meteorShower':
+    case 'issPass':
       return 'text-dark-primary'
     case 'opposition':
       return 'text-dark-secondary'
