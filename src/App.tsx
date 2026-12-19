@@ -4,7 +4,8 @@ import { useObservingConditions } from './data/useObservingConditions'
 import { useSpaceWeather } from './data/useSpaceWeather'
 import { useStarInfo } from './data/useStarInfo'
 import { CommandBar } from './hud/CommandBar'
-import { clampTimeMs, defaultScrubWindow, formatSimTimeLabel } from './hud/timeScrub'
+import { PlaybackBar } from './hud/PlaybackBar'
+import { clampTimeMs, defaultScrubWindow } from './hud/timeScrub'
 import { Inspector } from './hud/Inspector'
 import { SummaryStrip } from './hud/SummaryStrip'
 import { AstronomyEventsBox } from './hud/AstronomyEventsBox'
@@ -325,10 +326,8 @@ export default function App() {
         ? formatCatalogAgeLine(catalogMeta.fetchedAt)
         : null
 
-  const coords =
-    observer != null
-      ? `${formatCoords(observer.lat, observer.lon)} · ${formatSimTimeLabel(simTime)}`
-      : 'Waiting for location…'
+  const latLonLine =
+    observer != null ? formatCoords(observer.lat, observer.lon) : null
 
   const jumpToTimeMs = (peakTimeMs: number, selectId?: string | null) => {
     let { startMs, endMs } = scrubWindow
@@ -421,8 +420,9 @@ export default function App() {
       ) : null}
       <CommandBar
         place={place}
-        coords={coords}
-        observer={observer}
+        latLonLine={latLonLine}
+        simTime={simTime}
+        sunAltDeg={sunAlt}
         live={live}
         hudHidden={hudHidden}
         layers={layers}
@@ -433,16 +433,8 @@ export default function App() {
         usingDeviceLocation={usingDeviceLocation}
         locationPinned={locationPinned}
         locationError={error}
-        simTime={simTime}
-        scrubWindowStartMs={scrubWindow.startMs}
-        scrubWindowEndMs={scrubWindow.endMs}
         horizonMask={horizonMask}
         onHorizonMaskChange={handleHorizonMaskChange}
-        onApplySimTime={applySimTime}
-        onResumeLive={resumeLive}
-        domeZoom={domeZoom}
-        onDomeZoomChange={setDomeZoom}
-        onLiveToggle={onLiveToggle}
         onHudToggle={() => setHudHidden((v) => !v)}
         nightVision={nightVision}
         onNightVisionToggle={() => setNightVision((v) => !v)}
@@ -495,8 +487,24 @@ export default function App() {
         />
       </div>
 
+      <PlaybackBar
+        hidden={hudHidden}
+        live={live}
+        simTime={simTime}
+        observer={observer}
+        windowStartMs={scrubWindow.startMs}
+        windowEndMs={scrubWindow.endMs}
+        onSimTime={applySimTime}
+        onResumeLive={resumeLive}
+        onLiveToggle={onLiveToggle}
+      />
+
       <div
-        className={`hud-footer pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-row items-end gap-2 p-2 sm:gap-1.5 sm:p-2.5 ${
+        className={`hud-footer pointer-events-none absolute inset-x-0 z-20 flex flex-row items-end gap-2 p-2 sm:gap-1.5 sm:p-2.5 ${
+          observer != null && !hudHidden
+            ? 'bottom-[calc(6.5rem+env(safe-area-inset-bottom,0px))]'
+            : 'bottom-0'
+        } ${
           inspectorTarget != null && !hudHidden ? 'justify-end' : 'justify-start'
         }`}
       >

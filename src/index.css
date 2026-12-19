@@ -356,7 +356,7 @@
     @apply max-sm:fixed max-sm:z-30 max-sm:ml-0 max-sm:w-full max-sm:max-w-none;
     @apply max-sm:right-[max(0.5rem,env(safe-area-inset-right,0px))];
     @apply max-sm:left-[max(0.5rem,env(safe-area-inset-left,0px))];
-    @apply max-sm:bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))];
+    @apply max-sm:bottom-[calc(11.5rem+env(safe-area-inset-bottom,0px))];
     @apply lg:shrink-0;
   }
 
@@ -364,6 +364,37 @@
     padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
     padding-left: max(0.5rem, env(safe-area-inset-left, 0px));
     padding-right: max(0.5rem, env(safe-area-inset-right, 0px));
+  }
+
+  .playback-dock {
+    @apply pointer-events-none absolute inset-x-0 bottom-0 z-[25] flex justify-center;
+    padding-bottom: max(0.25rem, env(safe-area-inset-bottom, 0px));
+  }
+
+  .playback-bar {
+    @apply pointer-events-auto w-full max-w-[min(100%,42rem)] border-t border-white/[0.05] bg-black/10 px-2 py-1.5 backdrop-blur-sm sm:px-3 sm:py-2;
+  }
+
+  .playback-transport {
+    @apply flex shrink-0 flex-col gap-0.5 rounded-sm bg-black/10 p-0.5;
+  }
+
+  .playback-transport-btn {
+    @apply inline-flex min-w-[3.25rem] items-center justify-center gap-1 rounded-sm px-2 py-1 font-mono text-[9px] tabular-nums text-dark-on-surface-variant transition-colors;
+    @apply hover:bg-white/[0.06] hover:text-dark-on-surface;
+    @apply disabled:pointer-events-none disabled:opacity-40;
+  }
+
+  .playback-transport-btn-active {
+    @apply bg-white/[0.08] text-dark-on-surface;
+  }
+
+  .playback-live-dot {
+    @apply h-1.5 w-1.5 rounded-full bg-dark-outline;
+  }
+
+  .playback-live-dot-on {
+    @apply bg-dark-secondary shadow-[0_0_6px] shadow-dark-secondary/80;
   }
 
   .glass-inset {
@@ -468,6 +499,10 @@
   html.night-vision .hud-station,
   html.night-vision .hud-layer-rail {
     @apply bg-black/60 shadow-black/50;
+  }
+
+  html.night-vision .playback-bar {
+    @apply border-white/[0.04] bg-black/25;
   }
 
   html.night-vision .hud-coords-strip,

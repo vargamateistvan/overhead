@@ -26,6 +26,7 @@ type Props = {
   windowEndMs: number
   onSimTime: (time: Date) => void
   onResumeLive: () => void
+  hideLiveStep?: boolean
 }
 
 const STEPS: { label: string; deltaMs: number }[] = [
@@ -52,6 +53,7 @@ export function TimeScrubber({
   windowEndMs,
   onSimTime,
   onResumeLive,
+  hideLiveStep = false,
 }: Props) {
   const nowMs = Date.now()
   const simMs = live ? nowMs : simTime.getTime()
@@ -133,11 +135,7 @@ export function TimeScrubber({
         ))}
       </div>
 
-      <div
-        className={`gap-1 ${
-          live ? 'hidden sm:flex sm:flex-nowrap' : 'flex flex-wrap sm:flex-nowrap'
-        }`}
-      >
+      <div className="flex flex-wrap gap-1 sm:flex-nowrap">
         {STEPS.map((s) => (
           <button
             key={s.label}
@@ -148,15 +146,17 @@ export function TimeScrubber({
             {s.label}
           </button>
         ))}
-        {live ? (
-          <button type="button" className="hud-time-step hud-time-step-active" disabled>
-            Live
-          </button>
-        ) : (
-          <button type="button" className="hud-time-step hud-time-step-active" onClick={onResumeLive}>
-            Live
-          </button>
-        )}
+        {!hideLiveStep ? (
+          live ? (
+            <button type="button" className="hud-time-step hud-time-step-active" disabled>
+              Live
+            </button>
+          ) : (
+            <button type="button" className="hud-time-step hud-time-step-active" onClick={onResumeLive}>
+              Live
+            </button>
+          )
+        ) : null}
       </div>
 
       <input
