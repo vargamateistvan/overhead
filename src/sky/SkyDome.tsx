@@ -253,16 +253,23 @@ export function SkyDome({
                 <feMergeNode in="SourceGraphic" />
               </feMerge>
             </filter>
-            <filter id="mw-soft" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="2.1" />
+            <filter id="mw-soft" x="-25%" y="-25%" width="150%" height="150%">
+              <feGaussianBlur stdDeviation="2.8" />
             </filter>
-            <filter id="mw-cloud" x="-40%" y="-40%" width="180%" height="180%">
-              <feGaussianBlur stdDeviation="7.5" />
+            <filter id="mw-bloom" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="6.5" />
+            </filter>
+            <filter id="mw-cloud" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="10" />
             </filter>
             <radialGradient id="mw-cloud-glow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#f4f7fc" stopOpacity={0.95} />
-              <stop offset="45%" stopColor="#c5d2e6" stopOpacity={0.45} />
-              <stop offset="100%" stopColor="#8ea0bc" stopOpacity={0} />
+              <stop offset="0%" stopColor="#faf8f2" stopOpacity={0.9} />
+              <stop offset="40%" stopColor="#d8e0f0" stopOpacity={0.42} />
+              <stop offset="100%" stopColor="#7a8aa8" stopOpacity={0} />
+            </radialGradient>
+            <radialGradient id="mw-cloud-halo" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#e8eef8" stopOpacity={0.55} />
+              <stop offset="100%" stopColor="#a8b4cc" stopOpacity={0} />
             </radialGradient>
             <CelestialBodyDefs />
           </defs>

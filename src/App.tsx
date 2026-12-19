@@ -246,7 +246,7 @@ export default function App() {
   const milkyWayMesh = useMemo(
     () =>
       observer && layers.milkyWay && milkyWayVisible(sunAlt, moonSky.alt, moonSky.litPct)
-        ? computeMilkyWayMesh(observer, simTime)
+        ? computeMilkyWayMesh(observer, simTime, 216)
         : [],
     [observer, simTime.getTime(), layers.milkyWay, sunAlt, moonSky],
   )

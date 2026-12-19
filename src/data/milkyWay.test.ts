@@ -14,6 +14,10 @@ describe('milkyWayIntensity', () => {
   it('falls off away from the galactic plane', () => {
     expect(milkyWayIntensity(180, 4)).toBeGreaterThan(milkyWayIntensity(180, 16))
   })
+
+  it('brightens along major star clouds', () => {
+    expect(milkyWayIntensity(66, 1)).toBeGreaterThan(milkyWayIntensity(100, 1))
+  })
 })
 
 describe('buildMilkyWayQuads', () => {

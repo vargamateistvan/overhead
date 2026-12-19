@@ -24,6 +24,7 @@ export type MilkyWayQuad = {
   points: string
   fill: string
   opacity: number
+  glowOpacity: number
 }
 
 export type MilkyWayCloud = {
@@ -38,12 +39,15 @@ export type MilkyWayCloud = {
 const MESH_LATITUDES_DEG = [-16, -12, -8, -5, -3, -1.5, 0, 1.5, 3, 5, 8, 12, 16] as const
 
 const STAR_CLOUDS: { l: number; b: number; spanDeg: number; opacity: number }[] = [
-  { l: 0, b: -1.5, spanDeg: 22, opacity: 0.28 },
-  { l: 26, b: -0.8, spanDeg: 12, opacity: 0.18 },
-  { l: 50, b: 0.4, spanDeg: 11, opacity: 0.14 },
-  { l: 80, b: 1.2, spanDeg: 14, opacity: 0.16 },
-  { l: 112, b: -0.5, spanDeg: 10, opacity: 0.12 },
-  { l: 140, b: 1.5, spanDeg: 9, opacity: 0.1 },
+  { l: 0, b: -1.5, spanDeg: 26, opacity: 0.34 },
+  { l: 26, b: -0.8, spanDeg: 14, opacity: 0.22 },
+  { l: 50, b: 0.4, spanDeg: 13, opacity: 0.18 },
+  { l: 66, b: 0.2, spanDeg: 18, opacity: 0.26 },
+  { l: 80, b: 1.2, spanDeg: 16, opacity: 0.2 },
+  { l: 112, b: -0.5, spanDeg: 11, opacity: 0.14 },
+  { l: 140, b: 1.5, spanDeg: 10, opacity: 0.12 },
+  { l: 288, b: -1, spanDeg: 15, opacity: 0.16 },
+  { l: 330, b: -2.5, spanDeg: 17, opacity: 0.2 },
 ]
 
 function wrapLon(lDeg: number): number {
@@ -55,16 +59,34 @@ function lonDelta(lDeg: number): number {
   return l > 180 ? l - 360 : l
 }
 
+function armHighlights(lDeg: number): number {
+  const bumps = [
+    { l: 0, w: 20, a: 0.28 },
+    { l: 66, w: 15, a: 0.2 },
+    { l: 140, w: 13, a: 0.13 },
+    { l: 220, w: 17, a: 0.11 },
+    { l: 300, w: 12, a: 0.09 },
+  ]
+  let extra = 0
+  for (const bump of bumps) {
+    const d = lonDelta(lDeg - bump.l)
+    extra += bump.a * Math.exp(-(d * d) / (2 * bump.w * bump.w))
+  }
+  return extra
+}
+
 /** Relative surface brightness of the Milky Way at galactic (l, b). */
 export function milkyWayIntensity(lDeg: number, bDeg: number): number {
   const l = lonDelta(lDeg)
-  const bulge = Math.exp(-(l * l) / (2 * 38 * 38))
-  const sigma = 5.2 + 7.5 * bulge
+  const bulge = Math.exp(-(l * l) / (2 * 36 * 36))
+  const sigma = 4.8 + 8 * bulge
   const plane = Math.exp(-(bDeg * bDeg) / (2 * sigma * sigma))
-  const riftCore = Math.exp(-(bDeg * bDeg) / (2 * 1.7 * 1.7))
-  const riftAlong = l > -25 && l < 85 ? 1 : 0.35
-  const rift = 1 - 0.55 * riftCore * riftAlong * (0.45 + 0.55 * bulge)
-  return Math.max(0, (0.42 + 0.58 * bulge) * plane * rift)
+  const riftCore = Math.exp(-(bDeg * bDeg) / (2 * 1.55 * 1.55))
+  const riftAlong = l > -30 && l < 92 ? 1 : 0.4
+  const rift = 1 - 0.62 * riftCore * riftAlong * (0.4 + 0.6 * bulge)
+  const base = (0.38 + 0.62 * bulge) * plane * rift
+  const arms = armHighlights(lDeg) * plane * (1 - 0.35 * riftCore)
+  return Math.min(1, Math.max(0, base + arms))
 }
 
 function sampleLatitude(
@@ -120,11 +142,18 @@ export function computeMilkyWayMesh(
 type Projected = { x: number; y: number; visible: boolean }
 type ProjectFn = (az: number, el: number) => Projected
 
-function fillForBand(bMid: number, intensity: number): string {
-  if (Math.abs(bMid) < 1.6 && intensity < 0.24) return '#1c2533'
-  if (intensity > 0.55) return '#e7eef8'
-  if (intensity > 0.32) return '#c3d0e4'
-  return '#8f9eb8'
+function fillForBand(intensity: number, warm: boolean): string {
+  if (intensity > 0.55) return warm ? '#faf6ee' : '#eef2fa'
+  if (intensity > 0.38) return warm ? '#e8dcc8' : '#d2dced'
+  if (intensity > 0.22) return '#a8b4cc'
+  if (intensity > 0.1) return '#5c6a82'
+  return '#2a3344'
+}
+
+function altitudeFade(elDeg: number): number {
+  if (elDeg <= 0) return 0
+  if (elDeg >= 40) return 1
+  return 0.18 + 0.82 * (elDeg / 40) ** 0.75
 }
 
 function edgeLen(a: Projected, b: Projected): number {
@@ -163,13 +192,18 @@ export function buildMilkyWayQuads(
       const lMid = (a.l + b.l) / 2
       const bMid = (a.b + d.b) / 2
       const intensity = milkyWayIntensity(lMid, bMid)
-      if (intensity < 0.03) continue
-      const edgeFade = Math.max(0.28, 1 - Math.abs(bMid) / 18)
-      const mottle = 0.86 + 0.14 * Math.sin(lMid * 0.37 + bMid * 1.7)
+      if (intensity < 0.025) continue
+      const warm = Math.abs(lonDelta(lMid)) < 50
+      const edgeFade = Math.max(0.32, 1 - Math.abs(bMid) / 19)
+      const avgEl = (a.el + b.el + c.el + d.el) / 4
+      const alt = altitudeFade(avgEl)
+      const mottle = 0.84 + 0.16 * Math.sin(lMid * 0.41 + bMid * 1.9)
+      const core = (0.11 + intensity * 0.44) * edgeFade * alt * mottle
       quads.push({
         points: `${pa.x},${pa.y} ${pb.x},${pb.y} ${pc.x},${pc.y} ${pd.x},${pd.y}`,
-        fill: fillForBand(bMid, intensity),
-        opacity: (0.08 + intensity * 0.38) * edgeFade * mottle,
+        fill: fillForBand(intensity, warm),
+        opacity: Math.min(0.62, core),
+        glowOpacity: intensity > 0.18 ? Math.min(0.38, core * (0.55 + intensity * 0.35)) : 0,
       })
     }
   }
@@ -191,14 +225,16 @@ export function buildMilkyWayClouds(mesh: MilkyWaySample[][], project: ProjectFn
     const dx = ahead.visible ? ahead.x - pos.x : 1
     const dy = ahead.visible ? ahead.y - pos.y : 0
     const rotateDeg = (Math.atan2(dy, dx) * 180) / Math.PI
-    const scale = Math.max(10, cloud.spanDeg * 2.4)
+    const atBulge = Math.abs(lonDelta(sample.l)) < 42
+    const scale = Math.max(12, cloud.spanDeg * (atBulge ? 2.65 : 2.35))
+    const intensity = milkyWayIntensity(sample.l, sample.b)
     clouds.push({
       x: pos.x,
       y: pos.y,
       rx: scale,
-      ry: scale * 0.42,
+      ry: scale * (atBulge ? 0.48 : 0.38),
       rotateDeg,
-      opacity: cloud.opacity,
+      opacity: cloud.opacity * (0.75 + intensity * 0.55),
     })
   }
   return clouds
