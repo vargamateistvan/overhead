@@ -437,8 +437,9 @@
     /* Playback + info stack height for corner panels and dome inset */
     :root {
       --hud-playback-h: 4.35rem;
+      --hud-top-h: min(34vh, 8.75rem);
       --hud-info-h: min(24vh, 6.5rem);
-      --hud-info-h-collapsed: 1.85rem;
+      --hud-info-h-collapsed: 2.85rem;
     }
 
     .app-root:has(.info-panel-events-collapsed) {
@@ -446,8 +447,21 @@
     }
 
     .sky-stage {
-      padding-top: 0;
+      padding-top: var(--hud-top-h);
       padding-bottom: calc(var(--hud-playback-h) + var(--hud-info-h) + 0.35rem);
+    }
+
+    .sky-stage main {
+      container-type: size;
+      height: 100%;
+      width: 100%;
+    }
+
+    .sky-dome-surface {
+      width: min(100cqw, 100cqh);
+      height: auto;
+      max-height: 100%;
+      max-width: 100%;
     }
 
     .hud-shell {
@@ -538,9 +552,10 @@
       left: max(0.5rem, env(safe-area-inset-left, 0px));
       right: max(0.5rem, env(safe-area-inset-right, 0px));
       width: auto;
+      max-width: none;
       transform: none;
       bottom: calc(var(--hud-playback-h) + env(safe-area-inset-bottom, 0px));
-      max-height: min(30vh, 8rem);
+      max-height: min(38vh, 11rem);
       z-index: 26;
     }
 

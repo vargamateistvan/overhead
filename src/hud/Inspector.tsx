@@ -36,7 +36,7 @@ export function Inspector({
 
   return (
     <article
-      className={`pointer-events-auto hud-station w-[min(100%,15rem)] shrink-0 p-2 flex flex-col gap-2 ${className} ${
+      className={`pointer-events-auto hud-station flex w-full max-w-none shrink-0 flex-col gap-2 p-2 max-sm:rounded-none ${className} ${
         target.details?.length ? 'sm:max-w-[15rem]' : 'sm:max-w-[13rem]'
       }`}
     >

@@ -199,7 +199,7 @@ export function SkyDome({
           canvasPickTarget(e)
         }}
         onClick={(e) => canvasPickTarget(e)}
-        className={`relative aspect-square size-[min(100dvw,100dvh)] max-h-[100dvh] will-change-transform ${
+        className={`sky-dome-surface relative aspect-square size-[min(100dvw,100dvh)] max-h-[100dvh] max-sm:max-h-full max-sm:size-auto will-change-transform ${
           canPan ? (isGrabbing ? 'cursor-grabbing' : 'cursor-grab') : ''
         }`}
         style={{ transform }}
