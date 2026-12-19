@@ -20,7 +20,7 @@ import { useSatellites } from './data/useSatellites'
 import { useGeolocation } from './sensors/useGeolocation'
 import { useOrientation } from './sensors/useOrientation'
 import { CoffeeWidget } from './CoffeeWidget'
-import { clampDomeZoom, DOME_ZOOM_DEFAULT, stepDomeZoom } from './sky/domeZoom'
+import { clampDomeZoom, DOME_ZOOM_DEFAULT } from './sky/domeZoom'
 import { SkyDome } from './sky/SkyDome'
 import { formatAzEl } from './sky/project'
 import { useSkyProjection } from './sky/useSkyProjection'
@@ -258,9 +258,7 @@ export default function App() {
         onApplySimTime={applySimTime}
         onResumeLive={resumeLive}
         domeZoom={domeZoom}
-        onDomeZoomIn={() => setDomeZoom((z) => stepDomeZoom(z, 0.2))}
-        onDomeZoomOut={() => setDomeZoom((z) => stepDomeZoom(z, -0.2))}
-        onDomeZoomReset={() => setDomeZoom(DOME_ZOOM_DEFAULT)}
+        onDomeZoomChange={setDomeZoom}
         onLiveToggle={() =>
           setLive((v) => {
             if (v) {

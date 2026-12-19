@@ -3,6 +3,9 @@ import {
   clampDomePan,
   clampDomeZoom,
   domeSvgOversampleScale,
+  domeZoomFromPercent,
+  domeZoomToPercent,
+  isDefaultDomeZoom,
   panForZoomAtFocal,
   scaleDomeZoom,
   stepDomeZoom,
@@ -39,5 +42,12 @@ describe('domeZoom', () => {
     expect(domeSvgOversampleScale(1, 1)).toBe(1)
     expect(domeSvgOversampleScale(2, 1)).toBe(2)
     expect(domeSvgOversampleScale(2.75, 2)).toBe(4)
+  })
+
+  it('round-trips zoom percent for the slider', () => {
+    expect(domeZoomToPercent(1.24)).toBe(124)
+    expect(domeZoomFromPercent(150)).toBe(1.5)
+    expect(isDefaultDomeZoom(1)).toBe(true)
+    expect(isDefaultDomeZoom(1.02)).toBe(false)
   })
 })

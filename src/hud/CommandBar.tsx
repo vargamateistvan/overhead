@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { AppLayers, PlaceInfo, SatelliteTierFilter, ViewMode } from '../types'
+import { DomeZoomControl } from './DomeZoomControl'
 import { TimeScrubber } from './TimeScrubber'
 
 type Props = {
@@ -22,9 +23,7 @@ type Props = {
   onApplySimTime: (time: Date) => void
   onResumeLive: () => void
   domeZoom: number
-  onDomeZoomIn: () => void
-  onDomeZoomOut: () => void
-  onDomeZoomReset: () => void
+  onDomeZoomChange: (zoom: number) => void
   onLiveToggle: () => void
   onHudToggle: () => void
   onNightVisionToggle: () => void
@@ -62,9 +61,7 @@ export function CommandBar(props: Props) {
     onApplySimTime,
     onResumeLive,
     domeZoom,
-    onDomeZoomIn,
-    onDomeZoomOut,
-    onDomeZoomReset,
+    onDomeZoomChange,
     onLiveToggle,
     onHudToggle,
     onNightVisionToggle,
@@ -159,35 +156,6 @@ export function CommandBar(props: Props) {
               <span className="hud-toolbar-divider" aria-hidden="true" />
               <button
                 type="button"
-                aria-label="Zoom out on sky dome"
-                onClick={onDomeZoomOut}
-                className="hud-toolbar-btn hud-toolbar-btn-icon"
-              >
-                <span className="material-symbols-outlined text-[13px] max-sm:text-[12px]" aria-hidden="true">
-                  zoom_out
-                </span>
-              </button>
-              <button
-                type="button"
-                aria-label={`Sky dome zoom ${Math.round(domeZoom * 100)} percent. Reset zoom.`}
-                onClick={onDomeZoomReset}
-                className={`hud-toolbar-btn tabular-nums sm:min-w-[2.25rem] ${domeZoom !== 1 ? 'hud-toolbar-btn-active' : ''}`}
-              >
-                <span className="font-mono text-[8px] sm:text-[9px]">{Math.round(domeZoom * 100)}%</span>
-              </button>
-              <button
-                type="button"
-                aria-label="Zoom in on sky dome"
-                onClick={onDomeZoomIn}
-                className="hud-toolbar-btn hud-toolbar-btn-icon"
-              >
-                <span className="material-symbols-outlined text-[13px] max-sm:text-[12px]" aria-hidden="true">
-                  zoom_in
-                </span>
-              </button>
-              <span className="hud-toolbar-divider" aria-hidden="true" />
-              <button
-                type="button"
                 aria-label={nightVision ? 'Disable red night mode' : 'Enable red night mode'}
                 onClick={onNightVisionToggle}
                 className={`hud-toolbar-btn hud-toolbar-btn-icon ${nightVision ? 'hud-toolbar-btn-active' : ''}`}
@@ -211,6 +179,8 @@ export function CommandBar(props: Props) {
               </button>
             </div>
           </div>
+
+          <DomeZoomControl zoom={domeZoom} onZoomChange={onDomeZoomChange} />
 
           {aimReady && !motionPermissionGranted ? (
             <button

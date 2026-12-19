@@ -1,10 +1,24 @@
 export const DOME_ZOOM_MIN = 0.85
 export const DOME_ZOOM_MAX = 2.75
 export const DOME_ZOOM_DEFAULT = 1
+export const DOME_ZOOM_SLIDER_STEP_PCT = 5
+export const DOME_ZOOM_BUTTON_STEP = 0.15
 
 export function clampDomeZoom(value: number): number {
   if (!Number.isFinite(value)) return DOME_ZOOM_DEFAULT
   return Math.min(DOME_ZOOM_MAX, Math.max(DOME_ZOOM_MIN, value))
+}
+
+export function domeZoomToPercent(zoom: number): number {
+  return Math.round(clampDomeZoom(zoom) * 100)
+}
+
+export function domeZoomFromPercent(percent: number): number {
+  return clampDomeZoom(percent / 100)
+}
+
+export function isDefaultDomeZoom(zoom: number): boolean {
+  return Math.abs(clampDomeZoom(zoom) - DOME_ZOOM_DEFAULT) < 0.005
 }
 
 export function stepDomeZoom(current: number, delta: number): number {

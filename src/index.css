@@ -180,6 +180,22 @@
     @apply bg-dark-primary/[0.12] text-dark-primary;
   }
 
+  .hud-zoom-control {
+    @apply flex w-full min-w-0 items-center gap-1 rounded-sm bg-white/[0.04] px-1 py-0.5 backdrop-blur-sm;
+  }
+
+  .hud-zoom-control .hud-zoom-btn {
+    @apply flex-none shrink-0;
+  }
+
+  .hud-zoom-range {
+    @apply h-1.5 min-w-[3.5rem];
+  }
+
+  .hud-zoom-readout {
+    @apply shrink-0 w-[2.35rem] rounded-sm py-1 text-center hover:bg-white/[0.06];
+  }
+
   .hud-source-icon {
     @apply flex shrink-0 items-center justify-center h-9 w-9 rounded-sm backdrop-blur-sm;
   }
