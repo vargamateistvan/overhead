@@ -310,7 +310,11 @@ export default function App() {
         />
       </div>
 
-      <div className="hud-footer pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col gap-1 p-2 sm:gap-1.5 sm:p-2.5 lg:flex-row lg:items-end lg:justify-between">
+      <div
+        className={`hud-footer pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-row items-end gap-2 p-2 sm:gap-1.5 sm:p-2.5 ${
+          inspectorTarget != null && !hudHidden ? 'justify-end' : 'justify-start'
+        }`}
+      >
         <SummaryStrip
           hidden={hudHidden || inspectorTarget != null}
           summary={summary}
