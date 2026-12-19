@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
-  boresightFromDeviceTilt,
-  compassHeadingFromEvent,
+  iosCompassHeading,
+  lookDirectionFromOrientation,
   shortestHeadingDeltaDeg,
   smoothHeadingDeg,
+  tiltCompensatedHeadingDeg,
 } from './orientationMath'
 
 describe('orientationMath', () => {
@@ -13,20 +14,44 @@ describe('orientationMath', () => {
     expect(smoothHeadingDeg(350, 10, 1)).toBe(10)
   })
 
-  it('reads webkit compass heading', () => {
-    const e = { webkitCompassHeading: 123, alpha: 40 } as DeviceOrientationEvent & {
-      webkitCompassHeading: number
-    }
-    expect(compassHeadingFromEvent(e)).toBe(123)
+  it('reads a flat phone pointing north, east, and west', () => {
+    expect(tiltCompensatedHeadingDeg(0, 0, 0)).toBeCloseTo(0, 5)
+    expect(tiltCompensatedHeadingDeg(270, 0, 0)).toBeCloseTo(90, 5)
+    expect(tiltCompensatedHeadingDeg(90, 0, 0)).toBeCloseTo(270, 5)
   })
 
-  it('reads absolute alpha with screen rotation', () => {
-    const e = { alpha: 90, absolute: true } as DeviceOrientationEvent & { absolute: boolean }
-    expect(compassHeadingFromEvent(e, { trustRelativeAlpha: false })).toBe(270)
+  it('keeps heading stable when the phone is tilted in portrait', () => {
+    expect(tiltCompensatedHeadingDeg(0, 70, 0)).toBeCloseTo(0, 5)
+    expect(tiltCompensatedHeadingDeg(270, 70, 8)).toBeCloseTo(90, 0)
   })
 
-  it('maps device tilt to sky elevation', () => {
-    expect(boresightFromDeviceTilt(0, 0, 0)?.elevationDeg).toBeCloseTo(90, 5)
-    expect(boresightFromDeviceTilt(45, 90, 0)?.elevationDeg).toBeCloseTo(0, 5)
+  it('uses the screen-up edge in landscape', () => {
+    expect(tiltCompensatedHeadingDeg(0, 0, 0, 90)).toBeCloseTo(90, 5)
+  })
+
+  it('points the back of an upright phone at the horizon', () => {
+    const look = lookDirectionFromOrientation(0, 90, 0)
+    expect(look?.azimuthDeg).toBeCloseTo(0, 5)
+    expect(look?.elevationDeg).toBeCloseTo(0, 5)
+  })
+
+  it('raises look elevation when the phone tilts toward the sky', () => {
+    const look = lookDirectionFromOrientation(0, 135, 0)
+    expect(look?.azimuthDeg).toBeCloseTo(0, 5)
+    expect(look?.elevationDeg).toBeCloseTo(45, 5)
+  })
+
+  it('adjusts iOS compass heading for screen rotation and rejects bad accuracy', () => {
+    const north = {
+      webkitCompassHeading: 0,
+      webkitCompassAccuracy: 12,
+    } as DeviceOrientationEvent & { webkitCompassHeading: number; webkitCompassAccuracy: number }
+    expect(iosCompassHeading(north)).toBe(0)
+
+    const bad = {
+      webkitCompassHeading: 40,
+      webkitCompassAccuracy: -1,
+    } as DeviceOrientationEvent & { webkitCompassHeading: number; webkitCompassAccuracy: number }
+    expect(iosCompassHeading(bad)).toBeNull()
   })
 })

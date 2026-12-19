@@ -15,6 +15,8 @@ type Options = {
   zoom: number
   onZoomChange: SetZoom
   onHeadingDrag?: (deltaDeg: number) => void
+  /** Let the dome be dragged at 1x so the full sky can be moved into view. */
+  allowRestPan?: boolean
 }
 
 type PinchGesture = {
@@ -35,7 +37,9 @@ function focalFromClient(rect: DOMRect, clientX: number, clientY: number): DomeP
   return { x: clientX - c.x, y: clientY - c.y }
 }
 
-export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Options) {
+export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag, allowRestPan = false }: Options) {
+  const allowRestPanRef = useRef(allowRestPan)
+  allowRestPanRef.current = allowRestPan
   const rootRef = useRef<HTMLElement | null>(null)
   const surfaceRef = useRef<HTMLDivElement | null>(null)
   const zoomRef = useRef(zoom)
@@ -56,7 +60,7 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Option
   const suppressSelectUntilRef = useRef(0)
   const dragMovedRef = useRef(false)
 
-  const canPan = isDomeZoomedForPan(zoom)
+  const canPan = isDomeZoomedForPan(zoom) || allowRestPan
 
   const measureDomePx = () => {
     const el = surfaceRef.current
@@ -75,7 +79,7 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Option
   }, [])
 
   const applyPan = (next: DomePan) => {
-    setPan(clampDomePan(next, zoomRef.current, measureDomePx() || domeSizePx))
+    setPan(clampDomePan(next, zoomRef.current, measureDomePx() || domeSizePx, allowRestPanRef.current))
   }
 
   const applyZoomAtFocal = (newZoom: number, focal: DomePan) => {
@@ -83,7 +87,7 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Option
     const nextZoom = clampDomeZoom(newZoom)
     if (nextZoom === oldZoom) return
     surfaceZoomRef.current = true
-    if (!isDomeZoomedForPan(nextZoom)) {
+    if (!isDomeZoomedForPan(nextZoom) && !allowRestPanRef.current) {
       setPan(DOME_PAN_DEFAULT)
     } else {
       setPan((p) =>
@@ -91,6 +95,7 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Option
           panForZoomAtFocal(p, oldZoom, nextZoom, focal.x, focal.y),
           nextZoom,
           measureDomePx() || domeSizePx,
+          allowRestPanRef.current,
         ),
       )
     }
@@ -120,12 +125,17 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Option
     if (prevZoomPropRef.current === zoom) return
     const oldZoom = prevZoomPropRef.current
     prevZoomPropRef.current = zoom
-    if (!isDomeZoomedForPan(zoom)) {
+    if (!isDomeZoomedForPan(zoom) && !allowRestPanRef.current) {
       setPan(DOME_PAN_DEFAULT)
       return
     }
     setPan((p) =>
-      clampDomePan(panForZoomAtFocal(p, oldZoom, zoom, 0, 0), zoom, measureDomePx() || domeSizePx),
+      clampDomePan(
+        panForZoomAtFocal(p, oldZoom, zoom, 0, 0),
+        zoom,
+        measureDomePx() || domeSizePx,
+        allowRestPanRef.current,
+      ),
     )
   }, [zoom])
 
@@ -162,7 +172,7 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Option
     }
 
     stopDrag()
-    const panDrag = isDomeZoomedForPan(zoomRef.current)
+    const panDrag = isDomeZoomedForPan(zoomRef.current) || allowRestPanRef.current
     const rotateDrag = Boolean(onHeadingDrag) && !panDrag
     if (!panDrag && !rotateDrag) return
 
@@ -240,7 +250,7 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Option
 
     const nextZoom = clampDomeZoom((pinch.zoom * distance) / pinch.distance)
     surfaceZoomRef.current = true
-    if (!isDomeZoomedForPan(nextZoom)) {
+    if (!isDomeZoomedForPan(nextZoom) && !allowRestPanRef.current) {
       setPan(DOME_PAN_DEFAULT)
     } else {
       setPan(
@@ -248,6 +258,7 @@ export function useDomeZoomSurface({ zoom, onZoomChange, onHeadingDrag }: Option
           panForZoomAtFocal(pinch.pan, pinch.zoom, nextZoom, focal.x, focal.y),
           nextZoom,
           measureDomePx() || domeSizePx,
+          allowRestPanRef.current,
         ),
       )
     }

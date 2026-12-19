@@ -307,6 +307,9 @@ export default function App() {
         onZoomChange={setDomeZoom}
         onSelect={(id) => setSelectedId(id)}
         onHeadingDrag={(delta) => setManualHeading((h) => (h + delta + 360) % 360)}
+        onMotionGesture={() => {
+          if (needsPermission && !permissionGranted) void requestPermission()
+        }}
         />
       </div>
 

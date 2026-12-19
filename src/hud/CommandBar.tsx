@@ -142,8 +142,8 @@ export function CommandBar(props: Props) {
                   <span className="hud-toolbar-divider" aria-hidden="true" />
                   <button
                     type="button"
-                    aria-label="Point dome north"
-                    title="North up"
+                    aria-label={northUpActive ? 'Resume compass heading' : 'Point dome north'}
+                    title={northUpActive ? 'Resume compass' : 'North up'}
                     onClick={onResetHeadingNorth}
                     className={`hud-toolbar-btn hud-toolbar-btn-icon ${northUpActive ? 'hud-toolbar-btn-active' : ''}`}
                   >

@@ -59,9 +59,17 @@ export function domeSvgOversampleScale(zoom: number, devicePixelRatio = 1): numb
   return Math.min(4, Math.max(1, zoom * dpr))
 }
 
-export function clampDomePan(pan: DomePan, zoom: number, domeSizePx: number): DomePan {
-  if (!isDomeZoomedForPan(zoom)) return DOME_PAN_DEFAULT
-  const max = Math.max(0, domeSizePx * (zoom - 1) * 0.55)
+export function clampDomePan(
+  pan: DomePan,
+  zoom: number,
+  domeSizePx: number,
+  allowRestPan = false,
+): DomePan {
+  const zoomed = isDomeZoomedForPan(zoom)
+  if (!zoomed && !allowRestPan) return DOME_PAN_DEFAULT
+  const zoomMax = zoomed ? Math.max(0, domeSizePx * (zoom - 1) * 0.55) : 0
+  const restMax = allowRestPan ? Math.max(0, domeSizePx * 0.42) : 0
+  const max = Math.max(zoomMax, restMax)
   return {
     x: Math.min(max, Math.max(-max, pan.x)),
     y: Math.min(max, Math.max(-max, pan.y)),

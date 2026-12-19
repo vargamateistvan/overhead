@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { useMediaQuery } from '../hooks/useMediaQuery'
 import type { AircraftState, SkyTarget } from '../types'
 import type { AppLayers, ViewMode } from '../types'
 import {
@@ -46,6 +47,7 @@ type Props = {
   onZoomChange: (value: number | ((prev: number) => number)) => void
   onSelect: (id: string) => void
   onHeadingDrag?: (deltaDeg: number) => void
+  onMotionGesture?: () => void
 }
 
 export function SkyDome({
@@ -65,8 +67,10 @@ export function SkyDome({
   onZoomChange,
   onSelect,
   onHeadingDrag,
+  onMotionGesture,
 }: Props) {
   const daylight = sunAlt > 0
+  const coarsePointer = useMediaQuery('(pointer: coarse)')
   const {
     rootRef,
     surfaceRef,
@@ -79,7 +83,8 @@ export function SkyDome({
   } = useDomeZoomSurface({
     zoom,
     onZoomChange,
-    onHeadingDrag: viewMode === 'overhead' ? onHeadingDrag : undefined,
+    onHeadingDrag: viewMode === 'overhead' && !coarsePointer ? onHeadingDrag : undefined,
+    allowRestPan: coarsePointer,
   })
 
   const pickTarget = (id: string) => {
@@ -106,6 +111,10 @@ export function SkyDome({
       <div
         ref={surfaceRef}
         {...domeSurfaceProps}
+        onPointerDown={(e) => {
+          onMotionGesture?.()
+          domeSurfaceProps.onPointerDown(e)
+        }}
         className={`relative aspect-square size-[min(100dvw,100dvh)] max-h-[100dvh] will-change-transform ${
           canPan ? (isGrabbing ? 'cursor-grabbing' : 'cursor-grab') : ''
         }`}

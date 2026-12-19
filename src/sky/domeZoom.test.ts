@@ -38,6 +38,10 @@ describe('domeZoom', () => {
     expect(clampDomePan({ x: 80, y: -40 }, 1, 400)).toEqual({ x: 0, y: 0 })
   })
 
+  it('keeps a limited pan at 1x when rest pan is enabled', () => {
+    expect(clampDomePan({ x: 80, y: -400 }, 1, 400, true)).toEqual({ x: 80, y: -168 })
+  })
+
   it('oversamples svg raster when zoomed', () => {
     expect(domeSvgOversampleScale(1, 1)).toBe(1)
     expect(domeSvgOversampleScale(2, 1)).toBe(2)

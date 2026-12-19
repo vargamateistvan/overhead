@@ -1,9 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ViewMode } from '../types'
 import {
-  boresightFromDeviceTilt,
-  compassHeadingFromEvent,
+  iosCompassHeading,
+  isAbsoluteOrientationEvent,
+  lookDirectionFromOrientation,
+  readDeviceAngles,
+  screenOrientationAngle,
+  shortestHeadingDeltaDeg,
+  smoothBoresight,
   smoothHeadingDeg,
+  tiltCompensatedHeadingDeg,
   type Boresight,
 } from './orientationMath'
 
@@ -18,13 +24,8 @@ type OrientState = {
   permissionGranted: boolean
 }
 
-const HEADING_SMOOTH = 0.22
-
-function readTilt(e: DeviceOrientationEvent): { beta: number; gamma: number } | null {
-  if (e.beta == null || e.gamma == null) return null
-  if (Number.isNaN(e.beta) || Number.isNaN(e.gamma)) return null
-  return { beta: e.beta, gamma: e.gamma }
-}
+const HEADING_SMOOTH = 0.32
+const BORESIGHT_SMOOTH = 0.28
 
 export function useOrientation(viewMode: ViewMode, initialManualHeading = 0) {
   const [state, setState] = useState<OrientState>({
@@ -35,10 +36,11 @@ export function useOrientation(viewMode: ViewMode, initialManualHeading = 0) {
     permissionGranted: false,
   })
   const [manualHeading, setManualHeading] = useState(initialManualHeading)
-  /** When true, use manual heading on touch devices (north reset or dome drag). */
+  /** When true, ignore compass (north-up lock or desktop drag). */
   const [manualHeadingActive, setManualHeadingActive] = useState(false)
   const manualHeadingActiveRef = useRef(manualHeadingActive)
   const deviceHeadingRef = useRef(0)
+  const compassOffsetRef = useRef<number | null>(null)
   manualHeadingActiveRef.current = manualHeadingActive
 
   useEffect(() => {
@@ -71,43 +73,88 @@ export function useOrientation(viewMode: ViewMode, initialManualHeading = 0) {
   useEffect(() => {
     let sawAbsolute = false
 
-    const applyHeading = (heading: number) => {
-      deviceHeadingRef.current = heading
-      setState((s) => {
-        const nextHeading = smoothHeadingDeg(s.headingDeg, heading, HEADING_SMOOTH)
-        return { ...s, headingDeg: nextHeading, permissionGranted: true }
-      })
+    const applySample = (heading: number | null, bore: Boresight | null) => {
+      if (heading != null) deviceHeadingRef.current = heading
+      setState((s) => ({
+        ...s,
+        headingDeg: heading != null ? smoothHeadingDeg(s.headingDeg, heading, HEADING_SMOOTH) : s.headingDeg,
+        boresight:
+          viewMode === 'aim' && bore ? smoothBoresight(s.boresight, bore, BORESIGHT_SMOOTH) : viewMode === 'aim' ? s.boresight : null,
+        permissionGranted: true,
+      }))
     }
 
-    const onOrient = (e: DeviceOrientationEvent, trustRelative: boolean) => {
-      const h = compassHeadingFromEvent(e, { trustRelativeAlpha: trustRelative })
-      if (h != null) applyHeading(h)
+    const headingFromEvent = (e: DeviceOrientationEvent, absolute: boolean): number | null => {
+      const iosHeading = iosCompassHeading(e)
+      const angles = readDeviceAngles(e)
+      const screenAngle = screenOrientationAngle()
 
-      if (viewMode !== 'aim') return
-
-      const tilt = readTilt(e)
-      if (h == null || !tilt) {
-        setState((s) => ({ ...s, boresight: null }))
-        return
+      if (iosHeading != null) {
+        if (angles) {
+          const relative = tiltCompensatedHeadingDeg(angles.alpha, angles.beta, angles.gamma, screenAngle)
+          if (relative != null) {
+            compassOffsetRef.current = shortestHeadingDeltaDeg(relative, iosHeading)
+          }
+        }
+        return iosHeading
       }
-      const bore = boresightFromDeviceTilt(h, tilt.beta, tilt.gamma)
-      setState((s) => ({ ...s, boresight: bore }))
+
+      if (!angles) return null
+      const raw = tiltCompensatedHeadingDeg(angles.alpha, angles.beta, angles.gamma, screenAngle)
+      if (raw == null) return null
+      if (absolute) return raw
+      if (compassOffsetRef.current != null) {
+        return (raw + compassOffsetRef.current + 360) % 360
+      }
+      return raw
+    }
+
+    const boresightFromEvent = (
+      e: DeviceOrientationEvent,
+      heading: number | null,
+      absolute: boolean,
+    ): Boresight | null => {
+      const angles = readDeviceAngles(e)
+      if (!angles) return null
+      const look = lookDirectionFromOrientation(angles.alpha, angles.beta, angles.gamma)
+      if (!look) {
+        if (heading == null) return null
+        return { azimuthDeg: heading, elevationDeg: 0 }
+      }
+      if (absolute) return look
+
+      const screenAngle = screenOrientationAngle()
+      const relativeScreen = tiltCompensatedHeadingDeg(
+        angles.alpha,
+        angles.beta,
+        angles.gamma,
+        screenAngle,
+      )
+      if (relativeScreen == null || heading == null) {
+        return heading != null ? { azimuthDeg: heading, elevationDeg: look.elevationDeg } : look
+      }
+      const delta = shortestHeadingDeltaDeg(relativeScreen, look.azimuthDeg)
+      return {
+        azimuthDeg: (heading + delta + 360) % 360,
+        elevationDeg: look.elevationDeg,
+      }
+    }
+
+    const onOrient = (e: DeviceOrientationEvent, absolute: boolean) => {
+      const heading = headingFromEvent(e, absolute)
+      const bore = viewMode === 'aim' ? boresightFromEvent(e, heading, absolute) : null
+      if (heading == null && bore == null) return
+      applySample(heading, bore)
     }
 
     const onAbsolute = (e: DeviceOrientationEvent) => {
       sawAbsolute = true
-      onOrient(e, false)
+      onOrient(e, true)
     }
 
     const onRelative = (e: DeviceOrientationEvent) => {
-      if (sawAbsolute) {
-        const absolute = (e as DeviceOrientationEvent & { absolute?: boolean }).absolute
-        if (absolute) {
-          onOrient(e, false)
-          return
-        }
-      }
-      onOrient(e, true)
+      if (sawAbsolute && !isAbsoluteOrientationEvent(e) && iosCompassHeading(e) == null) return
+      onOrient(e, isAbsoluteOrientationEvent(e))
     }
 
     window.addEventListener('deviceorientationabsolute', onAbsolute, true)
@@ -136,9 +183,13 @@ export function useOrientation(viewMode: ViewMode, initialManualHeading = 0) {
   )
 
   const resetHeadingNorth = useCallback(() => {
+    if (manualHeadingActiveRef.current && Math.round(manualHeading) % 360 === 0) {
+      setManualHeadingActive(false)
+      return
+    }
     setManualHeadingActive(true)
     setManualHeading(0)
-  }, [])
+  }, [manualHeading])
 
   return {
     headingDeg: effectiveHeading,
