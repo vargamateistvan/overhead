@@ -179,13 +179,13 @@
 
   .hud-toolbar-btn {
     @apply inline-flex min-w-0 flex-1 items-center justify-center gap-1 rounded-sm px-2 py-1 font-label text-[10px] text-dark-on-surface-variant transition-colors;
-    @apply max-sm:px-0.5 max-sm:py-0.5 max-sm:text-[9px];
+    @apply max-sm:min-h-[1.2rem] max-sm:gap-0 max-sm:rounded-[3px] max-sm:px-0 max-sm:py-0 max-sm:text-[8px];
     @apply hover:bg-white/[0.06] hover:text-dark-on-surface;
     @apply sm:flex-none;
   }
 
   .hud-toolbar-btn-icon {
-    @apply px-1.5 max-sm:px-0.5;
+    @apply px-1.5 max-sm:px-0 max-sm:py-0;
   }
 
   .hud-toolbar-btn-live {
@@ -483,11 +483,19 @@
     }
 
     .hud-station-observer .hud-toolbar-btn .material-symbols-outlined {
-      @apply text-[11px];
+      @apply text-[10px];
     }
 
     .hud-station-observer .hud-toolbar {
-      @apply p-px;
+      @apply min-h-0 p-px;
+    }
+
+    .hud-station-observer header .hud-ghost-btn {
+      @apply h-5 w-5 shrink-0 rounded-[3px] p-0;
+    }
+
+    .hud-station-observer header .hud-ghost-btn .material-symbols-outlined {
+      @apply text-[12px];
     }
 
     .hud-station-observer .observer-source-label {
@@ -537,7 +545,11 @@
     }
 
     .playback-transport-btn {
-      @apply min-w-[2.75rem] px-1.5 py-0.5 text-[8px];
+      @apply min-h-[1.2rem] min-w-[2.35rem] px-1 py-0 text-[7px];
+    }
+
+    .playback-live-dot {
+      @apply h-1 w-1;
     }
 
     .app-root:has(.hud-corner-panel-right) .hud-corner-panel-left {
