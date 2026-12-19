@@ -32,7 +32,7 @@ export function AstronomyEventsBox({
 
   const shellClass = embedded
     ? 'astronomy-events-embedded pointer-events-auto hud-station flex w-full min-h-[9rem] max-h-[12rem] flex-col gap-0.5 p-1.5 max-sm:min-h-0 max-sm:max-h-[3.25rem] max-sm:gap-0 max-sm:p-0.5 sm:gap-1'
-    : 'pointer-events-auto hud-station absolute z-20 hidden lg:flex w-[14.5rem] max-h-[min(42vh,22rem)] flex-col gap-1.5 p-2 left-[max(0.5rem,env(safe-area-inset-left,0px))] top-1/2 -translate-y-1/2'
+    : 'pointer-events-auto hud-station absolute z-20 hidden lg:flex w-[12.5rem] max-h-[min(42vh,22rem)] flex-col gap-1.5 p-2 left-[max(0.5rem,env(safe-area-inset-left,0px))] top-1/2 -translate-y-1/2'
 
   return (
     <section aria-label="Upcoming astronomy events" className={shellClass}>

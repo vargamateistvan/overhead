@@ -107,8 +107,12 @@ export function ObserverStation({
 
         {!showLocationForm ? (
           <>
-            <div className="observer-stats grid grid-cols-2 gap-1.5">
-              <ObserverStat label="Position" value={latLonLine ?? 'Set location'} className="col-span-2" />
+            <div className="observer-stats grid grid-cols-2 gap-1.5 sm:gap-1.5">
+              <ObserverStat
+                label="Position"
+                value={latLonLine ?? 'Set location'}
+                className="observer-stat-position col-span-2"
+              />
               <ObserverStat label="Simulation" value={timeLabel} />
               <ObserverStat label="Conditions" value={skyLabel} />
             </div>
@@ -228,9 +232,11 @@ function ObserverStat({
   className?: string
 }) {
   return (
-    <div className={`observer-stat glass-inset px-1.5 py-1 ${className}`}>
-      <span className="block font-label text-[9px] font-medium text-dark-on-surface-variant">{label}</span>
-      <span className="observer-stat-value font-mono text-[10px] leading-snug font-semibold text-dark-on-surface tabular-nums break-words">
+    <div className={`observer-stat glass-inset px-1.5 py-1 max-sm:px-1 max-sm:py-0.5 ${className}`}>
+      <span className="observer-stat-label block font-label text-[9px] font-medium text-dark-on-surface-variant max-sm:inline">
+        {label}
+      </span>
+      <span className="observer-stat-value font-mono text-[10px] leading-snug font-semibold text-dark-on-surface tabular-nums break-words max-sm:break-normal">
         {value}
       </span>
     </div>
