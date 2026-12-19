@@ -666,7 +666,7 @@ function LayerChip({
       <span className="material-symbols-outlined" aria-hidden="true">
         {icon}
       </span>
-      <span>{shortLabel}</span>
+      <span className="hidden sm:inline">{shortLabel}</span>
     </button>
   )
 }
