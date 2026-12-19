@@ -48,12 +48,12 @@ export function InfoPanel({
       aria-label="Sky information"
       className="hud-corner-panel hud-corner-panel-left info-panel-dock glass-scroll"
     >
-      <div className="sm:hidden">
+      <div className="info-panel-events-slot sm:hidden">
         <AstronomyEventsBox
           embedded
           hidden={false}
           nowMs={nowMs}
-          maxItems={3}
+          maxItems={4}
           issPass={issPass}
           onSelectEvent={onSelectEvent}
         />

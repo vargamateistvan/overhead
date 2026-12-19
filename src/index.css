@@ -381,7 +381,7 @@
   }
 
   .info-panel-dock .astronomy-events-embedded {
-    @apply shrink-0;
+    @apply min-h-0 shrink-0;
   }
 
   .playback-dock {
@@ -404,7 +404,7 @@
     /* Playback + info stack height for corner panels and dome inset */
     :root {
       --hud-playback-h: 5.85rem;
-      --hud-info-h: min(15vh, 4.35rem);
+      --hud-info-h: min(28vh, 7.75rem);
     }
 
     .sky-stage {
@@ -467,6 +467,9 @@
       transform: none;
       bottom: calc(var(--hud-playback-h) + env(safe-area-inset-bottom, 0px));
       max-height: var(--hud-info-h);
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
     }
 
     .hud-corner-panel-right {
@@ -514,15 +517,33 @@
     }
 
     .info-panel-dock {
-      @apply gap-0 border-t-0 p-0.5;
+      @apply min-h-0 flex-1 flex-col gap-1 overflow-hidden border-t border-white/[0.06] bg-black/14 p-1;
+    }
+
+    .info-panel-events-slot {
+      @apply flex min-h-0 flex-1 flex-col overflow-hidden;
+    }
+
+    .info-panel-dock .astronomy-events-embedded {
+      @apply min-h-0 flex-1 overflow-hidden shadow-sm shadow-black/20;
+    }
+
+    .info-panel-dock .astronomy-events-list {
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
     }
 
     .info-panel-dock .hud-kicker {
-      @apply text-[8px] tracking-[0.1em];
+      @apply text-[9px] tracking-[0.12em] text-dark-on-surface-variant;
     }
 
-    .info-panel-dock .hud-station {
+    .info-panel-dock .hud-station:not(.astronomy-events-embedded) {
       @apply bg-transparent shadow-none;
+    }
+
+    .info-panel-dock .astronomy-events-embedded .glass-inset {
+      @apply bg-white/[0.06];
     }
 
     .playback-bar section[aria-label='Simulation time'] > .relative {
@@ -539,7 +560,7 @@
   }
 
   .info-panel-dock {
-    @apply flex flex-col gap-0.5 overflow-y-auto overscroll-contain border-t border-white/[0.04] bg-black/6 p-1 backdrop-blur-sm sm:gap-1 sm:p-1.5;
+    @apply flex flex-col gap-0.5 overflow-hidden overscroll-contain border-t border-white/[0.04] bg-black/6 p-1 backdrop-blur-sm sm:gap-1 sm:overflow-y-auto sm:p-1.5;
   }
 
   .playback-transport-btn {
