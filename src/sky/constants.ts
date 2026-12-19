@@ -15,7 +15,7 @@ export const DOME_VIEW_SIZE = 940
 export const DOME_VIEW_HALF = DOME_VIEW_SIZE / 2
 
 /** Telemetry labels on the polar dome (SVG `fontFamily`). */
-export const DOME_MONO_FONT = 'JetBrains Mono'
+export const DOME_MONO_FONT = 'IBM Plex Mono'
 
 export function elevationDegForRingRadius(r: number): number {
   return Math.round(90 * (1 - r / HORIZON_R))

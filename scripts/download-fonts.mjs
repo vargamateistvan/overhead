@@ -16,8 +16,6 @@ const CSS_REQUESTS = {
   'outfit-latin.woff2': 'https://fonts.googleapis.com/css2?family=Outfit:wght@400..600&display=swap',
   'ibm-plex-mono-latin.woff2':
     'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap',
-  'jetbrains-mono-latin.woff2':
-    'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap',
 }
 
 function pickLatinWoff2(css) {

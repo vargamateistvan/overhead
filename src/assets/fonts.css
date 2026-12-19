@@ -22,11 +22,3 @@
   font-weight: 400 600;
   src: url('./ibm-plex-mono-latin.woff2') format('woff2');
 }
-
-@font-face {
-  font-family: 'JetBrains Mono';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400 600;
-  src: url('./jetbrains-mono-latin.woff2') format('woff2');
-}
