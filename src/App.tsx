@@ -176,19 +176,19 @@ export default function App() {
   const cycleSatelliteLayer = () => {
     if (!layers.satellites) {
       setLayers((l) => ({ ...l, satellites: true }))
-      setSatelliteFilter('primary')
-      return
-    }
-    if (satelliteFilter === 'primary') {
       setSatelliteFilter('all')
       return
     }
     if (satelliteFilter === 'all') {
+      setSatelliteFilter('primary')
+      return
+    }
+    if (satelliteFilter === 'primary') {
       setSatelliteFilter('minor')
       return
     }
     setLayers((l) => ({ ...l, satellites: false }))
-    setSatelliteFilter('primary')
+    setSatelliteFilter('all')
   }
 
   const aircraftPinIds = useMemo(() => {

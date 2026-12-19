@@ -172,7 +172,7 @@ export function defaultAppSettings(): StoredAppSettings {
     nightVision: false,
     viewMode: 'overhead',
     layers: { ...DEFAULT_LAYERS },
-    satelliteFilter: 'primary',
+    satelliteFilter: 'all',
     manualHeading: 0,
   }
 }
