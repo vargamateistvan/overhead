@@ -319,7 +319,8 @@ export default function App() {
         }`}
       >
         <SummaryStrip
-          hidden={hudHidden || inspectorTarget != null}
+          hidden={hudHidden}
+          compact={inspectorTarget != null}
           summary={summary}
           issPassLine={issPassLine}
           catalogAge={catalogAge}

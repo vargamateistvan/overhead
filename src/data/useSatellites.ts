@@ -19,12 +19,30 @@ export function useSatellites(
   issPassLine: string | null
 } {
   const workerRef = useRef<Worker | null>(null)
+  const observerRef = useRef(observer)
+  const tickMsRef = useRef(live ? Date.now() : simTime.getTime())
+  const catalogReadyRef = useRef(false)
   const [targets, setTargets] = useState<SkyTarget[]>([])
   const [catalogMeta, setCatalogMeta] = useState<CatalogMeta | null>(null)
   const [issPassLine, setIssPassLine] = useState<string | null>(null)
   const tickMs = live ? Date.now() : simTime.getTime()
+  observerRef.current = observer
+  tickMsRef.current = tickMs
+
+  const postTick = () => {
+    const currentObserver = observerRef.current
+    if (!currentObserver || !workerRef.current || !catalogReadyRef.current) return
+    workerRef.current.postMessage({
+      type: 'tick',
+      timeMs: tickMsRef.current,
+      lat: currentObserver.lat,
+      lon: currentObserver.lon,
+      altKm: currentObserver.altM / 1000,
+    })
+  }
 
   useEffect(() => {
+    catalogReadyRef.current = false
     const worker = new SatelliteWorker()
     workerRef.current = worker
 
@@ -51,6 +69,11 @@ export function useSatellites(
 
     worker.onmessage = (ev: MessageEvent) => {
       const msg = ev.data
+      if (msg.type === 'ready') {
+        catalogReadyRef.current = true
+        postTick()
+        return
+      }
       if (msg.type === 'sats') {
         const sats: SkyTarget[] = msg.satellites.map(
           (s: {
@@ -93,7 +116,7 @@ export function useSatellites(
         const timeStr = t.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
         setIssPassLine(`Next bright pass: ISS · ${timeStr} · Max ${msg.peakElDeg.toFixed(0)}°`)
       }
-      if (msg.type === 'issPass' && 'none' in msg) {
+      if (msg.type === 'issPass' && 'none' in msg && catalogReadyRef.current) {
         setIssPassLine(null)
       }
     }
@@ -101,30 +124,19 @@ export function useSatellites(
     return () => {
       worker.terminate()
       workerRef.current = null
+      catalogReadyRef.current = false
     }
   }, [])
 
   useEffect(() => {
-    if (!observer || !workerRef.current) return
-    workerRef.current.postMessage({
-      type: 'tick',
-      timeMs: tickMs,
-      lat: observer.lat,
-      lon: observer.lon,
-      altKm: observer.altM / 1000,
-    })
+    postTick()
   }, [observer, tickMs])
 
   useEffect(() => {
     if (!live || !observer) return
     const id = window.setInterval(() => {
-      workerRef.current?.postMessage({
-        type: 'tick',
-        timeMs: Date.now(),
-        lat: observer.lat,
-        lon: observer.lon,
-        altKm: observer.altM / 1000,
-      })
+      tickMsRef.current = Date.now()
+      postTick()
     }, 1000)
     return () => clearInterval(id)
   }, [live, observer])
