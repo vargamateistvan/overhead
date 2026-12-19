@@ -545,11 +545,11 @@
     }
 
     .playback-transport-btn {
-      @apply min-h-[1.2rem] min-w-[2.35rem] px-1 py-0 text-[7px];
+      @apply min-h-[1.35rem] min-w-[1.35rem] px-0.5 py-0;
     }
 
-    .playback-live-dot {
-      @apply h-1 w-1;
+    .playback-transport-btn .playback-live-dot {
+      @apply right-px top-px h-1 w-1;
     }
 
     .app-root:has(.hud-corner-panel-right) .hud-corner-panel-left {
@@ -645,9 +645,17 @@
   }
 
   .playback-transport-btn {
-    @apply inline-flex min-w-[3.25rem] items-center justify-center gap-1 rounded-sm px-2 py-1 font-mono text-[9px] tabular-nums text-dark-on-surface-variant transition-colors;
+    @apply relative inline-flex min-h-[1.65rem] min-w-[1.65rem] items-center justify-center gap-0.5 rounded-sm px-1 py-1 text-dark-on-surface-variant transition-colors;
     @apply hover:bg-white/[0.06] hover:text-dark-on-surface;
     @apply disabled:pointer-events-none disabled:opacity-40;
+  }
+
+  .playback-transport-btn .material-symbols-outlined {
+    @apply text-[14px] leading-none max-sm:text-[12px];
+  }
+
+  .playback-transport-btn .playback-live-dot {
+    @apply absolute right-0.5 top-0.5;
   }
 
   .playback-transport-btn-active {

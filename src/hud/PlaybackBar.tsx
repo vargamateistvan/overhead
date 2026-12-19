@@ -39,24 +39,31 @@ export function PlaybackBar({
               type="button"
               className={`playback-transport-btn ${live ? 'playback-transport-btn-active' : ''}`}
               aria-pressed={live}
+              aria-label="Resume live time"
+              title="Live"
               onClick={onResumeLive}
             >
-              <span
-                className={`playback-live-dot ${live ? 'playback-live-dot-on' : ''}`}
-                aria-hidden="true"
-              />
-              Live
+              <span className="material-symbols-outlined text-[14px] leading-none" aria-hidden="true">
+                update
+              </span>
+              {live ? (
+                <span className="playback-live-dot playback-live-dot-on" aria-hidden="true" />
+              ) : null}
             </button>
             <button
               type="button"
               className={`playback-transport-btn ${!live ? 'playback-transport-btn-active' : ''}`}
               aria-pressed={!live}
+              aria-label="Pause simulation"
+              title="Pause"
               onClick={() => {
                 if (live) onLiveToggle()
               }}
               disabled={!live}
             >
-              Pause
+              <span className="material-symbols-outlined text-[14px] leading-none" aria-hidden="true">
+                pause
+              </span>
             </button>
           </div>
           <div className="min-w-0 flex-1">
