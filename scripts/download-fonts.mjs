@@ -17,20 +17,20 @@ const CSS_REQUESTS = {
   'plus-jakarta-sans-latin.woff2':
     'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..600&display=swap',
   'jetbrains-mono-latin.woff2':
-    'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap',
+    'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400..600&display=swap',
 }
 
+/** Google Fonts CSS puts the subset comment immediately before each @font-face. */
 function pickLatinWoff2(css) {
-  const blocks = css.split('@font-face')
-  for (const block of blocks) {
-    if (!block.includes('.woff2')) continue
-    if (block.includes('U+0000-00FF') || block.includes('/* latin */')) {
-      const m = block.match(/url\((https:\/\/[^)]+\.woff2)\)/)
-      if (m) return m[1]
-    }
+  const re = /\/\*\s*([^*]+)\*\/\s*@font-face\s*\{([^}]+)\}/g
+  let match
+  while ((match = re.exec(css))) {
+    const label = match[1].trim()
+    if (label !== 'latin') continue
+    const url = match[2].match(/url\((https:\/\/[^)]+)\)\s*format\(\s*['"]woff2['"]\s*\)/)
+    if (url) return url[1]
   }
-  const m = css.match(/url\((https:\/\/fonts\.gstatic\.com\/[^)]+\.woff2)\)/)
-  return m?.[1] ?? null
+  return null
 }
 
 async function downloadFamily(cssUrl, outName) {
