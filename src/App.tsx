@@ -7,6 +7,8 @@ import { CommandBar } from './hud/CommandBar'
 import { clampTimeMs, defaultScrubWindow, formatSimTimeLabel } from './hud/timeScrub'
 import { Inspector } from './hud/Inspector'
 import { SummaryStrip } from './hud/SummaryStrip'
+import { AstronomyEventsBox } from './hud/AstronomyEventsBox'
+import type { AstronomyEvent } from './data/astronomyEvents'
 import { KEYBOARD_SHORTCUTS_TEXT, useKeyboardShortcuts } from './hud/useKeyboardShortcuts'
 import {
   computeConstellationLabels,
@@ -328,19 +330,29 @@ export default function App() {
       ? `${formatCoords(observer.lat, observer.lon)} · ${formatSimTimeLabel(simTime)}`
       : 'Waiting for location…'
 
-  const jumpToIssPass = () => {
-    if (!issPass) return
+  const jumpToTimeMs = (peakTimeMs: number, selectId?: string | null) => {
     let { startMs, endMs } = scrubWindow
-    if (issPass.peakTimeMs < startMs || issPass.peakTimeMs > endMs) {
-      const win = defaultScrubWindow(issPass.peakTimeMs)
+    if (peakTimeMs < startMs || peakTimeMs > endMs) {
+      const win = defaultScrubWindow(peakTimeMs)
       startMs = win.startMs
       endMs = win.endMs
       setScrubWindow(win)
     }
-    const ms = clampTimeMs(issPass.peakTimeMs, startMs, endMs)
+    const ms = clampTimeMs(peakTimeMs, startMs, endMs)
     setPausedAt(new Date(ms))
     setLive(false)
-    setSelectedId(ISS_SAT_ID)
+    if (selectId !== undefined) setSelectedId(selectId)
+  }
+
+  const jumpToIssPass = () => {
+    if (!issPass) return
+    jumpToTimeMs(issPass.peakTimeMs, ISS_SAT_ID)
+  }
+
+  const jumpToAstronomyEvent = (event: AstronomyEvent) => {
+    const t = Date.parse(event.at)
+    if (!Number.isFinite(t)) return
+    jumpToTimeMs(t, null)
   }
 
   const onLiveToggle = () =>
@@ -396,6 +408,12 @@ export default function App() {
       }`}
     >
       <CoffeeWidget suppressed={nightVision || (inspectorTarget != null && !hudHidden)} />
+      <AstronomyEventsBox
+        hidden={hudHidden}
+        suppressed={inspectorTarget != null && !hudHidden}
+        nowMs={simTime.getTime()}
+        onSelectEvent={jumpToAstronomyEvent}
+      />
       {shortcutHint ? (
         <p className="pointer-events-none absolute left-1/2 top-2 z-30 -translate-x-1/2 rounded-sm bg-black/70 px-3 py-1 font-mono text-[9px] text-dark-on-surface">
           {shortcutHint}

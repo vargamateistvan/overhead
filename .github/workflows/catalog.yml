@@ -33,6 +33,7 @@ jobs:
           node scripts/fetch-comets.mjs
           node scripts/fetch-celestial.mjs
           node scripts/fetch-meteor-showers.mjs
+          node scripts/fetch-astronomy-events.mjs
 
       - name: Commit and push catalog updates
         env:
@@ -51,7 +52,8 @@ jobs:
             const stars = JSON.parse(fs.readFileSync('src/catalog/stars.json','utf8'));
             const lines = JSON.parse(fs.readFileSync('src/catalog/constellation-lines.json','utf8'));
             const showers = JSON.parse(fs.readFileSync('src/catalog/meteor-showers.json','utf8'));
-            console.log(omm.records.length + ' sats, ' + stars.length + ' stars, ' + lines.length + ' constellations lines, ' + showers.length + ' meteor showers');
+            const astro = JSON.parse(fs.readFileSync('src/catalog/astronomy-events.json','utf8'));
+            console.log(omm.records.length + ' sats, ' + stars.length + ' stars, ' + lines.length + ' constellations lines, ' + showers.length + ' meteor showers, ' + astro.events.length + ' sky events');
           ")
           git commit -m "chore: refresh catalog (${SUMMARY})"
           git pull --rebase origin "$BRANCH"

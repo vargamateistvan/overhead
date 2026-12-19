@@ -13,7 +13,8 @@
     "test:e2e:install": "playwright install chromium",
     "mint-adsb-lol-key": "node scripts/mint-adsb-lol-key.mjs",
     "fetch-celestial": "node scripts/fetch-celestial.mjs",
-    "fetch-meteor-showers": "node scripts/fetch-meteor-showers.mjs"
+    "fetch-meteor-showers": "node scripts/fetch-meteor-showers.mjs",
+    "fetch-astronomy-events": "node scripts/fetch-astronomy-events.mjs"
   },
   "dependencies": {
     "astronomy-engine": "^2.1.19",

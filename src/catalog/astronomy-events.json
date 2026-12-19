@@ -1,0 +1,154 @@
+{
+  "fetchedAt": "2026-12-19T13:34:42.575Z",
+  "horizonDays": 548,
+  "events": [
+    {
+      "id": "dec-solstice-2026",
+      "kind": "season",
+      "title": "December solstice",
+      "at": "2026-12-21T20:50:22.187Z"
+    },
+    {
+      "id": "meteor-qua-2027",
+      "kind": "meteorShower",
+      "title": "Quadrantids peak",
+      "at": "2027-01-03T12:00:00.000Z",
+      "detail": "ZHR ~80"
+    },
+    {
+      "id": "solar-eclipse-2027-02-06",
+      "kind": "solarEclipse",
+      "title": "Annular solar eclipse",
+      "at": "2027-02-06T15:59:32.957Z",
+      "detail": "Path peak -31°, -48°"
+    },
+    {
+      "id": "mar-equinox-2027",
+      "kind": "season",
+      "title": "March equinox",
+      "at": "2027-03-20T20:24:43.453Z"
+    },
+    {
+      "id": "saturn-opposition-2027-04-07",
+      "kind": "opposition",
+      "title": "Saturn opposition",
+      "at": "2027-04-07T17:17:02.159Z",
+      "detail": "Best visibility overnight"
+    },
+    {
+      "id": "meteor-eta-2027",
+      "kind": "meteorShower",
+      "title": "Eta Aquariids peak",
+      "at": "2027-05-06T12:00:00.000Z",
+      "detail": "ZHR ~50"
+    },
+    {
+      "id": "jun-solstice-2027",
+      "kind": "season",
+      "title": "June solstice",
+      "at": "2027-06-21T14:10:33.792Z"
+    },
+    {
+      "id": "meteor-sda-2027",
+      "kind": "meteorShower",
+      "title": "Southern Delta Aquariids peak",
+      "at": "2027-07-30T12:00:00.000Z",
+      "detail": "ZHR ~25"
+    },
+    {
+      "id": "solar-eclipse-2027-08-02",
+      "kind": "solarEclipse",
+      "title": "Total solar eclipse",
+      "at": "2027-08-02T10:06:34.636Z",
+      "detail": "Path peak 25°, 33°"
+    },
+    {
+      "id": "meteor-per-2027",
+      "kind": "meteorShower",
+      "title": "Perseids peak",
+      "at": "2027-08-12T12:00:00.000Z",
+      "detail": "ZHR ~100"
+    },
+    {
+      "id": "jupiter-opposition-2027-08-31",
+      "kind": "opposition",
+      "title": "Jupiter opposition",
+      "at": "2027-08-31T07:34:49.417Z",
+      "detail": "Best visibility overnight"
+    },
+    {
+      "id": "sep-equinox-2027",
+      "kind": "season",
+      "title": "September equinox",
+      "at": "2027-09-23T06:01:18.345Z"
+    },
+    {
+      "id": "meteor-ori-2027",
+      "kind": "meteorShower",
+      "title": "Orionids peak",
+      "at": "2027-10-21T12:00:00.000Z",
+      "detail": "ZHR ~20"
+    },
+    {
+      "id": "meteor-gem-2027",
+      "kind": "meteorShower",
+      "title": "Geminids peak",
+      "at": "2027-12-14T12:00:00.000Z",
+      "detail": "ZHR ~150"
+    },
+    {
+      "id": "dec-solstice-2027",
+      "kind": "season",
+      "title": "December solstice",
+      "at": "2027-12-22T02:42:18.622Z"
+    },
+    {
+      "id": "meteor-qua-2028",
+      "kind": "meteorShower",
+      "title": "Quadrantids peak",
+      "at": "2028-01-03T12:00:00.000Z",
+      "detail": "ZHR ~80"
+    },
+    {
+      "id": "lunar-eclipse-2028-01-12",
+      "kind": "lunarEclipse",
+      "title": "Partial lunar eclipse",
+      "at": "2028-01-12T04:13:00.859Z",
+      "detail": "Partial"
+    },
+    {
+      "id": "solar-eclipse-2028-01-26",
+      "kind": "solarEclipse",
+      "title": "Annular solar eclipse",
+      "at": "2028-01-26T15:07:42.381Z",
+      "detail": "Path peak 3°, -52°"
+    },
+    {
+      "id": "mar-equinox-2028",
+      "kind": "season",
+      "title": "March equinox",
+      "at": "2028-03-20T02:17:01.018Z"
+    },
+    {
+      "id": "mars-opposition-2028-03-21",
+      "kind": "opposition",
+      "title": "Mars opposition",
+      "at": "2028-03-21T03:08:50.891Z",
+      "detail": "Best visibility overnight"
+    },
+    {
+      "id": "saturn-opposition-2028-04-20",
+      "kind": "opposition",
+      "title": "Saturn opposition",
+      "at": "2028-04-20T12:09:48.166Z",
+      "detail": "Best visibility overnight"
+    },
+    {
+      "id": "meteor-eta-2028",
+      "kind": "meteorShower",
+      "title": "Eta Aquariids peak",
+      "at": "2028-05-06T12:00:00.000Z",
+      "detail": "ZHR ~50"
+    }
+  ]
+}
