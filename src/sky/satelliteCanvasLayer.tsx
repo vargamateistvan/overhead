@@ -1,8 +1,14 @@
 import { useLayoutEffect, useRef } from 'react'
 import type { SkyTarget } from '../types'
-import { DOME_ACCENT, DOME_VIEW_HALF, DOME_VIEW_SIZE } from './constants'
+import { DOME_ACCENT, DOME_ACCENT_SOFT, DOME_MONO_FONT, DOME_VIEW_HALF, DOME_VIEW_SIZE } from './constants'
 import { domeSvgOversampleScale } from './domeZoom'
-import { applyDomeCanvasTransform, MINOR_SAT_DOT_RADIUS } from './satelliteCanvas'
+import {
+  applyDomeCanvasTransform,
+  minorSatelliteLabelFontSize,
+  MINOR_SAT_DOT_RADIUS,
+  satelliteShortLabel,
+  shouldDrawMinorSatelliteLabels,
+} from './satelliteCanvas'
 
 type ProjectFn = (az: number, el: number) => { x: number; y: number; visible: boolean }
 
@@ -37,15 +43,26 @@ export function SatelliteCanvas({ satellites, project, domeSizePx, zoom }: Props
 
     applyDomeCanvasTransform(ctx, rasterPx, dpr)
     ctx.clearRect(-DOME_VIEW_HALF, -DOME_VIEW_HALF, DOME_VIEW_SIZE, DOME_VIEW_SIZE)
-    ctx.fillStyle = DOME_ACCENT
-    ctx.globalAlpha = 0.55
+
+    const showLabels = shouldDrawMinorSatelliteLabels(zoom)
+    const labelSize = minorSatelliteLabelFontSize(zoom)
 
     for (const s of satellites) {
       const pos = project(s.azimuthDeg, s.elevationDeg)
       if (!pos.visible) continue
+      ctx.globalAlpha = 0.55
+      ctx.fillStyle = DOME_ACCENT
       ctx.beginPath()
       ctx.arc(pos.x, pos.y, MINOR_SAT_DOT_RADIUS, 0, Math.PI * 2)
       ctx.fill()
+      if (showLabels && labelSize > 0) {
+        ctx.globalAlpha = 0.78
+        ctx.fillStyle = DOME_ACCENT_SOFT
+        ctx.font = `500 ${labelSize}px ${DOME_MONO_FONT}`
+        ctx.textAlign = 'left'
+        ctx.textBaseline = 'middle'
+        ctx.fillText(satelliteShortLabel(s.label), pos.x + 5, pos.y - 1)
+      }
     }
   }, [satellites, project, domeSizePx, zoom])
 

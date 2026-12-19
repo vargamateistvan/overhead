@@ -1,5 +1,6 @@
 import type { SkyTarget } from '../types'
 import { DOME_VIEW_HALF, DOME_VIEW_SIZE } from './constants'
+import { clampDomeZoom, DOME_ZOOM_MINOR_LABELS } from './domeZoom'
 
 /** Map SVG viewBox coords (origin at dome center) onto the canvas bitmap. */
 export function applyDomeCanvasTransform(
@@ -16,6 +17,28 @@ type ProjectFn = (az: number, el: number) => { x: number; y: number; visible: bo
 
 export const MINOR_SAT_DOT_RADIUS = 1.1
 export const MINOR_SAT_CANVAS_HIT_PX = 10
+
+export function shouldDrawMinorSatelliteLabels(zoom: number): boolean {
+  return clampDomeZoom(zoom) >= DOME_ZOOM_MINOR_LABELS - 1e-3
+}
+
+/** ViewBox font size for canvas labels (ramps up from 150% zoom). */
+export function minorSatelliteLabelFontSize(zoom: number): number {
+  const z = clampDomeZoom(zoom)
+  if (z < DOME_ZOOM_MINOR_LABELS - 1e-3) return 0
+  return Math.min(9, 4.8 + (z - DOME_ZOOM_MINOR_LABELS) * 2.6)
+}
+
+/** Compact dome label for bulk TLE satellites (Starlink, etc.). */
+export function satelliteShortLabel(name: string): string {
+  const starlink = /^STARLINK[-\s]?/i.exec(name)
+  if (starlink) {
+    const rest = name.slice(starlink[0].length).trim()
+    return rest ? `SL ${rest}` : 'SL'
+  }
+  if (name.length > 16) return `${name.slice(0, 14)}…`
+  return name
+}
 
 export function svgClientToViewBox(
   svg: SVGSVGElement,

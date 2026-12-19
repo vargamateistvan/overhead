@@ -1,6 +1,8 @@
 export const DOME_ZOOM_MIN = 0.85
 export const DOME_ZOOM_MAX = 2.75
 export const DOME_ZOOM_DEFAULT = 1
+/** Canvas minor-sat labels appear at this zoom and above (150%). */
+export const DOME_ZOOM_MINOR_LABELS = 1.5
 export const DOME_ZOOM_SLIDER_STEP_PCT = 5
 export const DOME_ZOOM_BUTTON_STEP = 0.15
 
