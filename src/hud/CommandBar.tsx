@@ -103,7 +103,7 @@ export function CommandBar(props: Props) {
           aria-label="Sky layers"
           className="pointer-events-auto hud-layer-rail hud-layer-rail-dock lg:w-auto"
         >
-          <div className="hud-layer-rail-scroll p-1 sm:p-1.5">
+          <div className="hud-layer-rail-scroll sm:p-1.5">
             <LayerChip
               layer="aircraft"
               label="Aircraft"

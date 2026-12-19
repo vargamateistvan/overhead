@@ -330,17 +330,17 @@
 
   .hud-layer-chip {
     @apply inline-flex shrink-0 items-center gap-0.5 rounded-sm bg-white/[0.04] px-1.5 py-0.5 font-label text-[9px] leading-none text-dark-on-surface-variant transition-colors;
-    @apply max-sm:min-w-0 max-sm:flex-1 max-sm:justify-center max-sm:gap-0 max-sm:px-0.5 max-sm:py-1;
+    @apply max-sm:min-w-0 max-sm:flex-1 max-sm:justify-center max-sm:gap-0 max-sm:rounded-[3px] max-sm:px-0 max-sm:py-0.5;
     @apply hover:bg-white/[0.08] hover:text-dark-on-surface;
   }
 
   .hud-layer-chip .material-symbols-outlined {
-    @apply text-[12px] leading-none max-sm:text-[14px];
+    @apply text-[12px] leading-none max-sm:text-[11px];
   }
 
   .hud-layer-rail-scroll {
     @apply flex w-full min-w-0 flex-nowrap items-stretch justify-end gap-0.5 overflow-x-auto overscroll-x-contain;
-    @apply max-sm:justify-between max-sm:gap-0.5 max-sm:overflow-x-hidden;
+    @apply max-sm:justify-between max-sm:gap-px max-sm:overflow-x-hidden max-sm:p-0.5;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: thin;
   }
