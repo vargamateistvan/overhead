@@ -181,15 +181,12 @@ export function computeConstellationSegments(
   date: Date,
 ): { id: string; points: { az: number; el: number }[]; visible: boolean }[] {
   const obs = toAstroObserver(observer)
-  const byId = new Map((starsCatalog as StarRecord[]).map((s) => [s.id, s]))
-  const polylines = constellationPolylines as string[][]
+  const polylines = constellationPolylines as [number, number][][]
 
   return polylines.map((chain, i) => {
     const coords: { az: number; el: number }[] = []
-    for (const sid of chain) {
-      const star = byId.get(sid)
-      if (!star) continue
-      const hor = Horizon(date, obs, star.ra, star.dec, 'normal')
+    for (const [ra, dec] of chain) {
+      const hor = Horizon(date, obs, ra, dec, 'normal')
       coords.push({ az: hor.azimuth, el: hor.altitude })
     }
     const anyAbove = coords.some((c) => c.el > 0)

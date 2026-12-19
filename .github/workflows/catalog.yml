@@ -1,4 +1,4 @@
-name: Refresh satellite catalog
+name: Refresh catalog
 
 on:
   schedule:
@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: refresh-satellite-catalog
+  group: refresh-catalog
   cancel-in-progress: true
 
 permissions:
@@ -23,11 +23,16 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Install dependencies (astronomy-engine for meteor fetch)
+        run: yarn install --frozen-lockfile
+
       - name: Fetch CelesTrak groups and merge catalog
         run: |
           node scripts/fetch-catalog-groups.mjs
           node scripts/merge-catalog.mjs
           node scripts/fetch-comets.mjs
+          node scripts/fetch-celestial.mjs
+          node scripts/fetch-meteor-showers.mjs
 
       - name: Commit and push catalog updates
         env:
@@ -35,12 +40,19 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add public/catalog/
+          git add public/catalog/ src/catalog/
           if git diff --staged --quiet; then
             echo "Catalog unchanged; nothing to commit."
             exit 0
           fi
-          COUNT=$(node -p "JSON.parse(require('fs').readFileSync('public/catalog/omm.json','utf8')).records.length")
-          git commit -m "chore: refresh CelesTrak catalog (${COUNT} satellites)"
+          SUMMARY=$(node -e "
+            const fs = require('fs');
+            const omm = JSON.parse(fs.readFileSync('public/catalog/omm.json','utf8'));
+            const stars = JSON.parse(fs.readFileSync('src/catalog/stars.json','utf8'));
+            const lines = JSON.parse(fs.readFileSync('src/catalog/constellation-lines.json','utf8'));
+            const showers = JSON.parse(fs.readFileSync('src/catalog/meteor-showers.json','utf8'));
+            console.log(omm.records.length + ' sats, ' + stars.length + ' stars, ' + lines.length + ' constellations lines, ' + showers.length + ' meteor showers');
+          ")
+          git commit -m "chore: refresh catalog (${SUMMARY})"
           git pull --rebase origin "$BRANCH"
           git push origin "HEAD:$BRANCH"

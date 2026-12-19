@@ -27,16 +27,19 @@ Enable Pages with source **GitHub Actions**. Push to `main` runs [`.github/workf
 
 Set repository variable `ADSB_PROXY_URL` to the worker URL for CI builds.
 
-## Satellite catalog
+## Catalog data
 
-CelesTrak TLE groups are merged into `public/catalog/omm.json`. Refresh locally:
+CelesTrak TLE groups are merged into `public/catalog/omm.json`. Bright stars, constellation lines, and meteor showers live in `src/catalog/` (from d3-celestial and the IMO calendar). Refresh locally:
 
 ```bash
 node scripts/fetch-catalog-groups.mjs
 node scripts/merge-catalog.mjs
+node scripts/fetch-comets.mjs
+node scripts/fetch-celestial.mjs
+node scripts/fetch-meteor-showers.mjs
 ```
 
-On GitHub, [`.github/workflows/catalog.yml`](.github/workflows/catalog.yml) runs every 12 hours (and on **Actions → Refresh satellite catalog → Run workflow**). When orbits change it commits updates to `public/catalog/`; that push retriggers the Pages deploy.
+On GitHub, [`.github/workflows/catalog.yml`](.github/workflows/catalog.yml) runs every 12 hours (and on **Actions → Refresh catalog → Run workflow**). When data changes it commits updates to `public/catalog/` and `src/catalog/`; that push retriggers the Pages deploy.
 
 ## Tests
 
