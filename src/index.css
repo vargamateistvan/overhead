@@ -367,17 +367,19 @@
   }
 
   .hud-corner-panel {
-    @apply absolute z-[24] w-[min(46vw,16.5rem)];
+    @apply absolute z-[24];
     bottom: max(0.25rem, env(safe-area-inset-bottom, 0px));
   }
 
   .hud-corner-panel-left {
     left: max(0.5rem, env(safe-area-inset-left, 0px));
+    width: min(62vw, 22rem);
     max-height: min(58vh, 22rem);
   }
 
   .hud-corner-panel-right {
     right: max(0.5rem, env(safe-area-inset-right, 0px));
+    width: min(46vw, 16.5rem);
     max-height: min(40vh, 12rem);
   }
 
@@ -390,13 +392,13 @@
     bottom: max(0.25rem, env(safe-area-inset-bottom, 0px));
     left: max(0.5rem, env(safe-area-inset-left, 0px));
     right: max(0.5rem, env(safe-area-inset-right, 0px));
-    padding-left: min(9.75rem, 42vw);
+    padding-left: min(11.25rem, 50vw);
     padding-right: min(9.75rem, 42vw);
   }
 
   @media (min-width: 640px) {
     .playback-dock {
-      padding-left: min(17rem, 38vw);
+      padding-left: min(22.5rem, 42vw);
       padding-right: min(17rem, 38vw);
     }
   }
