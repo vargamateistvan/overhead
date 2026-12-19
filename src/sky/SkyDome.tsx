@@ -1,4 +1,6 @@
 import { useMemo, type RefObject } from 'react'
+import type { MilkyWaySample } from '../data/milkyWay'
+import { MilkyWayLayer } from './MilkyWayLayer'
 import type { AircraftSample } from '../data/aircraftTrails'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import type { AircraftState, SkyTarget } from '../types'
@@ -47,7 +49,7 @@ type Props = {
   aircraftTrail?: AircraftSample[]
   meteors?: SkyTarget[]
   comets?: SkyTarget[]
-  milkyWayPolyline?: { az: number; el: number }[]
+  milkyWayMesh?: MilkyWaySample[][]
   horizonObstruction?: { az: number; el: number }[]
   constellations: ConstSegment[]
   svgRef?: RefObject<SVGSVGElement | null>
@@ -74,7 +76,7 @@ export function SkyDome({
   aircraftTrail = [],
   meteors = [],
   comets = [],
-  milkyWayPolyline = [],
+  milkyWayMesh = [],
   horizonObstruction = [],
   constellations,
   selectedId,
@@ -137,15 +139,6 @@ export function SkyDome({
     const fromSkyTarget = Boolean((e.target as Element).closest?.('.sky-target'))
     maybePickCanvasSatellite(e.clientX, e.clientY, fromSkyTarget)
   }
-
-  const milkyWayPts = useMemo(() => {
-    if (!layers.milkyWay || milkyWayPolyline.length < 2) return ''
-    return milkyWayPolyline
-      .map((p) => project(p.az, p.el))
-      .filter((p) => p.visible)
-      .map((p) => `${p.x},${p.y}`)
-      .join(' ')
-  }, [layers.milkyWay, milkyWayPolyline, project])
 
   const obstructionPath = useMemo(() => {
     if (horizonObstruction.length < 2) return null
@@ -214,6 +207,9 @@ export function SkyDome({
           aria-label="Polar overhead sky dome"
         >
           <defs>
+            <clipPath id="dome-horizon-clip">
+              <circle cx={0} cy={0} r={410} />
+            </clipPath>
             <radialGradient id="modern-dome-bg" cx="50%" cy="50%" r="50%">
               <stop
                 offset="0%"
@@ -248,6 +244,17 @@ export function SkyDome({
                 <feMergeNode in="SourceGraphic" />
               </feMerge>
             </filter>
+            <filter id="mw-soft" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="2.1" />
+            </filter>
+            <filter id="mw-cloud" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="7.5" />
+            </filter>
+            <radialGradient id="mw-cloud-glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#f4f7fc" stopOpacity={0.95} />
+              <stop offset="45%" stopColor="#c5d2e6" stopOpacity={0.45} />
+              <stop offset="100%" stopColor="#8ea0bc" stopOpacity={0} />
+            </radialGradient>
             <CelestialBodyDefs />
           </defs>
 
@@ -286,16 +293,8 @@ export function SkyDome({
             />
           ) : null}
 
-          {milkyWayPts ? (
-            <polyline
-              points={milkyWayPts}
-              fill="none"
-              stroke="#7c8aad"
-              strokeWidth={10}
-              strokeLinecap="round"
-              opacity={0.09}
-              pointerEvents="none"
-            />
+          {layers.milkyWay && milkyWayMesh.length > 0 ? (
+            <MilkyWayLayer mesh={milkyWayMesh} project={project} />
           ) : null}
 
           {layers.constellations ? (

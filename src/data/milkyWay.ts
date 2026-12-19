@@ -18,20 +18,211 @@ function galacticToEquatorial(lDeg: number, bDeg: number): { ra: number; dec: nu
   return { ra: ((ra * 180) / Math.PI + 360) % 360, dec: (dec * 180) / Math.PI }
 }
 
+export type MilkyWaySample = { l: number; b: number; az: number; el: number }
+
+export type MilkyWayQuad = {
+  points: string
+  fill: string
+  opacity: number
+}
+
+export type MilkyWayCloud = {
+  x: number
+  y: number
+  rx: number
+  ry: number
+  rotateDeg: number
+  opacity: number
+}
+
+const MESH_LATITUDES_DEG = [-16, -12, -8, -5, -3, -1.5, 0, 1.5, 3, 5, 8, 12, 16] as const
+
+const STAR_CLOUDS: { l: number; b: number; spanDeg: number; opacity: number }[] = [
+  { l: 0, b: -1.5, spanDeg: 22, opacity: 0.28 },
+  { l: 26, b: -0.8, spanDeg: 12, opacity: 0.18 },
+  { l: 50, b: 0.4, spanDeg: 11, opacity: 0.14 },
+  { l: 80, b: 1.2, spanDeg: 14, opacity: 0.16 },
+  { l: 112, b: -0.5, spanDeg: 10, opacity: 0.12 },
+  { l: 140, b: 1.5, spanDeg: 9, opacity: 0.1 },
+]
+
+function wrapLon(lDeg: number): number {
+  return ((lDeg % 360) + 360) % 360
+}
+
+function lonDelta(lDeg: number): number {
+  const l = wrapLon(lDeg)
+  return l > 180 ? l - 360 : l
+}
+
+/** Relative surface brightness of the Milky Way at galactic (l, b). */
+export function milkyWayIntensity(lDeg: number, bDeg: number): number {
+  const l = lonDelta(lDeg)
+  const bulge = Math.exp(-(l * l) / (2 * 38 * 38))
+  const sigma = 5.2 + 7.5 * bulge
+  const plane = Math.exp(-(bDeg * bDeg) / (2 * sigma * sigma))
+  const riftCore = Math.exp(-(bDeg * bDeg) / (2 * 1.7 * 1.7))
+  const riftAlong = l > -25 && l < 85 ? 1 : 0.35
+  const rift = 1 - 0.55 * riftCore * riftAlong * (0.45 + 0.55 * bulge)
+  return Math.max(0, (0.42 + 0.58 * bulge) * plane * rift)
+}
+
+function sampleLatitude(
+  obs: ReturnType<typeof toAstroObserver>,
+  date: Date,
+  bDeg: number,
+  steps: number,
+): MilkyWaySample[] {
+  const pts: MilkyWaySample[] = []
+  for (let i = 0; i <= steps; i++) {
+    const l = (i / steps) * 360
+    const { ra, dec } = galacticToEquatorial(l, bDeg)
+    const hor = Horizon(date, obs, ra, dec, 'normal')
+    pts.push({ l, b: bDeg, az: hor.azimuth, el: hor.altitude })
+  }
+  return pts
+}
+
+/** Centerline of the galactic plane (legacy / tests). */
 export function computeMilkyWayPolyline(
   observer: Observer,
   date: Date,
-  steps = 36,
+  steps = 72,
 ): { az: number; el: number }[] {
+  return sampleLatitude(toAstroObserver(observer), date, 0, steps).map(({ az, el }) => ({
+    az,
+    el: Math.max(0, el),
+  }))
+}
+
+/** Parallel great circles forming a soft band on the dome. */
+export function computeMilkyWayBand(
+  observer: Observer,
+  date: Date,
+  steps = 72,
+): { az: number; el: number }[][] {
   const obs = toAstroObserver(observer)
-  const pts: { az: number; el: number }[] = []
-  for (let i = 0; i <= steps; i++) {
-    const l = (i / steps) * 360
-    const { ra, dec } = galacticToEquatorial(l, 0)
-    const hor = Horizon(date, obs, ra, dec, 'normal')
-    if (hor.altitude > -2) pts.push({ az: hor.azimuth, el: Math.max(0, hor.altitude) })
+  return [-8, -4, 0, 4, 8].map((b) =>
+    sampleLatitude(obs, date, b, steps).map(({ az, el }) => ({ az, el: Math.max(0, el) })),
+  )
+}
+
+/** Dense galactic mesh used to paint a filled band. */
+export function computeMilkyWayMesh(
+  observer: Observer,
+  date: Date,
+  steps = 180,
+): MilkyWaySample[][] {
+  const obs = toAstroObserver(observer)
+  return MESH_LATITUDES_DEG.map((b) => sampleLatitude(obs, date, b, steps))
+}
+
+type Projected = { x: number; y: number; visible: boolean }
+type ProjectFn = (az: number, el: number) => Projected
+
+function fillForBand(bMid: number, intensity: number): string {
+  if (Math.abs(bMid) < 1.6 && intensity < 0.24) return '#1c2533'
+  if (intensity > 0.55) return '#e7eef8'
+  if (intensity > 0.32) return '#c3d0e4'
+  return '#8f9eb8'
+}
+
+function edgeLen(a: Projected, b: Projected): number {
+  return Math.hypot(a.x - b.x, a.y - b.y)
+}
+
+/** Filled band tiles. Skip tiles whose projected edges are too long (zenith / horizon tears). */
+export function buildMilkyWayQuads(
+  mesh: MilkyWaySample[][],
+  project: ProjectFn,
+  maxEdge = 42,
+): MilkyWayQuad[] {
+  const quads: MilkyWayQuad[] = []
+  for (let row = 0; row < mesh.length - 1; row++) {
+    const inner = mesh[row]
+    const outer = mesh[row + 1]
+    const n = Math.min(inner.length, outer.length)
+    for (let i = 0; i < n - 1; i++) {
+      const a = inner[i]
+      const b = inner[i + 1]
+      const c = outer[i + 1]
+      const d = outer[i]
+      const pa = project(a.az, a.el)
+      const pb = project(b.az, b.el)
+      const pc = project(c.az, c.el)
+      const pd = project(d.az, d.el)
+      if (!pa.visible || !pb.visible || !pc.visible || !pd.visible) continue
+      if (
+        edgeLen(pa, pb) > maxEdge ||
+        edgeLen(pb, pc) > maxEdge ||
+        edgeLen(pc, pd) > maxEdge ||
+        edgeLen(pd, pa) > maxEdge
+      ) {
+        continue
+      }
+      const lMid = (a.l + b.l) / 2
+      const bMid = (a.b + d.b) / 2
+      const intensity = milkyWayIntensity(lMid, bMid)
+      if (intensity < 0.03) continue
+      const edgeFade = Math.max(0.28, 1 - Math.abs(bMid) / 18)
+      const mottle = 0.86 + 0.14 * Math.sin(lMid * 0.37 + bMid * 1.7)
+      quads.push({
+        points: `${pa.x},${pa.y} ${pb.x},${pb.y} ${pc.x},${pc.y} ${pd.x},${pd.y}`,
+        fill: fillForBand(bMid, intensity),
+        opacity: (0.08 + intensity * 0.38) * edgeFade * mottle,
+      })
+    }
   }
-  return pts
+  return quads
+}
+
+export function buildMilkyWayClouds(mesh: MilkyWaySample[][], project: ProjectFn): MilkyWayCloud[] {
+  const equator = mesh.find((row) => row[0]?.b === 0) ?? mesh[Math.floor(mesh.length / 2)]
+  if (!equator || equator.length < 3) return []
+  const clouds: MilkyWayCloud[] = []
+  for (const cloud of STAR_CLOUDS) {
+    const sample = equator.reduce((best, pt) =>
+      Math.abs(lonDelta(pt.l - cloud.l)) < Math.abs(lonDelta(best.l - cloud.l)) ? pt : best,
+    )
+    const next = equator[Math.min(equator.length - 1, equator.indexOf(sample) + 1)] ?? sample
+    const pos = project(sample.az, sample.el)
+    const ahead = project(next.az, next.el)
+    if (!pos.visible) continue
+    const dx = ahead.visible ? ahead.x - pos.x : 1
+    const dy = ahead.visible ? ahead.y - pos.y : 0
+    const rotateDeg = (Math.atan2(dy, dx) * 180) / Math.PI
+    const scale = Math.max(10, cloud.spanDeg * 2.4)
+    clouds.push({
+      x: pos.x,
+      y: pos.y,
+      rx: scale,
+      ry: scale * 0.42,
+      rotateDeg,
+      opacity: cloud.opacity,
+    })
+  }
+  return clouds
+}
+
+/** Split a horizon-wrapped polyline so SVG does not draw chords across the dome. */
+export function projectSkyPolylineToSegments(
+  polyline: { az: number; el: number }[],
+  project: (az: number, el: number) => Projected,
+): string[] {
+  const segments: string[] = []
+  let current: string[] = []
+
+  for (const p of polyline) {
+    const pos = project(p.az, p.el)
+    if (!pos.visible) {
+      if (current.length >= 2) segments.push(current.join(' '))
+      current = []
+      continue
+    }
+    current.push(`${pos.x},${pos.y}`)
+  }
+  if (current.length >= 2) segments.push(current.join(' '))
+  return segments
 }
 
 export function milkyWayVisible(sunAltDeg: number, moonAltDeg: number, moonLitPct: number): boolean {

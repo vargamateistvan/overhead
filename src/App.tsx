@@ -37,7 +37,7 @@ import type { AppLayers, SatelliteTierFilter, SkyTarget, ViewMode } from './type
 import { appendSeeingHints, formatObservingSummary } from './data/observingQuality'
 import { useBortle } from './data/useBortle'
 import {
-  computeMilkyWayPolyline,
+  computeMilkyWayMesh,
   milkyWayVisible,
   moonAltitudeAndLit,
 } from './data/milkyWay'
@@ -232,10 +232,10 @@ export default function App() {
 
   const sunAlt = observer ? sunAltitude(observer, simTime) : -90
   const moonSky = observer ? moonAltitudeAndLit(observer, simTime) : { alt: 0, litPct: 0 }
-  const milkyWayPolyline = useMemo(
+  const milkyWayMesh = useMemo(
     () =>
       observer && layers.milkyWay && milkyWayVisible(sunAlt, moonSky.alt, moonSky.litPct)
-        ? computeMilkyWayPolyline(observer, simTime)
+        ? computeMilkyWayMesh(observer, simTime)
         : [],
     [observer, simTime.getTime(), layers.milkyWay, sunAlt, moonSky],
   )
@@ -445,7 +445,7 @@ export default function App() {
           aircraftTrail={aircraftTrail}
           meteors={meteors}
           comets={comets}
-          milkyWayPolyline={milkyWayPolyline}
+          milkyWayMesh={milkyWayMesh}
           horizonObstruction={horizonObstruction}
           constellations={constellations}
           selectedId={effectiveSelected}
