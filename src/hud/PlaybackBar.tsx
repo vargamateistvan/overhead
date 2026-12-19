@@ -29,7 +29,7 @@ export function PlaybackBar({
   return (
     <div className="playback-dock" aria-label="Time playback">
       <article className="playback-bar">
-        <div className="playback-bar-layout flex flex-col gap-1 sm:flex-row sm:items-start sm:gap-2.5">
+        <div className="playback-bar-layout flex flex-col gap-1 max-sm:flex-row max-sm:items-center sm:flex-row sm:items-start sm:gap-2.5">
           <div
             className="playback-transport max-sm:flex-row max-sm:gap-1"
             role="group"

@@ -89,7 +89,7 @@ export function TimeScrubber({
 
   return (
     <section className="playback-time-scrub flex flex-col gap-1.5 sm:gap-1.5" aria-label="Simulation time">
-      <div className="flex items-center justify-between gap-2 min-w-0">
+      <div className="playback-time-meta flex items-center justify-between gap-2 min-w-0">
         <p className="hud-kicker">Time</p>
         <span className="font-mono text-[9px] tabular-nums text-dark-on-surface-variant truncate">
           {offsetLabel}

@@ -83,7 +83,7 @@ export function ObserverStation({
             locating={locating}
           />
           <div className="min-w-0 flex-1">
-            <p className="hud-kicker">Observer</p>
+            <p className="observer-kicker hud-kicker">Observer</p>
             <h1 className="font-headline text-[14px] leading-tight font-semibold text-dark-on-surface truncate">
               {place.label}
             </h1>

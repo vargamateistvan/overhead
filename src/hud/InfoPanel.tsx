@@ -7,9 +7,9 @@ const MOBILE_SKY_EVENTS_KEY = 'overhead.mobileSkyEventsOpen'
 
 function loadMobileSkyEventsOpen(): boolean {
   try {
-    return sessionStorage.getItem(MOBILE_SKY_EVENTS_KEY) !== '0'
+    return sessionStorage.getItem(MOBILE_SKY_EVENTS_KEY) === '1'
   } catch {
-    return true
+    return false
   }
 }
 

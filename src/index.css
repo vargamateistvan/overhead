@@ -436,9 +436,9 @@
   @media (max-width: 639px) {
     /* Playback + info stack height for corner panels and dome inset */
     :root {
-      --hud-playback-h: 5.85rem;
-      --hud-info-h: min(28vh, 7.75rem);
-      --hud-info-h-collapsed: 2.35rem;
+      --hud-playback-h: 4.35rem;
+      --hud-info-h: min(24vh, 6.5rem);
+      --hud-info-h-collapsed: 1.85rem;
     }
 
     .app-root:has(.info-panel-events-collapsed) {
@@ -446,12 +446,12 @@
     }
 
     .sky-stage {
-      padding-top: 0.25rem;
-      padding-bottom: calc(var(--hud-playback-h) + var(--hud-info-h) + 0.5rem);
+      padding-top: 0;
+      padding-bottom: calc(var(--hud-playback-h) + var(--hud-info-h) + 0.35rem);
     }
 
     .hud-shell {
-      @apply gap-1 p-1.5;
+      @apply gap-0.5 p-1;
     }
 
     .hud-layer-rail-dock {
@@ -463,15 +463,31 @@
     }
 
     .hud-station-observer > div {
-      @apply gap-1 p-1.5;
+      @apply gap-0.5 p-1;
     }
 
     .hud-station-observer .hud-source-icon {
-      @apply h-7 w-7;
+      @apply h-6 w-6;
+    }
+
+    .hud-station-observer .observer-kicker {
+      @apply sr-only;
     }
 
     .hud-station-observer h1 {
-      @apply text-[13px];
+      @apply text-[12px] leading-none;
+    }
+
+    .hud-station-observer .hud-toolbar .font-label {
+      @apply hidden;
+    }
+
+    .hud-station-observer .hud-toolbar-btn .material-symbols-outlined {
+      @apply text-[11px];
+    }
+
+    .hud-station-observer .hud-toolbar {
+      @apply p-px;
     }
 
     .hud-station-observer .observer-source-label {
@@ -534,28 +550,35 @@
     }
 
     .playback-bar {
-      @apply max-w-none gap-1 rounded-none px-1.5 py-1;
+      @apply max-w-none gap-0 rounded-none px-1 py-0.5;
     }
 
     .playback-bar-layout {
       @apply gap-1;
     }
 
-    .playback-time-scrub {
-      @apply gap-1;
+    .playback-transport {
+      @apply flex-row gap-px p-px;
     }
 
-    .playback-time-scrub .hud-kicker {
-      @apply sr-only;
+    .playback-time-scrub {
+      @apply min-w-0 gap-0;
+    }
+
+    .playback-time-meta {
+      @apply hidden;
+    }
+
+    .playback-time-scrub > .relative {
+      @apply h-2;
     }
 
     .playback-time-steps {
-      @apply flex-nowrap overflow-x-auto overscroll-x-contain pb-0.5;
-      -webkit-overflow-scrolling: touch;
+      @apply hidden;
     }
 
     .info-panel-dock {
-      @apply min-h-0 flex-1 flex-col gap-1 overflow-hidden border-t border-white/[0.06] bg-black/14 p-1;
+      @apply min-h-0 flex-1 flex-col gap-0.5 overflow-hidden border-t border-white/[0.06] bg-black/14 p-0.5;
     }
 
     .info-panel-events-slot {
@@ -567,7 +590,7 @@
     }
 
     .astronomy-events-mobile-toggle {
-      min-height: 1.35rem;
+      min-height: 1.15rem;
     }
 
     .info-panel-dock .astronomy-events-embedded {
