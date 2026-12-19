@@ -63,6 +63,31 @@ function buildStars(starsGeo, names) {
   return out
 }
 
+function buildConstellationLabels(constGeo) {
+  /** @type {{ id: string, name: string, ra: number, dec: number }[]} */
+  const out = []
+  for (const f of constGeo.features ?? []) {
+    const id = String(f.id ?? f.properties?.desig ?? '')
+    const name = String(f.properties?.name ?? f.properties?.en ?? id)
+    const coords = f.geometry?.coordinates
+    if (!id || !Array.isArray(coords) || coords.length < 2) continue
+    let ra = Number(coords[0])
+    const dec = Number(coords[1])
+    if (!Number.isFinite(ra) || !Number.isFinite(dec)) continue
+    if (Math.abs(ra) > 24) ra = ra / 15
+    while (ra < 0) ra += 24
+    while (ra >= 24) ra -= 24
+    out.push({
+      id,
+      name,
+      ra: round(ra, 4),
+      dec: round(dec, 4),
+    })
+  }
+  out.sort((a, b) => a.name.localeCompare(b.name))
+  return out
+}
+
 function buildConstellationLines(linesGeo) {
   /** @type {[number, number][][]} */
   const polylines = []
@@ -88,21 +113,24 @@ function round(n, digits) {
 }
 
 async function main() {
-  const [starsGeo, names, linesGeo] = await Promise.all([
+  const [starsGeo, names, linesGeo, constGeo] = await Promise.all([
     fetchJson(`${BASE}/stars.6.json`),
     fetchJson(`${BASE}/starnames.json`),
     fetchJson(`${BASE}/constellations.lines.json`),
+    fetchJson(`${BASE}/constellations.json`),
   ])
 
   const stars = buildStars(starsGeo, names)
   const lines = buildConstellationLines(linesGeo)
+  const labels = buildConstellationLabels(constGeo)
 
   mkdirSync(catalogDir, { recursive: true })
   writeFileSync(join(catalogDir, 'stars.json'), JSON.stringify(stars, null, 2) + '\n')
   writeFileSync(join(catalogDir, 'constellation-lines.json'), JSON.stringify(lines, null, 2) + '\n')
+  writeFileSync(join(catalogDir, 'constellation-labels.json'), JSON.stringify(labels, null, 2) + '\n')
 
   console.log(
-    `fetch-celestial: wrote ${stars.length} star(s), ${lines.length} constellation segment(s) to src/catalog/`,
+    `fetch-celestial: wrote ${stars.length} star(s), ${lines.length} constellation segment(s), ${labels.length} constellation label(s) to src/catalog/`,
   )
 }
 

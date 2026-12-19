@@ -8,6 +8,9 @@ import {
   isDefaultDomeZoom,
   panForZoomAtFocal,
   scaleDomeZoom,
+  shouldShowCelestialNames,
+  shouldShowStarName,
+  starMagnitudeLabelCutoff,
   stepDomeZoom,
 } from './domeZoom'
 
@@ -53,5 +56,16 @@ describe('domeZoom', () => {
     expect(domeZoomFromPercent(150)).toBe(1.5)
     expect(isDefaultDomeZoom(1)).toBe(true)
     expect(isDefaultDomeZoom(1.02)).toBe(false)
+  })
+
+  it('ramps star label cutoff when zoomed in', () => {
+    expect(shouldShowCelestialNames(1)).toBe(false)
+    expect(shouldShowCelestialNames(1.5)).toBe(true)
+    expect(starMagnitudeLabelCutoff(1)).toBe(1.5)
+    expect(starMagnitudeLabelCutoff(2.75)).toBeGreaterThan(2.9)
+    expect(shouldShowStarName(1, 2, false)).toBe(false)
+    expect(shouldShowStarName(1, 1.2, false)).toBe(true)
+    expect(shouldShowStarName(2.75, 2.8, false)).toBe(true)
+    expect(shouldShowStarName(1, 99, true)).toBe(true)
   })
 })

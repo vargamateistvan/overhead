@@ -8,7 +8,13 @@ import { clampTimeMs, defaultScrubWindow, formatSimTimeLabel } from './hud/timeS
 import { Inspector } from './hud/Inspector'
 import { SummaryStrip } from './hud/SummaryStrip'
 import { KEYBOARD_SHORTCUTS_TEXT, useKeyboardShortcuts } from './hud/useKeyboardShortcuts'
-import { computeConstellationSegments, computePlanetsAndLuminaries, computeStars, sunAltitude } from './data/celestial'
+import {
+  computeConstellationLabels,
+  computeConstellationSegments,
+  computePlanetsAndLuminaries,
+  computeStars,
+  sunAltitude,
+} from './data/celestial'
 import {
   aircraftCallsign,
   aircraftSpeedLabel,
@@ -220,6 +226,11 @@ export default function App() {
   const constellations = useMemo(
     () => (observer ? computeConstellationSegments(observer, simTime) : []),
     [observer, simTime.getTime()],
+  )
+  const constellationLabels = useMemo(
+    () =>
+      observer && layers.constellations ? computeConstellationLabels(observer, simTime) : [],
+    [observer, simTime.getTime(), layers.constellations],
   )
   const meteors = useMemo(
     () => (observer && layers.meteors ? computeMeteorTargets(observer, simTime) : []),
@@ -448,6 +459,7 @@ export default function App() {
           milkyWayMesh={milkyWayMesh}
           horizonObstruction={horizonObstruction}
           constellations={constellations}
+          constellationLabels={constellationLabels}
           selectedId={effectiveSelected}
           aircraftFocusId={selectedId ?? lockedId}
           project={project}

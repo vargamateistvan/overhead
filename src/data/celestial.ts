@@ -9,6 +9,7 @@ import {
 } from 'astronomy-engine'
 import starsCatalog from '../catalog/stars.json'
 import constellationPolylines from '../catalog/constellation-lines.json'
+import constellationLabelCatalog from '../catalog/constellation-labels.json'
 import type { Observer as AppObserver, SkyTarget } from '../types'
 import { formatAzEl } from '../sky/project'
 
@@ -162,6 +163,7 @@ export function computeStars(observer: AppObserver, date: Date): SkyTarget[] {
       kind: 'star',
       hip: star.hip,
       label: name,
+      magnitude: star.mag,
       azimuthDeg: hor.azimuth,
       elevationDeg: hor.altitude,
       badge: `${star.mag >= 0 ? '+' : ''}${star.mag.toFixed(2)} mag`,
@@ -196,6 +198,26 @@ export function computeConstellationSegments(
       visible: anyAbove,
     }
   })
+}
+
+type ConstellationLabelRecord = { id: string; name: string; ra: number; dec: number }
+
+export function computeConstellationLabels(observer: AppObserver, date: Date): SkyTarget[] {
+  const obs = toAstroObserver(observer)
+  const rows = constellationLabelCatalog as ConstellationLabelRecord[]
+  const out: SkyTarget[] = []
+  for (const row of rows) {
+    const hor = Horizon(date, obs, row.ra, row.dec, 'normal')
+    if (hor.altitude <= 0) continue
+    out.push({
+      id: `const-label-${row.id}`,
+      kind: 'star',
+      label: row.name,
+      azimuthDeg: hor.azimuth,
+      elevationDeg: hor.altitude,
+    })
+  }
+  return out
 }
 
 export function computePlanetsAndLuminaries(observer: AppObserver, date: Date): SkyTarget[] {

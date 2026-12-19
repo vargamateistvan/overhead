@@ -33,7 +33,12 @@ import {
 } from './satelliteCanvas'
 import { SatelliteCanvas } from './satelliteCanvasLayer'
 import { aircraftDomeLabelPos } from './project'
-import { domeSvgOversampleScale } from './domeZoom'
+import {
+  celestialNameFontSize,
+  domeSvgOversampleScale,
+  shouldShowCelestialNames,
+  shouldShowStarName,
+} from './domeZoom'
 import { useDomeZoomSurface } from './useDomeZoomSurface'
 
 type ConstSegment = { id: string; points: { az: number; el: number }[]; visible: boolean }
@@ -52,6 +57,7 @@ type Props = {
   milkyWayMesh?: MilkyWaySample[][]
   horizonObstruction?: { az: number; el: number }[]
   constellations: ConstSegment[]
+  constellationLabels?: SkyTarget[]
   svgRef?: RefObject<SVGSVGElement | null>
   selectedId: string | null
   /** Clicked or locked aircraft — always show dome labels for this target. */
@@ -79,6 +85,7 @@ export function SkyDome({
   milkyWayMesh = [],
   horizonObstruction = [],
   constellations,
+  constellationLabels = [],
   selectedId,
   aircraftFocusId,
   project,
@@ -94,6 +101,8 @@ export function SkyDome({
 }: Props) {
   const daylight = sunAlt > 0
   const coarsePointer = useMediaQuery('(pointer: coarse)')
+  const showCelestialNames = shouldShowCelestialNames(zoom)
+  const celestialLabelSize = celestialNameFontSize(zoom)
   const {
     rootRef,
     surfaceRef,
@@ -312,6 +321,27 @@ export function SkyDome({
                   />
                 )
               })}
+              {showCelestialNames ? (
+                <g
+                  id="layer-constellation-labels"
+                  fill="#64748B"
+                  fontSize={celestialLabelSize}
+                  fontFamily={DOME_MONO_FONT}
+                  fontWeight={500}
+                  pointerEvents="none"
+                  stroke="none"
+                >
+                  {constellationLabels.map((c) => {
+                    const pos = project(c.azimuthDeg, c.elevationDeg)
+                    if (!pos.visible) return null
+                    return (
+                      <text key={c.id} x={pos.x} y={pos.y} textAnchor="middle" dominantBaseline="middle" opacity={0.92}>
+                        {c.label}
+                      </text>
+                    )
+                  })}
+                </g>
+              ) : null}
             </g>
           ) : null}
 
@@ -321,9 +351,10 @@ export function SkyDome({
                 const pos = project(star.azimuthDeg, star.elevationDeg)
                 if (!pos.visible) return null
                 const selected = selectedId === star.id
-                const mag = star.badge ? Number.parseFloat(star.badge) : 99
-                const showLabel = selected || (Number.isFinite(mag) && mag < 1.5)
-                const r = Number.isFinite(mag) ? Math.max(1.2, 4 - mag) : 2
+                const mag = star.magnitude
+                const showLabel = shouldShowStarName(zoom, mag, selected)
+                const r =
+                  mag !== undefined && Number.isFinite(mag) ? Math.max(1.2, 4 - mag) : 2
                 return (
                   <g
                     key={star.id}
@@ -334,7 +365,13 @@ export function SkyDome({
                   >
                     <circle cx={pos.x} cy={pos.y} r={r} fill={selected ? '#F1F5F9' : '#94A3B8'} opacity={0.9} />
                     {showLabel ? (
-                      <text x={pos.x + 8} y={pos.y + 3} fill="#CBD5E1" fontSize={11}>
+                      <text
+                        x={pos.x + 8}
+                        y={pos.y + 3}
+                        fill="#CBD5E1"
+                        fontSize={celestialLabelSize}
+                        fontFamily={DOME_MONO_FONT}
+                      >
                         {star.label}
                       </text>
                     ) : null}
