@@ -116,13 +116,15 @@ export function CommandBar(props: Props) {
               <button
                 type="button"
                 onClick={onLiveToggle}
-                className={`hud-toolbar-btn ${live ? 'hud-toolbar-btn-live' : ''}`}
+                className={`hud-toolbar-btn max-sm:gap-0.5 ${live ? 'hud-toolbar-btn-live' : ''}`}
                 aria-pressed={live}
               >
                 <span
-                  className={`w-1.5 h-1.5 rounded-full ${live ? 'bg-dark-secondary shadow-[0_0_6px] shadow-dark-secondary/80' : 'bg-dark-outline'}`}
+                  className={`w-1.5 h-1.5 shrink-0 rounded-full max-sm:w-1 max-sm:h-1 ${live ? 'bg-dark-secondary shadow-[0_0_6px] shadow-dark-secondary/80' : 'bg-dark-outline'}`}
                 />
-                <span className="font-mono text-[10px] tabular-nums">{live ? 'LIVE' : 'PAUSE'}</span>
+                <span className="font-mono text-[10px] tabular-nums max-sm:text-[8px]">
+                  {live ? 'LIVE' : 'PAUSE'}
+                </span>
               </button>
               <span className="hud-toolbar-divider" aria-hidden="true" />
               <button
@@ -131,7 +133,7 @@ export function CommandBar(props: Props) {
                 className={`hud-toolbar-btn ${viewMode === 'aim' ? 'hud-toolbar-btn-active' : ''}`}
                 aria-pressed={viewMode === 'aim'}
               >
-                <span className="material-symbols-outlined text-[12px]" aria-hidden="true">
+                <span className="material-symbols-outlined text-[12px] max-sm:text-[11px]" aria-hidden="true">
                   {viewMode === 'aim' ? 'sensors' : 'radar'}
                 </span>
                 <span className="hidden sm:inline font-label text-[10px]">
@@ -148,7 +150,7 @@ export function CommandBar(props: Props) {
                     onClick={onResetHeadingNorth}
                     className={`hud-toolbar-btn hud-toolbar-btn-icon ${northUpActive ? 'hud-toolbar-btn-active' : ''}`}
                   >
-                    <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
+                    <span className="material-symbols-outlined text-[13px] max-sm:text-[12px]" aria-hidden="true">
                       explore
                     </span>
                   </button>
@@ -161,7 +163,7 @@ export function CommandBar(props: Props) {
                 onClick={onDomeZoomOut}
                 className="hud-toolbar-btn hud-toolbar-btn-icon"
               >
-                <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
+                <span className="material-symbols-outlined text-[13px] max-sm:text-[12px]" aria-hidden="true">
                   zoom_out
                 </span>
               </button>
@@ -169,9 +171,9 @@ export function CommandBar(props: Props) {
                 type="button"
                 aria-label={`Sky dome zoom ${Math.round(domeZoom * 100)} percent. Reset zoom.`}
                 onClick={onDomeZoomReset}
-                className={`hud-toolbar-btn min-w-[2.25rem] tabular-nums ${domeZoom !== 1 ? 'hud-toolbar-btn-active' : ''}`}
+                className={`hud-toolbar-btn tabular-nums sm:min-w-[2.25rem] ${domeZoom !== 1 ? 'hud-toolbar-btn-active' : ''}`}
               >
-                <span className="font-mono text-[9px]">{Math.round(domeZoom * 100)}%</span>
+                <span className="font-mono text-[8px] sm:text-[9px]">{Math.round(domeZoom * 100)}%</span>
               </button>
               <button
                 type="button"
@@ -179,7 +181,7 @@ export function CommandBar(props: Props) {
                 onClick={onDomeZoomIn}
                 className="hud-toolbar-btn hud-toolbar-btn-icon"
               >
-                <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
+                <span className="material-symbols-outlined text-[13px] max-sm:text-[12px]" aria-hidden="true">
                   zoom_in
                 </span>
               </button>
