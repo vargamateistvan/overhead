@@ -367,16 +367,22 @@
   }
 
   .hud-corner-panel {
-    @apply absolute z-[24] max-h-[min(40vh,12rem)] w-[min(46vw,16.5rem)];
+    @apply absolute z-[24] w-[min(46vw,16.5rem)];
     bottom: max(0.25rem, env(safe-area-inset-bottom, 0px));
   }
 
   .hud-corner-panel-left {
     left: max(0.5rem, env(safe-area-inset-left, 0px));
+    max-height: min(58vh, 22rem);
   }
 
   .hud-corner-panel-right {
     right: max(0.5rem, env(safe-area-inset-right, 0px));
+    max-height: min(40vh, 12rem);
+  }
+
+  .info-panel-dock .astronomy-events-embedded {
+    @apply shrink-0;
   }
 
   .playback-dock {

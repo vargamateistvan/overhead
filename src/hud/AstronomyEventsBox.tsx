@@ -26,7 +26,7 @@ export function AstronomyEventsBox({
   if (events.length === 0) return null
 
   const shellClass = embedded
-    ? 'pointer-events-auto hud-station flex w-full min-h-0 max-h-[9.5rem] flex-col gap-1 p-1.5'
+    ? 'astronomy-events-embedded pointer-events-auto hud-station flex w-full min-h-[10.5rem] max-h-[14.5rem] flex-col gap-1 p-1.5'
     : 'pointer-events-auto hud-station absolute z-20 hidden lg:flex w-[14.5rem] max-h-[min(42vh,22rem)] flex-col gap-1.5 p-2 left-[max(0.5rem,env(safe-area-inset-left,0px))] top-1/2 -translate-y-1/2'
 
   return (
