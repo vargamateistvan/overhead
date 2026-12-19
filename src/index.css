@@ -21,6 +21,15 @@
   --color-dark-outline: #4b5a6e;
   --color-dark-outline-variant: #1e293b;
 
+  --color-layer-aircraft: #fbbf24;
+  --color-layer-stars: #94a3b8;
+  --color-layer-constellations: #64748b;
+  --color-layer-planets: #fde68a;
+  --color-layer-satellites: #5da9c4;
+  --color-layer-milky-way: #a8b4cc;
+  --color-layer-meteors: #a78bfa;
+  --color-layer-comets: #93c5fd;
+
   --font-headline: 'Space Grotesk', system-ui, sans-serif;
   --font-title: 'Space Grotesk', system-ui, sans-serif;
   --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
@@ -336,12 +345,36 @@
     scrollbar-width: thin;
   }
 
-  .hud-layer-chip-sky {
-    @apply bg-dark-primary/[0.1] text-dark-primary;
+  .hud-layer-chip-on-aircraft {
+    @apply bg-layer-aircraft/12 text-layer-aircraft hover:bg-layer-aircraft/18 hover:text-layer-aircraft;
   }
 
-  .hud-layer-chip-aircraft {
-    @apply bg-dark-tertiary/[0.1] text-dark-tertiary;
+  .hud-layer-chip-on-stars {
+    @apply bg-layer-stars/12 text-layer-stars hover:bg-layer-stars/18 hover:text-layer-stars;
+  }
+
+  .hud-layer-chip-on-constellations {
+    @apply bg-layer-constellations/14 text-layer-constellations hover:bg-layer-constellations/20 hover:text-layer-constellations;
+  }
+
+  .hud-layer-chip-on-planets {
+    @apply bg-layer-planets/12 text-layer-planets hover:bg-layer-planets/18 hover:text-layer-planets;
+  }
+
+  .hud-layer-chip-on-satellites {
+    @apply bg-layer-satellites/12 text-layer-satellites hover:bg-layer-satellites/18 hover:text-layer-satellites;
+  }
+
+  .hud-layer-chip-on-milky-way {
+    @apply bg-layer-milky-way/14 text-layer-milky-way hover:bg-layer-milky-way/20 hover:text-layer-milky-way;
+  }
+
+  .hud-layer-chip-on-meteors {
+    @apply bg-layer-meteors/12 text-layer-meteors hover:bg-layer-meteors/18 hover:text-layer-meteors;
+  }
+
+  .hud-layer-chip-on-comets {
+    @apply bg-layer-comets/12 text-layer-comets hover:bg-layer-comets/18 hover:text-layer-comets;
   }
 
   .hud-shell {

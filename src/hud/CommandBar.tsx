@@ -110,7 +110,6 @@ export function CommandBar(props: Props) {
               shortLabel="Ac"
               icon="flight"
               active={layers.aircraft}
-              variant="aircraft"
               onClick={() => onLayerToggle('aircraft')}
             />
             <LayerChip
@@ -197,27 +196,38 @@ function satelliteLayerAria(on: boolean, tier: SatelliteTierFilter): string {
   return `Satellites on, ${tierName}. Click to change filter.`
 }
 
+type LayerChipLayer =
+  | 'aircraft'
+  | 'stars'
+  | 'constellations'
+  | 'planets'
+  | 'satellites'
+  | 'milkyWay'
+  | 'meteors'
+  | 'comets'
+
+function layerChipOnClass(layer: LayerChipLayer): string {
+  if (layer === 'milkyWay') return 'hud-layer-chip-on-milky-way'
+  return `hud-layer-chip-on-${layer}`
+}
+
 function LayerChip({
+  layer,
   label,
   shortLabel,
   icon,
   active,
-  variant,
   ariaLabel,
   onClick,
 }: {
-  layer: string
+  layer: LayerChipLayer
   label: string
   shortLabel: string
   icon: string
   active: boolean
-  variant?: 'aircraft'
   ariaLabel?: string
   onClick: () => void
 }) {
-  const activeClass =
-    variant === 'aircraft' ? 'hud-layer-chip-aircraft' : 'hud-layer-chip-sky'
-
   return (
     <button
       type="button"
@@ -225,7 +235,7 @@ function LayerChip({
       aria-label={ariaLabel ?? label}
       title={label}
       onClick={onClick}
-      className={`hud-layer-chip ${active ? activeClass : ''}`}
+      className={`hud-layer-chip ${active ? layerChipOnClass(layer) : ''}`}
     >
       <span className="material-symbols-outlined" aria-hidden="true">
         {icon}

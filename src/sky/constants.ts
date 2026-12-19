@@ -4,6 +4,18 @@ export const HORIZON_R = 410
 /** Muted radar / HUD accent (matches `--color-dark-primary`). */
 export const DOME_ACCENT = '#5DA9C4'
 export const DOME_ACCENT_SOFT = '#8EC5DB'
+
+/** Dome glyph colors — keep layer filter chips in sync. */
+export const LAYER_DISPLAY_COLORS = {
+  aircraft: '#FBBF24',
+  stars: '#94A3B8',
+  constellations: '#64748B',
+  planets: '#FDE68A',
+  satellites: '#5DA9C4',
+  milkyWay: '#A8B4CC',
+  meteors: '#A78BFA',
+  comets: '#93C5FD',
+} as const
 /** Soft blue-gray grid strokes. */
 export const DOME_GRID = '#2A3344'
 export const DOME_GRID_STRONG = '#384357'
