@@ -29,8 +29,12 @@ export function PlaybackBar({
   return (
     <div className="playback-dock" aria-label="Time playback">
       <article className="playback-bar">
-        <div className="flex items-start gap-2 sm:gap-2.5">
-          <div className="playback-transport" role="group" aria-label="Live or paused time">
+        <div className="playback-bar-layout flex flex-col gap-1 sm:flex-row sm:items-start sm:gap-2.5">
+          <div
+            className="playback-transport max-sm:flex-row max-sm:gap-1"
+            role="group"
+            aria-label="Live or paused time"
+          >
             <button
               type="button"
               className={`playback-transport-btn ${live ? 'playback-transport-btn-active' : ''}`}

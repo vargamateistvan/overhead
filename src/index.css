@@ -353,10 +353,7 @@
 
   .hud-layer-rail-dock {
     @apply ml-auto w-max min-w-0 max-w-full;
-    @apply max-sm:fixed max-sm:z-30 max-sm:ml-0 max-sm:w-full max-sm:max-w-none;
-    @apply max-sm:right-[max(0.5rem,env(safe-area-inset-right,0px))];
-    @apply max-sm:left-[max(0.5rem,env(safe-area-inset-left,0px))];
-    @apply max-sm:bottom-[calc(11.5rem+env(safe-area-inset-bottom,0px))];
+    @apply max-sm:ml-0 max-sm:w-full max-sm:max-w-none;
     @apply lg:shrink-0;
   }
 
@@ -373,14 +370,14 @@
 
   .hud-corner-panel-left {
     left: max(0.5rem, env(safe-area-inset-left, 0px));
-    width: min(62vw, 22rem);
-    max-height: min(58vh, 22rem);
+    width: min(56vw, 19.5rem);
+    max-height: min(50vh, 19rem);
   }
 
   .hud-corner-panel-right {
     right: max(0.5rem, env(safe-area-inset-right, 0px));
-    width: min(46vw, 16.5rem);
-    max-height: min(40vh, 12rem);
+    width: min(42vw, 15rem);
+    max-height: min(36vh, 10.5rem);
   }
 
   .info-panel-dock .astronomy-events-embedded {
@@ -403,6 +400,122 @@
     }
   }
 
+  @media (max-width: 639px) {
+    /* Playback + info stack height for corner panels and dome inset */
+    :root {
+      --hud-playback-h: 5.85rem;
+      --hud-info-h: min(15vh, 4.35rem);
+    }
+
+    .sky-stage {
+      padding-top: 0.25rem;
+      padding-bottom: calc(var(--hud-playback-h) + var(--hud-info-h) + 0.5rem);
+    }
+
+    .hud-shell {
+      @apply gap-1 p-1.5;
+    }
+
+    .hud-station-observer {
+      @apply max-w-none;
+    }
+
+    .hud-station-observer > div {
+      @apply gap-1 p-1.5;
+    }
+
+    .hud-station-observer .hud-source-icon {
+      @apply h-7 w-7;
+    }
+
+    .hud-station-observer h1 {
+      @apply text-[13px];
+    }
+
+    .hud-station-observer .observer-source-label {
+      @apply hidden;
+    }
+
+    .hud-station-observer .observer-stats {
+      @apply gap-1;
+    }
+
+    .hud-station-observer .observer-stat {
+      @apply px-1 py-0.5;
+    }
+
+    .hud-station-observer .observer-stat-value {
+      @apply text-[9px] leading-tight;
+    }
+
+    .hud-corner-panel-left {
+      left: max(0.5rem, env(safe-area-inset-left, 0px));
+      right: max(0.5rem, env(safe-area-inset-right, 0px));
+      width: auto;
+      bottom: calc(var(--hud-playback-h) + env(safe-area-inset-bottom, 0px));
+      max-height: var(--hud-info-h);
+    }
+
+    .hud-corner-panel-right {
+      left: max(0.5rem, env(safe-area-inset-left, 0px));
+      right: max(0.5rem, env(safe-area-inset-right, 0px));
+      width: auto;
+      bottom: calc(var(--hud-playback-h) + env(safe-area-inset-bottom, 0px));
+      max-height: min(30vh, 8rem);
+      z-index: 26;
+    }
+
+    .playback-transport-btn {
+      @apply min-w-[2.75rem] px-1.5 py-0.5 text-[8px];
+    }
+
+    .app-root:has(.hud-corner-panel-right) .hud-corner-panel-left {
+      display: none;
+    }
+
+    .playback-dock {
+      padding-left: 0;
+      padding-right: 0;
+    }
+
+    .playback-bar {
+      @apply max-w-none gap-1 rounded-none px-1.5 py-1;
+    }
+
+    .playback-bar-layout {
+      @apply gap-1;
+    }
+
+    .playback-time-scrub {
+      @apply gap-1;
+    }
+
+    .playback-time-scrub .hud-kicker {
+      @apply sr-only;
+    }
+
+    .playback-time-steps {
+      @apply flex-nowrap overflow-x-auto overscroll-x-contain pb-0.5;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .info-panel-dock {
+      @apply gap-0 border-t-0 p-0.5;
+    }
+
+    .info-panel-dock .hud-kicker {
+      @apply text-[8px] tracking-[0.1em];
+    }
+
+    .info-panel-dock .hud-station {
+      @apply bg-transparent shadow-none;
+    }
+
+    .playback-bar section[aria-label='Simulation time'] > .relative {
+      @apply overflow-hidden;
+    }
+  }
+
   .playback-bar {
     @apply pointer-events-auto w-full max-w-[min(100%,40rem)] border-t border-white/[0.04] bg-black/6 px-2 py-1.5 backdrop-blur-sm sm:px-3 sm:py-2;
   }
@@ -412,7 +525,7 @@
   }
 
   .info-panel-dock {
-    @apply flex flex-col gap-1 overflow-y-auto overscroll-contain border-t border-white/[0.04] bg-black/6 p-1.5 backdrop-blur-sm sm:p-2;
+    @apply flex flex-col gap-0.5 overflow-y-auto overscroll-contain border-t border-white/[0.04] bg-black/6 p-1 backdrop-blur-sm sm:gap-1 sm:p-1.5;
   }
 
   .playback-transport-btn {

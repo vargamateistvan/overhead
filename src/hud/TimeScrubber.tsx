@@ -88,7 +88,7 @@ export function TimeScrubber({
     span <= 0 ? 0 : Math.min(100, Math.max(0, ((ms - windowStartMs) / span) * 100))
 
   return (
-    <section className="flex flex-col gap-1.5" aria-label="Simulation time">
+    <section className="playback-time-scrub flex flex-col gap-1.5 sm:gap-1.5" aria-label="Simulation time">
       <div className="flex items-center justify-between gap-2 min-w-0">
         <p className="hud-kicker">Time</p>
         <span className="font-mono text-[9px] tabular-nums text-dark-on-surface-variant truncate">
@@ -135,7 +135,7 @@ export function TimeScrubber({
         ))}
       </div>
 
-      <div className="flex flex-wrap gap-1 sm:flex-nowrap">
+      <div className="playback-time-steps flex flex-wrap gap-1 sm:flex-nowrap">
         {STEPS.map((s) => (
           <button
             key={s.label}

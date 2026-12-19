@@ -26,10 +26,14 @@ export function SummaryStrip({
   compact = false,
 }: Props) {
   if (hidden) return null
-  if (compact && !issPassLine && !meteorPeakLine) return null
+  if (compact && !summary && !issPassLine && !meteorPeakLine && !conditionsLine) return null
+
+  const denseLine = compact ? 'truncate font-mono text-[8px] leading-tight tabular-nums' : ''
 
   return (
-    <div className="pointer-events-auto hud-station w-full min-w-0 px-2 py-1.5 flex flex-col gap-0.5">
+    <div
+      className={`pointer-events-auto w-full min-w-0 flex flex-col ${compact ? 'gap-0 px-0.5 py-0' : 'gap-0.5 hud-station px-2 py-1.5'}`}
+    >
       {!compact ? (
         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
           <span className="hidden sm:contents">
@@ -39,7 +43,9 @@ export function SummaryStrip({
           </span>
           <span className="font-mono text-[10px] text-dark-on-surface tabular-nums">{summary}</span>
         </div>
-      ) : null}
+      ) : (
+        <p className={`${denseLine} text-dark-on-surface`}>{summary}</p>
+      )}
       {issPassLine ? (
         onIssPassClick ? (
           <button
@@ -53,13 +59,27 @@ export function SummaryStrip({
           <p className="font-mono text-[10px] leading-tight text-dark-primary tabular-nums">{issPassLine}</p>
         )
       ) : null}
-      {!compact && meteorPeakLine ? (
-        <p className="font-mono text-[10px] leading-tight text-dark-secondary tabular-nums">
+      {meteorPeakLine ? (
+        <p
+          className={
+            compact
+              ? `${denseLine} text-dark-secondary`
+              : 'font-mono text-[10px] leading-tight text-dark-secondary tabular-nums'
+          }
+        >
           {meteorPeakLine}
         </p>
       ) : null}
-      {!compact && conditionsLine ? (
-        <p className="font-mono text-[10px] leading-tight text-dark-on-surface-variant">{conditionsLine}</p>
+      {conditionsLine ? (
+        <p
+          className={
+            compact
+              ? `${denseLine} text-dark-on-surface-variant`
+              : 'font-mono text-[10px] leading-tight text-dark-on-surface-variant'
+          }
+        >
+          {conditionsLine}
+        </p>
       ) : null}
       {!compact && spaceWeatherLine ? (
         <p className="font-mono text-[10px] leading-tight text-dark-secondary tabular-nums">

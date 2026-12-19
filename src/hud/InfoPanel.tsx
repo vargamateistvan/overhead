@@ -33,29 +33,48 @@ export function InfoPanel({
 }: Props) {
   if (hidden) return null
 
+  const stripProps = {
+    hidden: false as const,
+    summary,
+    issPassLine,
+    onIssPassClick,
+    meteorPeakLine,
+    catalogAge,
+    catalogStale,
+    conditionsLine,
+    spaceWeatherLine,
+    aircraftStatus,
+  }
+
   return (
     <aside
       aria-label="Sky information"
       className="hud-corner-panel hud-corner-panel-left info-panel-dock glass-scroll"
     >
-      <AstronomyEventsBox
-        embedded
-        hidden={false}
-        nowMs={nowMs}
-        onSelectEvent={onSelectEvent}
-      />
-      <SummaryStrip
-        hidden={false}
-        summary={summary}
-        issPassLine={issPassLine}
-        onIssPassClick={onIssPassClick}
-        meteorPeakLine={meteorPeakLine}
-        catalogAge={catalogAge}
-        catalogStale={catalogStale}
-        conditionsLine={conditionsLine}
-        spaceWeatherLine={spaceWeatherLine}
-        aircraftStatus={aircraftStatus}
-      />
+      <div className="sm:hidden">
+        <AstronomyEventsBox
+          embedded
+          hidden={false}
+          nowMs={nowMs}
+          maxItems={3}
+          onSelectEvent={onSelectEvent}
+        />
+      </div>
+      <div className="hidden sm:block">
+        <AstronomyEventsBox
+          embedded
+          hidden={false}
+          nowMs={nowMs}
+          maxItems={5}
+          onSelectEvent={onSelectEvent}
+        />
+      </div>
+      <div className="sm:hidden">
+        <SummaryStrip {...stripProps} compact />
+      </div>
+      <div className="hidden sm:block">
+        <SummaryStrip {...stripProps} />
+      </div>
     </aside>
   )
 }
