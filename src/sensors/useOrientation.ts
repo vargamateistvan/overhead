@@ -1,7 +1,13 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ViewMode } from '../types'
+import {
+  boresightFromDeviceTilt,
+  compassHeadingFromEvent,
+  smoothHeadingDeg,
+  type Boresight,
+} from './orientationMath'
 
-export type Boresight = { azimuthDeg: number; elevationDeg: number }
+export type { Boresight }
 
 type OrientState = {
   /** Compass heading: top of screen in overhead mode (degrees, 0 = north). */
@@ -9,20 +15,14 @@ type OrientState = {
   boresight: Boresight | null
   supported: boolean
   needsPermission: boolean
+  permissionGranted: boolean
 }
 
-function readHeading(e: DeviceOrientationEvent): number | null {
-  const ios = e as DeviceOrientationEvent & { webkitCompassHeading?: number }
-  const abs = ios.webkitCompassHeading
-  if (typeof abs === 'number' && !Number.isNaN(abs)) return abs
-  if (e.alpha != null && !Number.isNaN(e.alpha)) {
-    return (360 - e.alpha) % 360
-  }
-  return null
-}
+const HEADING_SMOOTH = 0.22
 
 function readTilt(e: DeviceOrientationEvent): { beta: number; gamma: number } | null {
   if (e.beta == null || e.gamma == null) return null
+  if (Number.isNaN(e.beta) || Number.isNaN(e.gamma)) return null
   return { beta: e.beta, gamma: e.gamma }
 }
 
@@ -32,10 +32,14 @@ export function useOrientation(viewMode: ViewMode, initialManualHeading = 0) {
     boresight: null,
     supported: typeof window !== 'undefined' && 'DeviceOrientationEvent' in window,
     needsPermission: false,
+    permissionGranted: false,
   })
   const [manualHeading, setManualHeading] = useState(initialManualHeading)
   /** When true, use manual heading on touch devices (north reset or dome drag). */
   const [manualHeadingActive, setManualHeadingActive] = useState(false)
+  const manualHeadingActiveRef = useRef(manualHeadingActive)
+  const deviceHeadingRef = useRef(0)
+  manualHeadingActiveRef.current = manualHeadingActive
 
   useEffect(() => {
     const DO = DeviceOrientationEvent as typeof DeviceOrientationEvent & {
@@ -53,40 +57,65 @@ export function useOrientation(viewMode: ViewMode, initialManualHeading = 0) {
     }
     if (typeof DO.requestPermission === 'function') {
       const result = await DO.requestPermission()
-      return result === 'granted'
+      const granted = result === 'granted'
+      if (granted) {
+        setState((s) => ({ ...s, permissionGranted: true }))
+        setManualHeadingActive(false)
+      }
+      return granted
     }
+    setState((s) => ({ ...s, permissionGranted: true }))
     return true
   }, [])
 
   useEffect(() => {
-    if (viewMode === 'overhead') {
-      const onOrient = (e: DeviceOrientationEvent) => {
-        const h = readHeading(e)
-        if (h != null) {
-          setState((s) => ({ ...s, headingDeg: h }))
-        }
-      }
-      window.addEventListener('deviceorientation', onOrient, true)
-      return () => window.removeEventListener('deviceorientation', onOrient, true)
+    let sawAbsolute = false
+
+    const applyHeading = (heading: number) => {
+      deviceHeadingRef.current = heading
+      setState((s) => {
+        const nextHeading = smoothHeadingDeg(s.headingDeg, heading, HEADING_SMOOTH)
+        return { ...s, headingDeg: nextHeading, permissionGranted: true }
+      })
     }
 
-    const onOrient = (e: DeviceOrientationEvent) => {
-      const h = readHeading(e)
+    const onOrient = (e: DeviceOrientationEvent, trustRelative: boolean) => {
+      const h = compassHeadingFromEvent(e, { trustRelativeAlpha: trustRelative })
+      if (h != null) applyHeading(h)
+
+      if (viewMode !== 'aim') return
+
       const tilt = readTilt(e)
-      if (h == null || !tilt) return
-      const el = Math.max(0, Math.min(90, 90 - Math.abs(tilt.beta - 90)))
-      if (tilt.beta < 45) {
+      if (h == null || !tilt) {
         setState((s) => ({ ...s, boresight: null }))
         return
       }
-      setState((s) => ({
-        ...s,
-        headingDeg: h,
-        boresight: { azimuthDeg: h, elevationDeg: el },
-      }))
+      const bore = boresightFromDeviceTilt(h, tilt.beta, tilt.gamma)
+      setState((s) => ({ ...s, boresight: bore }))
     }
-    window.addEventListener('deviceorientation', onOrient, true)
-    return () => window.removeEventListener('deviceorientation', onOrient, true)
+
+    const onAbsolute = (e: DeviceOrientationEvent) => {
+      sawAbsolute = true
+      onOrient(e, false)
+    }
+
+    const onRelative = (e: DeviceOrientationEvent) => {
+      if (sawAbsolute) {
+        const absolute = (e as DeviceOrientationEvent & { absolute?: boolean }).absolute
+        if (absolute) {
+          onOrient(e, false)
+          return
+        }
+      }
+      onOrient(e, true)
+    }
+
+    window.addEventListener('deviceorientationabsolute', onAbsolute, true)
+    window.addEventListener('deviceorientation', onRelative, true)
+    return () => {
+      window.removeEventListener('deviceorientationabsolute', onAbsolute, true)
+      window.removeEventListener('deviceorientation', onRelative, true)
+    }
   }, [viewMode])
 
   const prefersManualHeading =
@@ -98,7 +127,10 @@ export function useOrientation(viewMode: ViewMode, initialManualHeading = 0) {
   const setManualHeadingDeg = useCallback(
     (value: number | ((prev: number) => number)) => {
       setManualHeadingActive(true)
-      setManualHeading(value)
+      setManualHeading((prev) => {
+        const base = manualHeadingActiveRef.current ? prev : deviceHeadingRef.current
+        return typeof value === 'function' ? value(base) : value
+      })
     },
     [],
   )
@@ -117,6 +149,7 @@ export function useOrientation(viewMode: ViewMode, initialManualHeading = 0) {
     boresight: viewMode === 'aim' ? state.boresight : null,
     supported: state.supported,
     needsPermission: state.needsPermission,
+    permissionGranted: state.permissionGranted,
     requestPermission,
   }
 }

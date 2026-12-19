@@ -11,6 +11,7 @@ type Props = {
   layers: AppLayers
   viewMode: ViewMode
   aimReady: boolean
+  motionPermissionGranted: boolean
   needsLocationInput: boolean
   usingDeviceLocation: boolean
   locationPinned: boolean
@@ -50,6 +51,7 @@ export function CommandBar(props: Props) {
     layers,
     viewMode,
     aimReady,
+    motionPermissionGranted,
     needsLocationInput,
     usingDeviceLocation,
     locationPinned,
@@ -208,13 +210,15 @@ export function CommandBar(props: Props) {
             </div>
           </div>
 
-          {viewMode === 'aim' && aimReady ? (
+          {aimReady && !motionPermissionGranted ? (
             <button
               type="button"
               onClick={onAimPermission}
               className="self-start font-label text-[9px] text-dark-primary hover:underline"
             >
-              Enable device motion for aim mode
+              {viewMode === 'aim'
+                ? 'Enable device motion for aim mode'
+                : 'Enable compass for sky rotation'}
             </button>
           ) : null}
 
