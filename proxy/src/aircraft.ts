@@ -1,4 +1,11 @@
-export const CACHE_TTL_SECONDS = 15
+/** Edge TTL for fresh aircraft JSON (client polls ~12s; longer TTL cuts shared-IP lol usage). */
+export const CACHE_TTL_SECONDS = 30
+/** Last-good payload kept for rate-limit fallback (see aircraftRoute). */
+export const STALE_CACHE_TTL_SECONDS = 600
+
+export function aircraftStaleCacheKey(lat: number, lon: number, dist: number): string {
+  return `${aircraftCacheKey(lat, lon, dist)}&stale=1`
+}
 
 export function clampNum(v: string | null, min: number, max: number): number | null {
   if (v == null) return null

@@ -1,10 +1,12 @@
 import {
   aircraftCacheKey,
+  aircraftStaleCacheKey,
   CACHE_TTL_SECONDS,
   clampNum,
   fetchAircraftUpstream,
+  STALE_CACHE_TTL_SECONDS,
 } from '../aircraft'
-import { matchCached, putCached, withCors } from '../edgeCache'
+import { applyCors, matchCached, putCached, withCors } from '../edgeCache'
 
 export async function handleAircraft(
   url: URL,
@@ -23,10 +25,24 @@ export async function handleAircraft(
   if (cached) return cached
 
   const upstream = await fetchAircraftUpstream(lat, lon, dist, apiKey)
+
+  if (upstream.status === 429) {
+    const staleKey = aircraftStaleCacheKey(lat, lon, dist)
+    const stale = await matchCached(staleKey, cors)
+    if (stale) {
+      const headers = new Headers(stale.headers)
+      headers.set('X-Overhead-Cache', 'stale')
+      applyCors(headers, cors)
+      return new Response(stale.body, { status: 200, headers })
+    }
+  }
+
   const response = withCors(upstream, cors)
 
   if (upstream.ok) {
     await putCached(cacheKey, response, CACHE_TTL_SECONDS)
+    const staleKey = aircraftStaleCacheKey(lat, lon, dist)
+    await putCached(staleKey, response.clone(), STALE_CACHE_TTL_SECONDS)
   }
 
   return response

@@ -4,7 +4,7 @@ Cloudflare Worker with CORS for the static [Overhead](https://github.com/) app. 
 
 | Route | Upstream | Cache TTL |
 |-------|----------|-----------|
-| `GET /aircraft?lat=&lon=&dist=` | adsb.lol, adsb.fi | ~15s |
+| `GET /aircraft?lat=&lon=&dist=` | adsb.lol, adsb.fi | ~30s (stale fallback up to ~10m on 429) |
 | `GET /conditions?lat=&lon=` | Open-Meteo forecast | ~30m |
 | `GET /space-weather` | NOAA SWPC planetary K-index | ~30m |
 | `GET /star-info?hip=` | SIMBAD `sim-id` JSON | ~24h |
