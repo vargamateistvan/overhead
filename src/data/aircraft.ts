@@ -185,7 +185,17 @@ export async function fetchAircraft(
   }
 
   if (!res.ok) {
-    return { aircraft: [], status: 'error', message: `Feed HTTP ${res.status}` }
+    let message = `Feed HTTP ${res.status}`
+    try {
+      const err = (await res.json()) as { detail?: string; lol_status?: number }
+      if (typeof err.detail === 'string') message = err.detail
+      else if (err.lol_status === 401) {
+        message = 'adsb.lol API key invalid on proxy — refresh ADSB_LOL_API_KEY'
+      }
+    } catch {
+      /* non-JSON error body */
+    }
+    return { aircraft: [], status: 'error', message }
   }
 
   const data = (await res.json()) as AdsbResponse

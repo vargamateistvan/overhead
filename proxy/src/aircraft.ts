@@ -47,8 +47,12 @@ export async function fetchAircraftUpstream(
     ;(lolHeaders as Record<string, string>)['x-api-key'] = apiKey
   }
 
-  const lolRes = await fetch(lolAircraftUrl(lat, lon, dist), { headers: lolHeaders })
-  const lolBody = await lolRes.text()
+  let lolRes = await fetch(lolAircraftUrl(lat, lon, dist), { headers: lolHeaders })
+  let lolBody = await lolRes.text()
+  if (lolRes.status === 401 && apiKey) {
+    lolRes = await fetch(lolAircraftUrl(lat, lon, dist), { headers: UPSTREAM_HEADERS })
+    lolBody = await lolRes.text()
+  }
   if (lolRes.ok && isAdsbAircraftJson(lolBody)) {
     return jsonUpstreamResponse(lolRes.status, lolBody, lolRes.headers)
   }
@@ -65,7 +69,9 @@ export async function fetchAircraftUpstream(
   const detail =
     lolRes.status === 429
       ? 'adsb.lol rate limited — set ADSB_LOL_API_KEY on the worker'
-      : 'adsb.lol and adsb.fi unavailable from this proxy (adsb.fi often blocks Cloudflare IPs)'
+      : lolRes.status === 401
+        ? 'adsb.lol API key invalid — run `yarn mint-adsb-lol-key` and `wrangler secret put ADSB_LOL_API_KEY`'
+        : 'adsb.lol and adsb.fi unavailable from this proxy (adsb.fi often blocks Cloudflare IPs)'
 
   return jsonUpstreamResponse(
     502,
