@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-20T16:31:30.433Z",
+  "fetchedAt": "2026-12-21T03:06:18.487Z",
   "horizonDays": 548,
   "events": [
     {
@@ -149,6 +149,12 @@
       "title": "Eta Aquariids peak",
       "at": "2028-05-06T12:00:00.000Z",
       "detail": "ZHR ~50"
+    },
+    {
+      "id": "jun-solstice-2028",
+      "kind": "season",
+      "title": "June solstice",
+      "at": "2028-06-20T20:01:42.742Z"
     }
   ]
 }
