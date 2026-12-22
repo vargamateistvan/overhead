@@ -1,13 +1,7 @@
 {
-  "fetchedAt": "2026-12-21T20:35:36.953Z",
+  "fetchedAt": "2026-12-22T04:50:44.626Z",
   "horizonDays": 548,
   "events": [
-    {
-      "id": "dec-solstice-2026",
-      "kind": "season",
-      "title": "December solstice",
-      "at": "2026-12-21T20:50:22.187Z"
-    },
     {
       "id": "meteor-qua-2027",
       "kind": "meteorShower",
