@@ -471,20 +471,117 @@
   }
 
   @media (max-width: 639px) {
+    /* Playback + info stack height for corner panels and dome inset */
+    :root {
+      --hud-playback-h: 4.35rem;
+      --hud-top-h: min(34vh, 8.75rem);
+      --hud-info-h: min(24vh, 6.5rem);
+      --hud-info-h-collapsed: 2.85rem;
+    }
+
+    .app-root {
+      @apply block;
+    }
+
+    .app-root:has(.info-panel-events-collapsed) {
+      --hud-info-h: var(--hud-info-h-collapsed);
+    }
+
     .hud-shell {
-      @apply gap-1 p-1.5;
+      @apply absolute inset-x-0 top-0 z-20 gap-0.5 p-1;
+    }
+
+    .sky-stage {
+      @apply absolute inset-0 z-10;
+      padding-top: var(--hud-top-h);
+      padding-bottom: calc(var(--hud-playback-h) + var(--hud-info-h) + 0.35rem);
+    }
+
+    .sky-stage main {
+      container-type: size;
+      height: 100%;
+      width: 100%;
+    }
+
+    .sky-dome-surface {
+      width: min(100cqw, 100cqh);
+      height: auto;
+      max-height: 100%;
+      max-width: 100%;
     }
 
     .hud-layer-rail-dock {
       @apply w-full max-w-none;
     }
 
+    .hud-station-observer {
+      @apply max-w-none;
+    }
+
+    .hud-station-observer > div {
+      @apply gap-0.5 p-1;
+    }
+
+    .hud-station-observer .hud-source-icon {
+      @apply h-6 w-6;
+    }
+
+    .hud-station-observer h1 {
+      @apply text-[12px] leading-none;
+    }
+
     .hud-station-observer .hud-toolbar .font-label {
       @apply hidden;
     }
 
-    .hud-station-observer .hud-source-icon {
-      @apply h-7 w-7;
+    .hud-station-observer .hud-toolbar-btn .material-symbols-outlined {
+      @apply text-[10px];
+    }
+
+    .hud-station-observer .hud-toolbar {
+      @apply min-h-0 p-px;
+    }
+
+    .hud-station-observer header .hud-ghost-btn {
+      @apply h-5 w-5 shrink-0 rounded-[3px] p-0;
+    }
+
+    .hud-station-observer header .hud-ghost-btn .material-symbols-outlined {
+      @apply text-[12px];
+    }
+
+    .hud-corner-panel-left {
+      left: max(0.5rem, env(safe-area-inset-left, 0px));
+      right: max(0.5rem, env(safe-area-inset-right, 0px));
+      width: auto;
+      bottom: calc(var(--hud-playback-h) + env(safe-area-inset-bottom, 0px));
+      max-height: var(--hud-info-h);
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hud-corner-panel-right {
+      left: max(0.5rem, env(safe-area-inset-left, 0px));
+      right: max(0.5rem, env(safe-area-inset-right, 0px));
+      width: auto;
+      max-width: none;
+      bottom: calc(var(--hud-playback-h) + env(safe-area-inset-bottom, 0px));
+      max-height: min(38vh, 11rem);
+      z-index: 26;
+    }
+
+    .app-root:has(.hud-corner-panel-right) .hud-corner-panel-left,
+    .app-root.app-inspector-open .hud-corner-panel-left {
+      display: none;
+    }
+
+    .playback-dock {
+      @apply pointer-events-none absolute z-[25] flex justify-center;
+      bottom: max(0.25rem, env(safe-area-inset-bottom, 0px));
+      left: max(0.5rem, env(safe-area-inset-left, 0px));
+      right: max(0.5rem, env(safe-area-inset-right, 0px));
+      padding: 0;
     }
 
     .playback-transport-btn {
@@ -496,7 +593,7 @@
     }
 
     .playback-bar {
-      @apply max-w-none px-2 py-1;
+      @apply max-w-none gap-0 rounded-none border-t border-white/[0.04] bg-black/6 px-1 py-0.5 backdrop-blur-sm;
     }
 
     .playback-bar-layout {
@@ -523,28 +620,8 @@
       @apply hidden;
     }
 
-    .hud-corner-panel-left,
-    .hud-corner-panel-right {
-      bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
-      width: auto;
-      max-height: min(32vh, 10.5rem);
-    }
-
-    .hud-corner-panel-left {
-      right: auto;
-    }
-
-    .hud-corner-panel-right {
-      left: auto;
-      width: min(18rem, calc(100vw - 1rem));
-    }
-
-    .app-root.app-inspector-open .hud-corner-panel-left {
-      display: none;
-    }
-
     .info-panel-dock {
-      @apply min-h-0 flex-col gap-1 overflow-y-auto bg-black/30 p-1.5;
+      @apply min-h-0 flex-1 flex-col gap-0.5 overflow-hidden border-t border-white/[0.06] bg-black/14 p-0.5;
     }
 
     .info-panel-events-slot {

@@ -69,12 +69,12 @@ export function InfoPanel({
 
   return (
     <>
-    <aside
-      aria-label="Upcoming sky events"
-      className={`pointer-events-auto hud-corner-panel hud-corner-panel-left info-panel-dock info-panel-events glass-scroll ${
-        mobileSkyEventsOpen ? '' : 'info-panel-events-collapsed'
-      }`}
-    >
+      <aside
+        aria-label="Sky information"
+        className={`pointer-events-auto hud-corner-panel hud-corner-panel-left info-panel-dock info-panel-events glass-scroll ${
+          mobileSkyEventsOpen ? '' : 'info-panel-events-collapsed'
+        }`}
+      >
       <div
         className={`info-panel-events-slot sm:hidden ${
           mobileSkyEventsOpen ? '' : 'info-panel-events-slot-collapsed'
@@ -102,20 +102,18 @@ export function InfoPanel({
           onSelectEvent={onSelectEvent}
         />
       </div>
-    </aside>
-    {showSummary ? (
-      <aside
-        aria-label="Observing status"
-        className="pointer-events-auto hud-corner-panel hud-corner-panel-right info-panel-dock info-panel-summary glass-scroll"
-      >
         <div className="sm:hidden">
           <SummaryStrip {...stripProps} compact />
         </div>
-        <div className="hidden sm:block">
-          <SummaryStrip {...stripProps} />
-        </div>
       </aside>
-    ) : null}
+      {showSummary ? (
+        <aside
+          aria-label="Observing status"
+          className="pointer-events-auto hud-corner-panel hud-corner-panel-right info-panel-dock info-panel-summary glass-scroll hidden sm:flex"
+        >
+          <SummaryStrip {...stripProps} />
+        </aside>
+      ) : null}
     </>
   )
 }
