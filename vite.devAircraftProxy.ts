@@ -1,19 +1,17 @@
-import path from 'node:path'
-import { pathToFileURL } from 'node:url'
 import type { Plugin, ViteDevServer } from 'vite'
 
 async function serveDevAircraft(
   req: import('http').IncomingMessage,
   res: import('http').ServerResponse,
+  server: ViteDevServer,
 ): Promise<boolean> {
   const rawUrl = req.url ?? ''
   const pathname = rawUrl.split('?')[0] ?? ''
   if (pathname !== '/aircraft') return false
 
-  const aircraftUrl = pathToFileURL(
-    path.join(process.cwd(), 'proxy', 'src', 'aircraft.ts'),
-  ).href
-  const { clampNum, fetchAircraftUpstream } = await import(aircraftUrl)
+  const { clampNum, fetchAircraftUpstream } = await server.ssrLoadModule(
+    '/proxy/src/aircraft.ts',
+  )
 
   const url = new URL(rawUrl, 'http://localhost')
   const lat = clampNum(url.searchParams.get('lat'), -90, 90)
@@ -40,7 +38,7 @@ export function devAircraftProxyPlugin(): Plugin {
     name: 'overhead-dev-aircraft-proxy',
     configureServer(server: ViteDevServer) {
       server.middlewares.use((req, res, next) => {
-        void serveDevAircraft(req, res)
+        void serveDevAircraft(req, res, server)
           .then((handled) => {
             if (!handled) next()
           })
