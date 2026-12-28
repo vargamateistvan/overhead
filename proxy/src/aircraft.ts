@@ -45,7 +45,15 @@ const UPSTREAM_HEADERS = {
   'User-Agent': 'overhead-sky-dome/1.0',
 } as const
 
+/** OpenSky asks for an identifiable UA (https://opensky-network.org/about/faq). */
+const OPEN_SKY_HEADERS: HeadersInit = {
+  Accept: 'application/json',
+  'User-Agent':
+    'overhead-sky-dome/1.0 (+https://github.com/vargamateistvan/overhead; aircraft-proxy)',
+}
+
 const UPSTREAM_TIMEOUT_MS = 12_000
+const OPEN_SKY_TIMEOUT_MS = 25_000
 /** adsb.fi often stalls from Cloudflare egress — do not block OpenSky on it. */
 const FI_UPSTREAM_TIMEOUT_MS = 4_000
 
@@ -53,13 +61,21 @@ async function fetchUpstreamText(
   url: string,
   headers: HeadersInit,
   timeoutMs = UPSTREAM_TIMEOUT_MS,
+  init?: RequestInit,
 ): Promise<{ res: Response; body: string }> {
-  const res = await fetch(url, {
-    headers,
-    signal: AbortSignal.timeout(timeoutMs),
-  })
-  const body = await res.text()
-  return { res, body }
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
+  try {
+    const res = await fetch(url, {
+      ...init,
+      headers,
+      signal: controller.signal,
+    })
+    const body = await res.text()
+    return { res, body }
+  } finally {
+    clearTimeout(timer)
+  }
 }
 
 async function tryOpenSkyAsAdsb(
@@ -67,19 +83,30 @@ async function tryOpenSkyAsAdsb(
   lon: number,
   dist: number,
 ): Promise<{ response: Response | null; status: number }> {
-  try {
-    const { res, body } = await fetchUpstreamText(
-      openSkyStatesUrl(lat, lon, dist),
-      UPSTREAM_HEADERS,
-    )
-    const adsb = openSkyStatesToAdsbJson(body)
-    if (res.ok && adsb != null) {
-      return { response: jsonUpstreamResponse(200, adsb, res.headers), status: res.status }
+  const url = openSkyStatesUrl(lat, lon, dist)
+  const attempts: RequestInit[] = [
+    { cf: { cacheTtl: 30, cacheEverything: true } },
+    {},
+  ]
+  let lastStatus = 0
+  for (const extra of attempts) {
+    try {
+      const { res, body } = await fetchUpstreamText(
+        url,
+        OPEN_SKY_HEADERS,
+        OPEN_SKY_TIMEOUT_MS,
+        extra,
+      )
+      lastStatus = res.status
+      const adsb = openSkyStatesToAdsbJson(body)
+      if (res.ok && adsb != null) {
+        return { response: jsonUpstreamResponse(200, adsb, res.headers), status: res.status }
+      }
+    } catch {
+      lastStatus = 0
     }
-    return { response: null, status: res.status }
-  } catch {
-    return { response: null, status: 0 }
   }
+  return { response: null, status: lastStatus }
 }
 
 export async function fetchAircraftUpstream(
@@ -91,6 +118,11 @@ export async function fetchAircraftUpstream(
   const lolHeaders: HeadersInit = { ...UPSTREAM_HEADERS }
   if (apiKey) {
     ;(lolHeaders as Record<string, string>)['x-api-key'] = apiKey
+  }
+
+  if (!apiKey) {
+    const openSkyOnly = await tryOpenSkyAsAdsb(lat, lon, dist)
+    if (openSkyOnly.response) return openSkyOnly.response
   }
 
   const openSkyPromise = tryOpenSkyAsAdsb(lat, lon, dist)
