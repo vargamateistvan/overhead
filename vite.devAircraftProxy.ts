@@ -1,8 +1,4 @@
 import type { Plugin, ViteDevServer } from 'vite'
-import {
-  clampNum,
-  fetchAircraftUpstream,
-} from './proxy/src/aircraft'
 
 async function serveDevAircraft(
   req: import('http').IncomingMessage,
@@ -11,6 +7,9 @@ async function serveDevAircraft(
   const rawUrl = req.url ?? ''
   const path = rawUrl.split('?')[0] ?? ''
   if (path !== '/aircraft') return false
+
+  const aircraftModule = `./proxy/src/${'aircraft'}.ts`
+  const { clampNum, fetchAircraftUpstream } = await import(aircraftModule)
 
   const url = new URL(rawUrl, 'http://localhost')
   const lat = clampNum(url.searchParams.get('lat'), -90, 90)
