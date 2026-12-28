@@ -431,6 +431,16 @@
     z-index: 26;
   }
 
+  .hud-corner-panel-right {
+    right: max(0.5rem, env(safe-area-inset-right, 0px));
+    left: auto;
+    bottom: max(0.4rem, env(safe-area-inset-bottom, 0px));
+    width: min(16.5rem, calc(100vw - 1rem));
+    max-height: min(50vh, 19rem);
+    z-index: 26;
+    overflow: auto;
+  }
+
   .sky-stage {
     container-type: size;
   }
@@ -442,28 +452,12 @@
     max-height: 100%;
   }
 
-  /* Wide stage: keep the object inspector in the right margin. */
-  @container (min-aspect-ratio: 3/2) {
-    .hud-corner-panel-right {
-      right: max(0.5rem, env(safe-area-inset-right, 0px));
-      width: min(16.5rem, calc((100cqi - 100cqb) / 2 - 0.85rem));
-      max-height: calc(100cqb - 0.8rem);
-      overflow: auto;
-    }
+  .info-panel-events {
+    @apply max-h-[min(50vh,19rem)];
   }
 
-  /* Narrow stage: keep notes under the circle instead of across its middle. */
-  @container (max-aspect-ratio: 3/2) {
-    .hud-corner-panel-right {
-      left: max(0.4rem, env(safe-area-inset-left, 0px));
-      right: max(0.4rem, env(safe-area-inset-right, 0px));
-      width: auto;
-      max-width: none;
-      bottom: 0.3rem;
-      /* Sit in the space under a top-aligned dome; keep a short strip if that space is tiny. */
-      max-height: min(11rem, max(7.5rem, calc(100cqb - min(100cqi, 100cqb) - 0.55rem)));
-      overflow: auto;
-    }
+  .info-panel-summary {
+    @apply max-h-[min(40vh,14rem)];
   }
 
   .info-panel-dock .astronomy-events-embedded {
@@ -529,14 +523,23 @@
       @apply hidden;
     }
 
-    .hud-corner-panel-left {
-      right: max(0.4rem, env(safe-area-inset-right, 0px));
-      width: auto;
+    .hud-corner-panel-left,
+    .hud-corner-panel-right {
       bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+      width: auto;
       max-height: min(32vh, 10.5rem);
     }
 
-    .app-root:has(.hud-corner-panel-right) .hud-corner-panel-left {
+    .hud-corner-panel-left {
+      right: auto;
+    }
+
+    .hud-corner-panel-right {
+      left: auto;
+      width: min(18rem, calc(100vw - 1rem));
+    }
+
+    .app-root.app-inspector-open .hud-corner-panel-left {
       display: none;
     }
 
@@ -588,9 +591,13 @@
   }
 
   @media (min-width: 640px) {
-    .app-root:has(.info-panel-dock) .playback-bar {
-      /* Stay centered without sliding under the bottom-left events card. */
-      max-width: min(42rem, calc(100vw - 39rem));
+    .app-root:has(.hud-corner-panel-left) .playback-bar,
+    .app-root:has(.hud-corner-panel-right) .playback-bar {
+      max-width: min(42rem, calc(100vw - 21rem));
+    }
+
+    .app-root:has(.hud-corner-panel-left):has(.hud-corner-panel-right) .playback-bar {
+      max-width: min(42rem, calc(100vw - 40rem));
     }
   }
 
