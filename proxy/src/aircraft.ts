@@ -1,3 +1,5 @@
+import { openSkyStatesToAdsbJson, openSkyStatesUrl } from './opensky'
+
 /** Edge TTL for fresh aircraft JSON (client polls ~12s; longer TTL cuts shared-IP lol usage). */
 export const CACHE_TTL_SECONDS = 30
 /** Last-good payload kept for rate-limit fallback (see aircraftRoute). */
@@ -73,16 +75,28 @@ export async function fetchAircraftUpstream(
     return jsonUpstreamResponse(fiRes.status, fiBody, fiRes.headers)
   }
 
+  const osRes = await fetch(openSkyStatesUrl(lat, lon, dist), { headers: UPSTREAM_HEADERS })
+  const osBody = await osRes.text()
+  const osAdsb = openSkyStatesToAdsbJson(osBody)
+  if (osRes.ok && osAdsb != null) {
+    return jsonUpstreamResponse(200, osAdsb, osRes.headers)
+  }
+
   const detail =
     lolRes.status === 429
       ? 'adsb.lol rate limited — set ADSB_LOL_API_KEY on the worker'
       : lolRes.status === 401
         ? 'adsb.lol API key invalid — run `yarn mint-adsb-lol-key` and `wrangler secret put ADSB_LOL_API_KEY`'
-        : 'adsb.lol and adsb.fi unavailable from this proxy (adsb.fi often blocks Cloudflare IPs)'
+        : 'adsb.lol, adsb.fi, and OpenSky unavailable from this proxy'
 
   return jsonUpstreamResponse(
     502,
-    JSON.stringify({ error: 'upstream_unavailable', detail, lol_status: lolRes.status }),
+    JSON.stringify({
+      error: 'upstream_unavailable',
+      detail,
+      lol_status: lolRes.status,
+      opensky_status: osRes.status,
+    }),
     lolRes.headers,
   )
 }

@@ -4,7 +4,7 @@ Cloudflare Worker with CORS for the static [Overhead](https://github.com/) app. 
 
 | Route | Upstream | Cache TTL |
 |-------|----------|-----------|
-| `GET /aircraft?lat=&lon=&dist=` | adsb.lol, adsb.fi | ~30s (stale fallback up to ~10m on 429) |
+| `GET /aircraft?lat=&lon=&dist=` | adsb.lol, adsb.fi, OpenSky (fallback) | ~30s (stale fallback up to ~10m on 429) |
 | `GET /conditions?lat=&lon=` | Open-Meteo forecast | ~30m |
 | `GET /space-weather` | NOAA SWPC planetary K-index | ~30m |
 | `GET /star-info?hip=` | SIMBAD `sim-id` JSON | ~24h |
@@ -28,7 +28,9 @@ yarn wrangler secret put ADSB_LOL_API_KEY   # optional, recommended for producti
 
 Set `ALLOWED_ORIGIN` in [`wrangler.toml`](wrangler.toml) to your Pages URL(s), comma-separated. Localhost is always allowed for development.
 
-**Note:** `opendata.adsb.fi` often answers Cloudflare Worker IPs with an HTML 403 challenge. The proxy prefers **adsb.lol** and only uses adsb.fi when it returns real JSON. For production traffic, set `ADSB_LOL_API_KEY` so lol does not hit the anonymous 500 req/day shared-IP limit.
+**Note:** `opendata.adsb.fi` often answers Cloudflare Worker IPs with an HTML 403 challenge. **adsb.lol** returns 403 from Cloudflare Workers without `ADSB_LOL_API_KEY`. The proxy then falls back to **OpenSky** (anonymous, bbox query) so aircraft still load; lol/fi remain preferred when they work. Set `ADSB_LOL_API_KEY` for richer ADS-B fields and higher rate limits.
+
+**Local Vite:** if the remote worker returns an error, `yarn dev` retries via same-origin `/aircraft` (implemented in `vite.devAircraftProxy.ts`) using the same upstream chain.
 
 ## Deploy
 

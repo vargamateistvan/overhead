@@ -167,9 +167,19 @@ export async function fetchAircraft(
   url.searchParams.set('lon', observer.lon.toFixed(4))
   url.searchParams.set('dist', String(distNm))
 
+  const fetchFeed = (feedUrl: string) => fetch(feedUrl)
+
   let res: Response
   try {
-    res = await fetch(url.toString())
+    res = await fetchFeed(url.toString())
+    if (import.meta.env.DEV && !res.ok) {
+      const local = new URL('/aircraft', window.location.origin)
+      local.searchParams.set('lat', observer.lat.toFixed(4))
+      local.searchParams.set('lon', observer.lon.toFixed(4))
+      local.searchParams.set('dist', String(distNm))
+      const fallback = await fetchFeed(local.toString())
+      if (fallback.ok) res = fallback
+    }
   } catch {
     return { aircraft: [], status: 'error', message: 'Proxy unreachable' }
   }
