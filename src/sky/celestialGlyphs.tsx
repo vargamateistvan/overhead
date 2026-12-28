@@ -6,6 +6,7 @@ export function celestialDiskRadius(target: SkyTarget): number {
   const boost = Number.isFinite(mag) ? Math.max(0, Math.min(4, 3 - mag)) * 0.55 : 0
   if (target.kind === 'sun') return 7 + boost * 0.4
   if (target.kind === 'moon') return 9 + boost * 0.35
+  if (target.kind === 'planet') return Math.max(6, 5.5 + boost)
   return 5.5 + boost
 }
 
@@ -77,6 +78,21 @@ export function CelestialBodyDefs() {
         <stop offset="55%" stopColor="#E8D48B" />
         <stop offset="100%" stopColor="#CA8A04" />
       </radialGradient>
+      <radialGradient id="uranus-disk" cx="34%" cy="30%" r="72%">
+        <stop offset="0%" stopColor="#D5F5F0" />
+        <stop offset="50%" stopColor="#7DD3C0" />
+        <stop offset="100%" stopColor="#0F766E" />
+      </radialGradient>
+      <radialGradient id="neptune-disk" cx="38%" cy="32%" r="70%">
+        <stop offset="0%" stopColor="#BFDBFE" />
+        <stop offset="50%" stopColor="#3B82F6" />
+        <stop offset="100%" stopColor="#1E3A8A" />
+      </radialGradient>
+      <radialGradient id="pluto-disk" cx="36%" cy="34%" r="68%">
+        <stop offset="0%" stopColor="#E7D5C4" />
+        <stop offset="50%" stopColor="#C4A484" />
+        <stop offset="100%" stopColor="#78716C" />
+      </radialGradient>
       <radialGradient id="moon-lit" cx="34%" cy="30%" r="72%">
         <stop offset="0%" stopColor="#F4F4F5" />
         <stop offset="55%" stopColor="#D4D4D8" />
@@ -103,6 +119,9 @@ function planetGradientId(target: SkyTarget): string {
   if (target.id === 'planet-mars') return 'url(#mars-disk)'
   if (target.id === 'planet-jupiter') return 'url(#jupiter-disk)'
   if (target.id === 'planet-saturn') return 'url(#saturn-disk)'
+  if (target.id === 'planet-uranus') return 'url(#uranus-disk)'
+  if (target.id === 'planet-neptune') return 'url(#neptune-disk)'
+  if (target.id === 'planet-pluto') return 'url(#pluto-disk)'
   return 'url(#venus-disk)'
 }
 

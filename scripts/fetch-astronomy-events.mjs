@@ -154,6 +154,9 @@ const OPPOSITION_BODIES = [
   { body: Body.Mars, label: 'Mars opposition' },
   { body: Body.Jupiter, label: 'Jupiter opposition' },
   { body: Body.Saturn, label: 'Saturn opposition' },
+  { body: Body.Uranus, label: 'Uranus opposition' },
+  { body: Body.Neptune, label: 'Neptune opposition' },
+  { body: Body.Pluto, label: 'Pluto opposition' },
 ]
 
 function collectOppositions(start, endMs) {

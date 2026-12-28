@@ -28,6 +28,9 @@ const PLANETS: { body: Body; id: string; label: string }[] = [
   { body: Body.Mars, id: 'planet-mars', label: 'Mars' },
   { body: Body.Jupiter, id: 'planet-jupiter', label: 'Jupiter' },
   { body: Body.Saturn, id: 'planet-saturn', label: 'Saturn' },
+  { body: Body.Uranus, id: 'planet-uranus', label: 'Uranus' },
+  { body: Body.Neptune, id: 'planet-neptune', label: 'Neptune' },
+  { body: Body.Pluto, id: 'planet-pluto', label: 'Pluto' },
 ]
 
 type BodyFacts = {
@@ -95,6 +98,42 @@ const BODY_FACTS: Record<string, BodyFacts> = {
       { label: 'Day length', value: '~10.7 hours' },
       { label: 'Year', value: '29 Earth years' },
       { label: 'Largest moon', value: 'Titan' },
+    ],
+  },
+  'planet-uranus': {
+    subtitle: 'Ice giant · tilted on its side',
+    description:
+      'Uranus is an icy world with a muted teal disk in telescopes. At best it is faintly visible to the naked eye under dark skies.',
+    details: [
+      { label: 'Type', value: 'Ice giant' },
+      { label: 'Diameter', value: '50,724 km' },
+      { label: 'Day length', value: '~17 hours' },
+      { label: 'Year', value: '84 Earth years' },
+      { label: 'Largest moons', value: 'Titania, Oberon' },
+    ],
+  },
+  'planet-neptune': {
+    subtitle: 'Ice giant · deep blue',
+    description:
+      'Neptune is the farthest major planet, usually needing binoculars or a telescope. It shows a small blue disk when magnified.',
+    details: [
+      { label: 'Type', value: 'Ice giant' },
+      { label: 'Diameter', value: '49,244 km' },
+      { label: 'Day length', value: '~16 hours' },
+      { label: 'Year', value: '165 Earth years' },
+      { label: 'Largest moon', value: 'Triton' },
+    ],
+  },
+  'planet-pluto': {
+    subtitle: 'Dwarf planet · Kuiper belt',
+    description:
+      'Pluto is a small icy world in the outer solar system. It requires a large telescope to see; the dome marks its calculated position for observers who track it.',
+    details: [
+      { label: 'Type', value: 'Dwarf planet' },
+      { label: 'Diameter', value: '2,376 km' },
+      { label: 'Day length', value: '~6.4 days' },
+      { label: 'Orbital period', value: '248 Earth years' },
+      { label: 'Largest moon', value: 'Charon' },
     ],
   },
   sun: {
