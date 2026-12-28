@@ -48,9 +48,10 @@ const labeledNorads = new Set()
 for (const src of CATALOG_SOURCES) {
   const records = readJson(src.file, src.required)
   if (!records) continue
+  const catalogGroup = src.file.replace(/\.json$/i, '')
   for (const rec of records) {
     const norad = rec.NORAD_CAT_ID ?? rec.norad_cat_id
-    byNorad.set(norad, rec)
+    byNorad.set(norad, { ...rec, CATALOG_GROUP: catalogGroup })
     if (src.labeled) labeledNorads.add(norad)
   }
 }

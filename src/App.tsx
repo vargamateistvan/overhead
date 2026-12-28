@@ -341,7 +341,13 @@ export default function App() {
   }, [stars, planets, satTargets, meteors, comets, aircraftTargets, constellationLabels])
 
   const effectiveSelected = lockedId ?? selectedId
-  const inspectorTarget = effectiveSelected ? targetById.get(effectiveSelected) ?? null : null
+  const inspectorTarget = useMemo(() => {
+    if (!effectiveSelected) return null
+    if (effectiveSelected.startsWith('sat-')) {
+      return satTargets.find((t) => t.id === effectiveSelected) ?? targetById.get(effectiveSelected) ?? null
+    }
+    return targetById.get(effectiveSelected) ?? null
+  }, [effectiveSelected, satTargets, targetById])
 
   const selectedHip = inspectorTarget?.kind === 'star' ? inspectorTarget.hip : null
   const { catalogDetails, status: starCatalogStatus } = useStarInfo(selectedHip)

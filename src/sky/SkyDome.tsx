@@ -468,13 +468,20 @@ export function SkyDome({
                 const isIss = s.id === ISS_SAT_ID
                 const selected = selectedId === s.id
                 const isPrimary = isPrimarySatellite(s)
-                const dotR = isPrimary ? 2.6 : 1.1
-                const labelSize = selected ? 9 : 9
-                const labelWeight = 600
-                const labelDx = isIss ? 11 : isPrimary ? 9 : 5
+                const emphasize = isPrimary || selected
+                const dotR = emphasize ? 2.6 : 1.1
+                const labelSize = emphasize ? 9 : 8
+                const labelWeight = emphasize ? 600 : 500
+                const labelDx = isIss ? 11 : emphasize ? 9 : 5
                 const label = isIss ? 'ISS' : s.label
                 return (
                   <g key={s.id} className="sky-target" tabIndex={0} onClick={() => pickTarget(s.id)}>
+                    <circle
+                      cx={pos.x}
+                      cy={pos.y}
+                      r={emphasize ? 14 : 8}
+                      fill="transparent"
+                    />
                     {isIss ? (
                       <g transform={`translate(${pos.x}, ${pos.y}) rotate(20)`} filter="url(#glow-cyan)">
                         <circle cx={0} cy={0} r={14} fill="transparent" />
@@ -487,28 +494,40 @@ export function SkyDome({
                         cy={pos.y}
                         r={dotR}
                         fill={DOME_ACCENT}
-                        opacity={isPrimary ? 1 : 0.55}
-                        filter={isPrimary ? 'url(#glow-cyan)' : undefined}
+                        opacity={emphasize ? 1 : 0.55}
+                        filter={emphasize ? 'url(#glow-cyan)' : undefined}
                       />
                     )}
                     <text
                       x={pos.x + labelDx}
-                      y={pos.y - (isPrimary ? 2 : 1)}
+                      y={pos.y - (emphasize ? 2 : 1)}
                       fill={DOME_ACCENT_SOFT}
-                      fillOpacity={isPrimary ? 1 : 0.75}
+                      fillOpacity={emphasize ? 1 : 0.75}
                       fontSize={labelSize}
                       fontFamily={DOME_MONO_FONT}
                       fontWeight={labelWeight}
                     >
                       {label}
                     </text>
-                    {s.badge && !isIss ? (
+                    {selected && s.subtitle && !isIss ? (
+                      <text
+                        x={pos.x + labelDx}
+                        y={pos.y + (s.badge ? 16 : 7)}
+                        fill="#64748B"
+                        fillOpacity={0.95}
+                        fontSize={7.5}
+                        fontFamily={DOME_MONO_FONT}
+                      >
+                        {s.subtitle.length > 42 ? `${s.subtitle.slice(0, 40)}…` : s.subtitle}
+                      </text>
+                    ) : null}
+                    {s.badge && !isIss && emphasize ? (
                       <text
                         x={pos.x + labelDx}
                         y={pos.y + 7}
                         fill="#64748B"
                         fillOpacity={0.9}
-                        fontSize={isPrimary ? 10 : 4.5}
+                        fontSize={10}
                         fontFamily={DOME_MONO_FONT}
                       >
                         {s.badge}

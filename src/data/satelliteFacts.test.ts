@@ -40,4 +40,33 @@ describe('satelliteFacts', () => {
     expect(t.description).toContain('International Space Station')
     expect(t.details?.some((d) => d.label === 'NORAD ID')).toBe(true)
   })
+
+  it('adds catalog and altitude rows for minor Starlink objects', () => {
+    const meta = parseNoradMeta({
+      NORAD_CAT_ID: 61234,
+      OBJECT_ID: '2020-001A',
+      INCLINATION: 53.1,
+      ECCENTRICITY: 0.0001,
+      MEAN_MOTION: 15.2,
+      CATALOG_GROUP: 'starlink',
+    })!
+    const t = enrichSatelliteTarget(
+      {
+        id: 'sat-61234',
+        kind: 'satellite',
+        label: 'STARLINK-1234',
+        azimuthDeg: 90,
+        elevationDeg: 30,
+        satelliteLabeled: false,
+        norad: 61234,
+        rangeKm: 1200,
+        speedKmh: 27000,
+      },
+      meta,
+      () => '—',
+    )
+    expect(t.description).toContain('Starlink')
+    expect(t.details?.some((d) => d.label === 'Catalog')).toBe(true)
+    expect(t.details?.some((d) => d.label === 'Approx. altitude')).toBe(true)
+  })
 })
