@@ -232,6 +232,31 @@
     @apply flex flex-col gap-2.5 rounded-sm bg-white/[0.03] p-2.5 backdrop-blur-sm;
   }
 
+  .sky-search-sheet {
+    @apply flex flex-col rounded-sm bg-white/[0.03] p-2.5 backdrop-blur-sm;
+  }
+
+  .sky-search-results {
+    @apply rounded-sm bg-black/25 p-0.5;
+  }
+
+  .sky-search-option {
+    @apply rounded-sm px-2 py-1.5 transition-colors;
+    @apply hover:bg-white/[0.06];
+  }
+
+  .sky-search-option-active {
+    @apply bg-dark-primary/15;
+  }
+
+  .sky-search-option-label {
+    @apply block font-label text-[11px] font-medium text-dark-on-surface truncate;
+  }
+
+  .sky-search-option-meta {
+    @apply block font-label text-[9px] text-dark-on-surface-variant truncate;
+  }
+
   .hud-segments {
     @apply flex flex-wrap gap-1 rounded-sm bg-white/[0.04] p-0.5;
   }

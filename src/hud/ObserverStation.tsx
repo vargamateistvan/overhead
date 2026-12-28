@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import type { HorizonMask } from '../data/horizonMask'
 import { classifySunPhase, sunPhaseLabel } from '../data/twilight'
-import type { PlaceInfo, ViewMode } from '../types'
+import type { PlaceInfo, SkyTarget, ViewMode } from '../types'
 import { formatSimTimeLabel } from './timeScrub'
 import { HorizonMaskEditor } from './HorizonMaskEditor'
+import { SkySearch } from './SkySearch'
 type Props = {
   place: PlaceInfo
   latLonLine: string | null
@@ -29,6 +30,12 @@ type Props = {
   horizonMask: HorizonMask
   onHorizonMaskChange: (mask: HorizonMask) => void
   onExportPng: () => void
+  skySearchOpen: boolean
+  onSkySearchOpenChange: (open: boolean) => void
+  skySearchTargets: SkyTarget[]
+  onSkySearchSelect: (id: string) => void
+  fullscreenActive: boolean
+  onFullscreenToggle: () => void
 }
 
 export function ObserverStation({
@@ -56,6 +63,12 @@ export function ObserverStation({
   horizonMask,
   onHorizonMaskChange,
   onExportPng,
+  skySearchOpen,
+  onSkySearchOpenChange,
+  skySearchTargets,
+  onSkySearchSelect,
+  fullscreenActive,
+  onFullscreenToggle,
 }: Props) {
   const [changeLocationOpen, setChangeLocationOpen] = useState(false)
   const showLocationForm = needsLocationInput || changeLocationOpen
@@ -153,8 +166,30 @@ export function ObserverStation({
           />
         ) : null}
 
+        {skySearchOpen && !showLocationForm ? (
+          <SkySearch
+            open={skySearchOpen}
+            onOpenChange={onSkySearchOpenChange}
+            targets={skySearchTargets}
+            onSelect={onSkySearchSelect}
+          />
+        ) : null}
+
         {!showLocationForm ? (
           <div className="hud-toolbar w-full" role="toolbar" aria-label="Display options">
+            <button
+              type="button"
+              onClick={() => onSkySearchOpenChange(!skySearchOpen)}
+              className={`hud-toolbar-btn hud-toolbar-btn-icon ${skySearchOpen ? 'hud-toolbar-btn-active' : ''}`}
+              aria-pressed={skySearchOpen}
+              aria-label="Search sky objects"
+              title="Search sky (/)"
+            >
+              <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
+                search
+              </span>
+            </button>
+            <span className="hud-toolbar-divider" aria-hidden="true" />
             <button
               type="button"
               onClick={onViewModeToggle}
@@ -199,9 +234,22 @@ export function ObserverStation({
               aria-label="Hide HUD panels"
               onClick={onHudToggle}
               className="hud-toolbar-btn hud-toolbar-btn-icon"
+              title="Hide HUD (H)"
             >
               <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
-                fullscreen
+                visibility_off
+              </span>
+            </button>
+            <span className="hud-toolbar-divider" aria-hidden="true" />
+            <button
+              type="button"
+              aria-label={fullscreenActive ? 'Exit fullscreen' : 'Enter fullscreen'}
+              onClick={onFullscreenToggle}
+              className={`hud-toolbar-btn hud-toolbar-btn-icon ${fullscreenActive ? 'hud-toolbar-btn-active' : ''}`}
+              aria-pressed={fullscreenActive}
+            >
+              <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
+                {fullscreenActive ? 'fullscreen_exit' : 'fullscreen'}
               </span>
             </button>
             <span className="hud-toolbar-divider" aria-hidden="true" />

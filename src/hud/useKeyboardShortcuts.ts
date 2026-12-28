@@ -8,6 +8,7 @@ type Handlers = {
   onLayerToggle: (key: LayerKey) => void
   onClearSelection: () => void
   onShowShortcuts: () => void
+  onSkySearchToggle: () => void
 }
 
 const LAYER_KEYS: { digit: string; layer: LayerKey }[] = [
@@ -53,6 +54,11 @@ export function useKeyboardShortcuts(handlers: Handlers, layers: AppLayers) {
         handlers.onLiveToggle()
         return
       }
+      if (key === '/') {
+        e.preventDefault()
+        handlers.onSkySearchToggle()
+        return
+      }
       if (key === 'Escape') {
         handlers.onClearSelection()
         return
@@ -73,4 +79,4 @@ export function useKeyboardShortcuts(handlers: Handlers, layers: AppLayers) {
 }
 
 export const KEYBOARD_SHORTCUTS_TEXT =
-  'L live/pause · H HUD · N night vision · Space pause · 1–8 layers · Esc clear · ? help'
+  'L live/pause · H HUD · N night vision · Space pause · 1–8 layers · / search · Esc clear · ? help'

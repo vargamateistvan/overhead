@@ -1,4 +1,4 @@
-import type { AppLayers, PlaceInfo, SatelliteTierFilter, ViewMode } from '../types'
+import type { AppLayers, PlaceInfo, SatelliteTierFilter, SkyTarget, ViewMode } from '../types'
 import type { HorizonMask } from '../data/horizonMask'
 import { ObserverStation } from './ObserverStation'
 
@@ -33,6 +33,12 @@ type Props = {
   horizonMask: HorizonMask
   onHorizonMaskChange: (mask: HorizonMask) => void
   onExportPng: () => void
+  skySearchOpen: boolean
+  onSkySearchOpenChange: (open: boolean) => void
+  skySearchTargets: SkyTarget[]
+  onSkySearchSelect: (id: string) => void
+  fullscreenActive: boolean
+  onFullscreenToggle: () => void
 }
 
 export function CommandBar(props: Props) {
@@ -67,6 +73,12 @@ export function CommandBar(props: Props) {
     horizonMask,
     onHorizonMaskChange,
     onExportPng,
+    skySearchOpen,
+    onSkySearchOpenChange,
+    skySearchTargets,
+    onSkySearchSelect,
+    fullscreenActive,
+    onFullscreenToggle,
   } = props
 
   return (
@@ -96,6 +108,12 @@ export function CommandBar(props: Props) {
         horizonMask={horizonMask}
         onHorizonMaskChange={onHorizonMaskChange}
         onExportPng={onExportPng}
+        skySearchOpen={skySearchOpen}
+        onSkySearchOpenChange={onSkySearchOpenChange}
+        skySearchTargets={skySearchTargets}
+        onSkySearchSelect={onSkySearchSelect}
+        fullscreenActive={fullscreenActive}
+        onFullscreenToggle={onFullscreenToggle}
       />
 
       {!hudHidden ? (

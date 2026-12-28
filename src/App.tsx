@@ -60,6 +60,7 @@ import {
 import { computeMeteorTargets, peakMeteorLine } from './data/meteors'
 import { useCometCatalog } from './data/useComets'
 import { computeCometTargets } from './data/comets'
+import { useFullscreen } from './hooks/useFullscreen'
 
 function formatCoords(lat: number, lon: number): string {
   const ns = lat >= 0 ? 'N' : 'S'
@@ -99,6 +100,10 @@ export default function App() {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [lockedId, setLockedId] = useState<string | null>(null)
   const [shortcutHint, setShortcutHint] = useState<string | null>(null)
+  const [skySearchOpen, setSkySearchOpen] = useState(false)
+  const skySearchOpenRef = useRef(skySearchOpen)
+  skySearchOpenRef.current = skySearchOpen
+  const { active: fullscreenActive, toggle: toggleFullscreen } = useFullscreen()
   const [horizonMask, setHorizonMask] = useState<HorizonMask>(() => defaultHorizonMask())
   const [pausedAt, setPausedAt] = useState(
     () => new Date(initialSettings.pausedAt ?? Date.now()),
@@ -324,6 +329,24 @@ export default function App() {
     [aircraft],
   )
 
+  const skySearchTargets = useMemo(() => {
+    const all = [
+      ...planets,
+      ...stars,
+      ...constellationLabels,
+      ...satTargets,
+      ...meteors,
+      ...comets,
+      ...aircraftTargets,
+    ]
+    const seen = new Set<string>()
+    return all.filter((t) => {
+      if (seen.has(t.id)) return false
+      seen.add(t.id)
+      return true
+    })
+  }, [planets, stars, constellationLabels, satTargets, meteors, comets, aircraftTargets])
+
   const targetById = useMemo(() => {
     const map = new Map<string, SkyTarget>()
     for (const t of [
@@ -411,9 +434,14 @@ export default function App() {
       onNightVisionToggle: () => setNightVision((v) => !v),
       onLayerToggle: (key: keyof AppLayers) => setLayers((l) => ({ ...l, [key]: !l[key] })),
       onClearSelection: () => {
+        if (skySearchOpenRef.current) {
+          setSkySearchOpen(false)
+          return
+        }
         setSelectedId(null)
         setLockedId(null)
       },
+      onSkySearchToggle: () => setSkySearchOpen((v) => !v),
       onShowShortcuts: () => {
         setShortcutHint(KEYBOARD_SHORTCUTS_TEXT)
         window.setTimeout(() => setShortcutHint(null), 5000)
@@ -483,6 +511,15 @@ export default function App() {
         onManualCoords={setManual}
         onResumeDeviceLocation={resumeDeviceLocation}
         onExportPng={() => void handleExportPng()}
+        skySearchOpen={skySearchOpen}
+        onSkySearchOpenChange={setSkySearchOpen}
+        skySearchTargets={skySearchTargets}
+        onSkySearchSelect={(id) => {
+          setSelectedId(id)
+          setLockedId(null)
+        }}
+        fullscreenActive={fullscreenActive}
+        onFullscreenToggle={() => void toggleFullscreen()}
       />
 
       <div
