@@ -271,6 +271,14 @@ export function computeConstellationSegments(
 
 type ConstellationLabelRecord = { id: string; name: string; ra: number; dec: number }
 
+function constellationLabelTargetId(row: ConstellationLabelRecord): string {
+  const slug = row.name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+  return `const-label-${slug || row.id}`
+}
+
 export function computeConstellationLabels(observer: AppObserver, date: Date): SkyTarget[] {
   const obs = toAstroObserver(observer)
   const rows = constellationLabelCatalog as ConstellationLabelRecord[]
@@ -280,7 +288,7 @@ export function computeConstellationLabels(observer: AppObserver, date: Date): S
     if (hor.altitude <= 0) continue
     const info = getConstellationInspector(row.id, row.name)
     out.push({
-      id: `const-label-${row.id}`,
+      id: constellationLabelTargetId(row),
       kind: 'constellation',
       label: row.name,
       azimuthDeg: hor.azimuth,
