@@ -197,9 +197,16 @@ export async function fetchAircraft(
   if (!res.ok) {
     let message = `Feed HTTP ${res.status}`
     try {
-      const err = (await res.json()) as { detail?: string; lol_status?: number }
+      const err = (await res.json()) as {
+        detail?: string
+        lol_status?: number
+        opensky_status?: number
+      }
       if (typeof err.detail === 'string') message = err.detail
-      else if (err.lol_status === 401) {
+      else if (err.lol_status === 403) {
+        message =
+          'adsb.lol blocked on worker — refresh ADSB_LOL_API_KEY (GitHub: Refresh adsb.lol API key)'
+      } else if (err.lol_status === 401) {
         message = 'adsb.lol API key invalid on proxy — refresh ADSB_LOL_API_KEY'
       }
     } catch {
