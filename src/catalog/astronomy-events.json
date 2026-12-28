@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-28T03:53:27.235Z",
+  "fetchedAt": "2026-12-28T15:53:37.694Z",
   "horizonDays": 548,
   "events": [
     {
@@ -8,6 +8,13 @@
       "title": "Quadrantids peak",
       "at": "2027-01-03T12:00:00.000Z",
       "detail": "ZHR ~80"
+    },
+    {
+      "id": "pluto-opposition-2027-01-25",
+      "kind": "opposition",
+      "title": "Pluto opposition",
+      "at": "2027-01-25T08:02:02.984Z",
+      "detail": "Best visibility overnight"
     },
     {
       "id": "solar-eclipse-2027-02-06",
@@ -23,6 +30,13 @@
       "at": "2027-03-20T20:24:43.453Z"
     },
     {
+      "id": "neptune-opposition-2027-03-24",
+      "kind": "opposition",
+      "title": "Neptune opposition",
+      "at": "2027-03-24T23:18:53.091Z",
+      "detail": "Best visibility overnight"
+    },
+    {
       "id": "saturn-opposition-2027-04-07",
       "kind": "opposition",
       "title": "Saturn opposition",
@@ -35,6 +49,13 @@
       "title": "Eta Aquariids peak",
       "at": "2027-05-06T12:00:00.000Z",
       "detail": "ZHR ~50"
+    },
+    {
+      "id": "uranus-opposition-2027-05-27",
+      "kind": "opposition",
+      "title": "Uranus opposition",
+      "at": "2027-05-27T06:13:30.453Z",
+      "detail": "Best visibility overnight"
     },
     {
       "id": "jun-solstice-2027",
@@ -118,6 +139,13 @@
       "detail": "Path peak 3°, -52°"
     },
     {
+      "id": "pluto-opposition-2028-01-27",
+      "kind": "opposition",
+      "title": "Pluto opposition",
+      "at": "2028-01-27T05:03:12.748Z",
+      "detail": "Best visibility overnight"
+    },
+    {
       "id": "mar-equinox-2028",
       "kind": "season",
       "title": "March equinox",
@@ -128,6 +156,13 @@
       "kind": "opposition",
       "title": "Mars opposition",
       "at": "2028-03-21T03:08:50.891Z",
+      "detail": "Best visibility overnight"
+    },
+    {
+      "id": "neptune-opposition-2028-03-26",
+      "kind": "opposition",
+      "title": "Neptune opposition",
+      "at": "2028-03-26T11:21:16.373Z",
       "detail": "Best visibility overnight"
     },
     {
@@ -143,6 +178,13 @@
       "title": "Eta Aquariids peak",
       "at": "2028-05-06T12:00:00.000Z",
       "detail": "ZHR ~50"
+    },
+    {
+      "id": "uranus-opposition-2028-05-30",
+      "kind": "opposition",
+      "title": "Uranus opposition",
+      "at": "2028-05-30T22:49:32.392Z",
+      "detail": "Best visibility overnight"
     },
     {
       "id": "jun-solstice-2028",
