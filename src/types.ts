@@ -1,6 +1,7 @@
 export type SkyKind =
   | 'aircraft'
   | 'star'
+  | 'constellation'
   | 'planet'
   | 'satellite'
   | 'sun'

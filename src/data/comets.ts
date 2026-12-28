@@ -95,6 +95,9 @@ export function computeCometTargets(
   for (const rec of records) {
     const hor = cometHorizon(rec, observer, date)
     if (!hor || hor.altitude <= 0) continue
+    const ec = rec.e
+    const orbitClass =
+      ec >= 1 ? 'Hyperbolic' : ec >= 0.8 ? 'Near-parabolic' : ec >= 0.2 ? 'Elliptical' : 'Short-period'
     out.push({
       id: `comet-${rec.id}`,
       kind: 'comet',
@@ -102,16 +105,21 @@ export function computeCometTargets(
       azimuthDeg: hor.azimuth,
       elevationDeg: hor.altitude,
       badge: `${rec.magnitude.toFixed(1)} mag`,
-      subtitle: 'Comet',
+      subtitle: `Comet · ${orbitClass}`,
       m1Label: 'Magnitude',
       m1Val: rec.magnitude.toFixed(1),
       m2Label: 'Azimuth / El',
       m2Val: formatAzEl(hor.azimuth, hor.altitude),
-      description: 'Comet position from MPC elements.',
+      description: `${rec.name} position computed from Minor Planet Center orbital elements. Brightness and tail visibility change quickly near perihelion.`,
       details: [
-        { label: 'Perihelion', value: rec.T.slice(0, 10) },
-        { label: 'q', value: `${rec.q.toFixed(3)} AU` },
+        { label: 'Predicted mag', value: rec.magnitude.toFixed(1) },
+        { label: 'Perihelion (T)', value: rec.T.slice(0, 16).replace('T', ' ') + ' UTC' },
+        { label: 'Perihelion distance q', value: `${rec.q.toFixed(3)} AU` },
+        { label: 'Eccentricity', value: rec.e.toFixed(5) },
+        { label: 'Inclination', value: `${rec.i.toFixed(2)}°` },
+        { label: 'Orbit type', value: orbitClass },
       ],
+      note: `MPC ${rec.id}`,
     })
   }
   return out

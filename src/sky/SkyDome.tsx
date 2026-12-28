@@ -335,16 +335,33 @@ export function SkyDome({
                   fontSize={celestialLabelSize}
                   fontFamily={DOME_MONO_FONT}
                   fontWeight={500}
-                  pointerEvents="none"
                   stroke="none"
                 >
                   {constellationLabels.map((c) => {
                     const pos = project(c.azimuthDeg, c.elevationDeg)
                     if (!pos.visible) return null
+                    const selected = selectedId === c.id
                     return (
-                      <text key={c.id} x={pos.x} y={pos.y} textAnchor="middle" dominantBaseline="middle" opacity={0.92}>
-                        {c.label}
-                      </text>
+                      <g
+                        key={c.id}
+                        className="sky-target"
+                        tabIndex={0}
+                        onClick={() => pickTarget(c.id)}
+                        onKeyDown={(e) => e.key === 'Enter' && onSelect(c.id)}
+                      >
+                        <circle cx={pos.x} cy={pos.y} r={14} fill="transparent" />
+                        <text
+                          x={pos.x}
+                          y={pos.y}
+                          textAnchor="middle"
+                          dominantBaseline="middle"
+                          opacity={selected ? 1 : 0.92}
+                          fill={selected ? '#94A3B8' : '#64748B'}
+                          fontWeight={selected ? 600 : 500}
+                        >
+                          {c.label}
+                        </text>
+                      </g>
                     )
                   })}
                 </g>

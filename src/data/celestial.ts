@@ -12,6 +12,8 @@ import constellationPolylines from '../catalog/constellation-lines.json'
 import constellationLabelCatalog from '../catalog/constellation-labels.json'
 import type { Observer as AppObserver, SkyTarget } from '../types'
 import { formatAzEl } from '../sky/project'
+import { formatDecDeg, formatRaHours } from './astroFormat'
+import { constellationName, getConstellationInspector } from './constellationInfo'
 
 type StarRecord = {
   id: string
@@ -20,6 +22,9 @@ type StarRecord = {
   dec: number
   mag: number
   name?: string
+  constellation?: string
+  bayer?: string
+  hd?: string
 }
 
 const PLANETS: { body: Body; id: string; label: string }[] = [
@@ -197,6 +202,29 @@ export function computeStars(observer: AppObserver, date: Date): SkyTarget[] {
     const hor = Horizon(date, obs, star.ra, star.dec, 'normal')
     if (hor.altitude <= 0) continue
     const name = star.name ?? `HIP ${star.hip}`
+    const constName = constellationName(star.constellation)
+    const subtitle = constName
+      ? `${star.name ? 'Bright star' : 'Star'} · ${constName}`
+      : star.name
+        ? 'Bright star'
+        : 'Star'
+    const description = constName
+      ? `${name} is a naked-eye star in ${constName} (${star.mag.toFixed(2)} mag apparent).`
+      : `${name} is a naked-eye star at ${star.mag.toFixed(2)} mag apparent brightness.`
+    const details: { label: string; value: string }[] = [
+      { label: 'Apparent mag', value: star.mag.toFixed(2) },
+      { label: 'Right ascension', value: formatRaHours(star.ra) },
+      { label: 'Declination', value: formatDecDeg(star.dec) },
+      { label: 'Hipparcos', value: String(star.hip) },
+    ]
+    if (star.constellation) {
+      details.unshift({ label: 'Constellation', value: constName ?? star.constellation })
+    }
+    if (star.bayer && star.constellation) {
+      details.push({ label: 'Bayer', value: `${star.bayer} ${star.constellation}` })
+    }
+    if (star.hd) details.push({ label: 'Henry Draper', value: star.hd })
+
     out.push({
       id: `star-${star.id}`,
       kind: 'star',
@@ -206,7 +234,9 @@ export function computeStars(observer: AppObserver, date: Date): SkyTarget[] {
       azimuthDeg: hor.azimuth,
       elevationDeg: hor.altitude,
       badge: `${star.mag >= 0 ? '+' : ''}${star.mag.toFixed(2)} mag`,
-      subtitle: star.name ? 'Bright star' : 'Star',
+      subtitle,
+      description,
+      details,
       m1Label: 'Magnitude',
       m1Val: star.mag.toFixed(2),
       m2Label: 'Azimuth / El',
@@ -248,12 +278,22 @@ export function computeConstellationLabels(observer: AppObserver, date: Date): S
   for (const row of rows) {
     const hor = Horizon(date, obs, row.ra, row.dec, 'normal')
     if (hor.altitude <= 0) continue
+    const info = getConstellationInspector(row.id, row.name)
     out.push({
       id: `const-label-${row.id}`,
-      kind: 'star',
+      kind: 'constellation',
       label: row.name,
       azimuthDeg: hor.azimuth,
       elevationDeg: hor.altitude,
+      badge: row.id,
+      subtitle: info.subtitle,
+      description: info.description,
+      details: info.details,
+      m1Label: 'Right ascension',
+      m1Val: formatRaHours(row.ra),
+      m2Label: 'Azimuth / El',
+      m2Val: formatAzEl(hor.azimuth, hor.altitude),
+      note: `IAU ${row.id}`,
     })
   }
   return out

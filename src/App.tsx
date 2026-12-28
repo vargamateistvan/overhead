@@ -281,33 +281,64 @@ export default function App() {
 
   const aircraftTargets: SkyTarget[] = useMemo(
     () =>
-      aircraft.map((ac) => ({
-        id: `ac-${ac.hex}`,
-        kind: 'aircraft' as const,
-        label: aircraftCallsign(ac),
-        azimuthDeg: ac.azimuthDeg,
-        elevationDeg: ac.elevationDeg,
-        badge: `${ac.altFt.toLocaleString()} ft`,
-        subtitle: aircraftSubtitle(ac),
-        m1Label: 'Ground speed',
-        m1Val: aircraftSpeedLabel(ac.speedKt),
-        m2Label: 'Azimuth / El',
-        m2Val: formatAzEl(ac.azimuthDeg, ac.elevationDeg),
-        note: `Mode-S ${ac.hex.toUpperCase()}`,
-        headingDeg: ac.trackDeg ?? ac.azimuthDeg,
-        altFt: ac.altFt,
-        speedKt: ac.speedKt,
-      })),
+      aircraft.map((ac) => {
+        const cs = aircraftCallsign(ac)
+        const subtitle = aircraftSubtitle(ac)
+        const details: { label: string; value: string }[] = [
+          { label: 'Altitude', value: `${ac.altFt.toLocaleString()} ft` },
+          { label: 'Ground speed', value: aircraftSpeedLabel(ac.speedKt) },
+          {
+            label: 'Track',
+            value:
+              ac.trackDeg != null && Number.isFinite(ac.trackDeg)
+                ? `${Math.round(ac.trackDeg)}°`
+                : '—',
+          },
+          { label: 'Mode-S', value: ac.hex.toUpperCase() },
+        ]
+        if (ac.registration) details.push({ label: 'Registration', value: ac.registration })
+        if (ac.model) details.push({ label: 'Aircraft type', value: ac.model })
+        return {
+          id: `ac-${ac.hex}`,
+          kind: 'aircraft' as const,
+          label: cs,
+          azimuthDeg: ac.azimuthDeg,
+          elevationDeg: ac.elevationDeg,
+          badge: `${ac.altFt.toLocaleString()} ft`,
+          subtitle,
+          description:
+            ac.model != null
+              ? `${cs} — ${ac.model}. Position and altitude from live ADS-B over your observer.`
+              : `${cs} tracked via ADS-B. Position updates from nearby receivers.`,
+          details,
+          m1Label: 'Ground speed',
+          m1Val: aircraftSpeedLabel(ac.speedKt),
+          m2Label: 'Azimuth / El',
+          m2Val: formatAzEl(ac.azimuthDeg, ac.elevationDeg),
+          note: `Mode-S ${ac.hex.toUpperCase()}`,
+          headingDeg: ac.trackDeg ?? ac.azimuthDeg,
+          altFt: ac.altFt,
+          speedKt: ac.speedKt,
+        }
+      }),
     [aircraft],
   )
 
   const targetById = useMemo(() => {
     const map = new Map<string, SkyTarget>()
-    for (const t of [...stars, ...planets, ...satTargets, ...meteors, ...comets, ...aircraftTargets]) {
+    for (const t of [
+      ...stars,
+      ...planets,
+      ...satTargets,
+      ...meteors,
+      ...comets,
+      ...aircraftTargets,
+      ...constellationLabels,
+    ]) {
       map.set(t.id, t)
     }
     return map
-  }, [stars, planets, satTargets, meteors, comets, aircraftTargets])
+  }, [stars, planets, satTargets, meteors, comets, aircraftTargets, constellationLabels])
 
   const effectiveSelected = lockedId ?? selectedId
   const inspectorTarget = effectiveSelected ? targetById.get(effectiveSelected) ?? null : null

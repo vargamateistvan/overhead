@@ -2,9 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import type { Observer, SkyTarget } from '../types'
 import { isCatalogStale } from './catalogFreshness'
 import { formatAzEl } from '../sky/project'
+import { enrichSatelliteTarget, parseNoradMeta, type NoradMeta } from './satelliteFacts'
 import SatelliteWorker from './satellite.worker?worker'
-
-const ISS_NORAD = 25544
 
 export type CatalogMeta = { fetchedAt: string; stale?: boolean }
 
@@ -19,6 +18,7 @@ export function useSatellites(
   issPass: { line: string; peakTimeMs: number; peakElDeg: number } | null
 } {
   const workerRef = useRef<Worker | null>(null)
+  const noradMetaRef = useRef<Map<number, NoradMeta>>(new Map())
   const observerRef = useRef(observer)
   const tickMsRef = useRef(live ? Date.now() : simTime.getTime())
   const catalogReadyRef = useRef(false)
@@ -59,6 +59,13 @@ export function useSatellites(
           records: Record<string, unknown>[]
           labeledNorads?: number[]
         }) => {
+          const metaMap = new Map<number, NoradMeta>()
+          for (const rec of data.records) {
+            const parsed = parseNoradMeta(rec)
+            const norad = Number(rec.NORAD_CAT_ID ?? rec.norad_cat_id)
+            if (parsed && Number.isFinite(norad)) metaMap.set(norad, parsed)
+          }
+          noradMetaRef.current = metaMap
           setCatalogMeta({ fetchedAt: data.fetchedAt })
           worker.postMessage({
             type: 'init',
@@ -88,30 +95,22 @@ export function useSatellites(
             rangeKm: number
             speedKmh: number
             labeled: boolean
-          }) => {
-            const name = s.name.trim()
-            const isStarlink = /starlink/i.test(name)
-            return {
-            id: `sat-${s.norad}`,
-            kind: 'satellite' as const,
-            label: name,
-            azimuthDeg: s.azimuthDeg,
-            elevationDeg: s.elevationDeg,
-            badge: `${Math.round(s.rangeKm)} km`,
-            subtitle:
-              s.norad === ISS_NORAD
-                ? 'Low Earth Orbit · Crewed station'
-                : isStarlink
-                  ? 'Starlink · LEO'
-                  : 'Satellite · LEO',
-            satelliteLabeled: s.labeled,
-            m1Label: 'Orbital speed',
-            m1Val: `${Math.round(s.speedKmh).toLocaleString()} km/h`,
-            m2Label: 'Azimuth / El',
-            m2Val: formatAzEl(s.azimuthDeg, s.elevationDeg),
-            note: `NORAD ${s.norad}`,
-          }
-          },
+          }) =>
+            enrichSatelliteTarget(
+              {
+                id: `sat-${s.norad}`,
+                kind: 'satellite' as const,
+                label: s.name.trim(),
+                azimuthDeg: s.azimuthDeg,
+                elevationDeg: s.elevationDeg,
+                satelliteLabeled: s.labeled,
+                norad: s.norad,
+                rangeKm: s.rangeKm,
+                speedKmh: s.speedKmh,
+              },
+              noradMetaRef.current.get(s.norad),
+              formatAzEl,
+            ),
         )
         setTargets(sats)
       }

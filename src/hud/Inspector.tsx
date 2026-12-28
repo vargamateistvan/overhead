@@ -28,8 +28,10 @@ export function Inspector({
     target.kind === 'moon' ||
     target.kind === 'sun' ||
     target.kind === 'star' ||
+    target.kind === 'constellation' ||
     target.kind === 'meteor' ||
-    target.kind === 'comet'
+    target.kind === 'comet' ||
+    target.kind === 'satellite'
   const titleClass = isAircraft
     ? 'font-mono text-[11px] leading-tight font-semibold text-dark-secondary tabular-nums'
     : 'font-mono text-[11px] leading-tight font-semibold text-dark-primary tabular-nums'

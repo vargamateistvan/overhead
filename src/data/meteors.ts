@@ -3,6 +3,7 @@ import type { Observer, SkyTarget } from '../types'
 import { Horizon } from 'astronomy-engine'
 import { toAstroObserver } from './celestial'
 import { formatAzEl } from '../sky/project'
+import { formatDecDeg, formatRaHours } from './astroFormat'
 
 type ShowerRecord = {
   id: string
@@ -70,10 +71,16 @@ export function computeMeteorTargets(observer: Observer, date: Date): SkyTarget[
       m1Val: `${s.peakMonth}/${s.peakDay}`,
       m2Label: 'Azimuth / El',
       m2Val: formatAzEl(hor.azimuth, hor.altitude),
-      description: `${s.name} radiant. Best activity near the peak night.`,
+      description: `${s.name} meteor shower. Meteors appear to radiate from this direction; the best rates are usually in the hours after local midnight near the peak night.`,
       details: [
-        { label: 'ZHR', value: String(s.zhr) },
-        { label: 'Active', value: `${s.startMonth}/${s.startDay}–${s.endMonth}/${s.endDay}` },
+        { label: 'Zenithal hourly rate', value: `~${s.zhr}` },
+        {
+          label: 'Active window',
+          value: `${s.startMonth}/${s.startDay} – ${s.endMonth}/${s.endDay}`,
+        },
+        { label: 'Peak (calendar)', value: `${s.peakMonth}/${s.peakDay}` },
+        { label: 'Radiant RA', value: formatRaHours(s.radiantRa / 15) },
+        { label: 'Radiant Dec', value: formatDecDeg(s.radiantDec) },
       ],
     }
   })

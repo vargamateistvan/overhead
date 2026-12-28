@@ -1,0 +1,558 @@
+{
+  "And": {
+    "genitive": "Andromedae",
+    "abbrev": "And",
+    "hemisphere": "Northern",
+    "description": "Home to the Andromeda Galaxy (M31), the nearest large spiral galaxy to the Milky Way.",
+    "notable": "M31, M110, Mirach"
+  },
+  "Ant": {
+    "genitive": "Antliae",
+    "abbrev": "Ant",
+    "hemisphere": "Southern",
+    "description": "Antlia is a southern constellation in the IAU sky map."
+  },
+  "Aps": {
+    "genitive": "Apodis",
+    "abbrev": "Aps",
+    "hemisphere": "Southern",
+    "description": "Apus is a southern constellation in the IAU sky map."
+  },
+  "Aqr": {
+    "genitive": "Aquarii",
+    "abbrev": "Aqr",
+    "hemisphere": "Equatorial",
+    "description": "Aquarius is a zodiac constellation along the ecliptic in autumn.",
+    "zodiac": true
+  },
+  "Aql": {
+    "genitive": "Aquilae",
+    "abbrev": "Aql",
+    "hemisphere": "Equatorial",
+    "description": "Aquila the Eagle, with Altair completing the Summer Triangle."
+  },
+  "Ara": {
+    "genitive": "Arae",
+    "abbrev": "Ara",
+    "hemisphere": "Southern",
+    "description": "Ara is a southern constellation in the IAU sky map."
+  },
+  "Ari": {
+    "genitive": "Arietis",
+    "abbrev": "Ari",
+    "hemisphere": "Equatorial",
+    "description": "Aries is a zodiac constellation in the equatorial sky.",
+    "zodiac": true
+  },
+  "Aur": {
+    "genitive": "Aurigae",
+    "abbrev": "Aur",
+    "hemisphere": "Northern",
+    "description": "Auriga the Charioteer caps northern winter skies with bright Capella."
+  },
+  "Boo": {
+    "genitive": "Boötis",
+    "abbrev": "Boo",
+    "hemisphere": "Northern",
+    "description": "Boötes contains Arcturus, a golden giant and spring sky landmark.",
+    "notable": "Arcturus"
+  },
+  "Cae": {
+    "genitive": "Caeli",
+    "abbrev": "Cae",
+    "hemisphere": "Southern",
+    "description": "Caelum is a southern constellation in the IAU sky map."
+  },
+  "Cam": {
+    "genitive": "Camelopardalis",
+    "abbrev": "Cam",
+    "hemisphere": "Northern",
+    "description": "Camelopardalis is a northern constellation in the IAU sky map."
+  },
+  "Cnc": {
+    "genitive": "Cancri",
+    "abbrev": "Cnc",
+    "hemisphere": "Northern",
+    "description": "Cancer is a dim zodiac constellation between Gemini and Leo.",
+    "zodiac": true
+  },
+  "CVn": {
+    "genitive": "Canum Venaticorum",
+    "abbrev": "CVn",
+    "hemisphere": "Northern",
+    "description": "Canes Venatici is a northern constellation in the IAU sky map."
+  },
+  "CMa": {
+    "genitive": "Canis Majoris",
+    "abbrev": "CMa",
+    "hemisphere": "Southern",
+    "description": "Canis Major includes Sirius, the brightest night-time star.",
+    "notable": "Sirius"
+  },
+  "CMi": {
+    "genitive": "Canis Minoris",
+    "abbrev": "CMi",
+    "hemisphere": "Equatorial",
+    "description": "Canis Minor is dominated by Procyon near winter’s bright star triangle."
+  },
+  "Cap": {
+    "genitive": "Capricorni",
+    "abbrev": "Cap",
+    "hemisphere": "Equatorial",
+    "description": "Capricornus is a compact zodiac constellation in the southern autumn ecliptic.",
+    "zodiac": true
+  },
+  "Car": {
+    "genitive": "Carinae",
+    "abbrev": "Car",
+    "hemisphere": "Southern",
+    "description": "Carina is part of the former Argo Navis with Canopus, the second-brightest night star.",
+    "notable": "Canopus, Eta Carinae nebula region"
+  },
+  "Cas": {
+    "genitive": "Cassiopeiae",
+    "abbrev": "Cas",
+    "hemisphere": "Northern",
+    "description": "Queen Cassiopeia forms a bright W shape in northern autumn and winter skies.",
+    "notable": "Cassiopeia A supernova remnant, M52"
+  },
+  "Cen": {
+    "genitive": "Centauri",
+    "abbrev": "Cen",
+    "hemisphere": "Southern",
+    "description": "Centaurus holds Alpha Centauri and the Southern Cross pointer stars.",
+    "notable": "Alpha Centauri, Omega Centauri (globular)"
+  },
+  "Cep": {
+    "genitive": "Cephei",
+    "abbrev": "Cep",
+    "hemisphere": "Northern",
+    "description": "Cepheus is a northern constellation in the IAU sky map."
+  },
+  "Cet": {
+    "genitive": "Ceti",
+    "abbrev": "Cet",
+    "hemisphere": "Equatorial",
+    "description": "Cetus is a equatorial constellation in the IAU sky map."
+  },
+  "Cha": {
+    "genitive": "Chamaeleontis",
+    "abbrev": "Cha",
+    "hemisphere": "Southern",
+    "description": "Chamaeleon is a southern constellation in the IAU sky map."
+  },
+  "Cir": {
+    "genitive": "Circini",
+    "abbrev": "Cir",
+    "hemisphere": "Southern",
+    "description": "Circinus is a southern constellation in the IAU sky map."
+  },
+  "Col": {
+    "genitive": "Columbae",
+    "abbrev": "Col",
+    "hemisphere": "Southern",
+    "description": "Columba is a southern constellation in the IAU sky map."
+  },
+  "Com": {
+    "genitive": "Comae Berenices",
+    "abbrev": "Com",
+    "hemisphere": "Equatorial",
+    "description": "Coma Berenices is a equatorial constellation in the IAU sky map."
+  },
+  "CrA": {
+    "genitive": "Coronae Austrini",
+    "abbrev": "CrA",
+    "hemisphere": "Southern",
+    "description": "Corona Australis is a faint southern arc near Sagittarius."
+  },
+  "CrB": {
+    "genitive": "Coronae Borealis",
+    "abbrev": "CrB",
+    "hemisphere": "Northern",
+    "description": "Corona Borealis is a tight northern arc between Boötes and Hercules."
+  },
+  "Crv": {
+    "genitive": "Corvi",
+    "abbrev": "Crv",
+    "hemisphere": "Equatorial",
+    "description": "Corvus is a equatorial constellation in the IAU sky map."
+  },
+  "Crt": {
+    "genitive": "Crateris",
+    "abbrev": "Crt",
+    "hemisphere": "Equatorial",
+    "description": "Crater is a equatorial constellation in the IAU sky map."
+  },
+  "Cru": {
+    "genitive": "Crux",
+    "abbrev": "Cru",
+    "hemisphere": "Southern",
+    "description": "The Southern Cross is a iconic southern asterism for navigation.",
+    "notable": "Acrux, Becrux (Southern Cross)"
+  },
+  "Cyg": {
+    "genitive": "Cygni",
+    "abbrev": "Cyg",
+    "hemisphere": "Northern",
+    "description": "The Swan flies along the Milky Way; Deneb marks the Summer Triangle."
+  },
+  "Del": {
+    "genitive": "Delphini",
+    "abbrev": "Del",
+    "hemisphere": "Equatorial",
+    "description": "Delphinus is a equatorial constellation in the IAU sky map."
+  },
+  "Dor": {
+    "genitive": "Doradus",
+    "abbrev": "Dor",
+    "hemisphere": "Southern",
+    "description": "Dorado contains the Large Magellanic Cloud in southern skies."
+  },
+  "Dra": {
+    "genitive": "Draconis",
+    "abbrev": "Dra",
+    "hemisphere": "Northern",
+    "description": "Draco encircles the north celestial pole between the Big and Little Dippers."
+  },
+  "Equ": {
+    "genitive": "Equulei",
+    "abbrev": "Equ",
+    "hemisphere": "Equatorial",
+    "description": "Equuleus is a equatorial constellation in the IAU sky map."
+  },
+  "Eri": {
+    "genitive": "Eridani",
+    "abbrev": "Eri",
+    "hemisphere": "Equatorial",
+    "description": "Eridanus the River winds far south; Achernar marks its end.",
+    "notable": "Achernar"
+  },
+  "For": {
+    "genitive": "Fornacis",
+    "abbrev": "For",
+    "hemisphere": "Southern",
+    "description": "Fornax is a southern constellation in the IAU sky map."
+  },
+  "Gem": {
+    "genitive": "Geminorum",
+    "abbrev": "Gem",
+    "hemisphere": "Equatorial",
+    "description": "Gemini the Twins includes bright Castor and Pollux.",
+    "zodiac": true
+  },
+  "Gru": {
+    "genitive": "Gruis",
+    "abbrev": "Gru",
+    "hemisphere": "Southern",
+    "description": "Grus is a southern constellation in the IAU sky map."
+  },
+  "Her": {
+    "genitive": "Herculis",
+    "abbrev": "Her",
+    "hemisphere": "Northern",
+    "description": "Hercules spans summer evenings; M13 is a famous globular cluster.",
+    "notable": "M13 Great Globular Cluster"
+  },
+  "Hor": {
+    "genitive": "Horologii",
+    "abbrev": "Hor",
+    "hemisphere": "Southern",
+    "description": "Horologium is a southern constellation in the IAU sky map."
+  },
+  "Hya": {
+    "genitive": "Hydrae",
+    "abbrev": "Hya",
+    "hemisphere": "Equatorial",
+    "description": "Hydra is the longest constellation, stretching below Leo and Virgo."
+  },
+  "Hyi": {
+    "genitive": "Hydri",
+    "abbrev": "Hyi",
+    "hemisphere": "Southern",
+    "description": "Hydrus is a southern constellation in the IAU sky map."
+  },
+  "Ind": {
+    "genitive": "Indi",
+    "abbrev": "Ind",
+    "hemisphere": "Southern",
+    "description": "Indus is a southern constellation in the IAU sky map."
+  },
+  "Lac": {
+    "genitive": "Lacertae",
+    "abbrev": "Lac",
+    "hemisphere": "Northern",
+    "description": "Lacerta is a northern constellation in the IAU sky map."
+  },
+  "Leo": {
+    "genitive": "Leonis",
+    "abbrev": "Leo",
+    "hemisphere": "Equatorial",
+    "description": "Leo the Lion hosts the bright star Regulus.",
+    "zodiac": true
+  },
+  "LMi": {
+    "genitive": "Leonis Minoris",
+    "abbrev": "LMi",
+    "hemisphere": "Northern",
+    "description": "Leo Minor is a northern constellation in the IAU sky map."
+  },
+  "Lep": {
+    "genitive": "Leporis",
+    "abbrev": "Lep",
+    "hemisphere": "Southern",
+    "description": "Lepus is a southern constellation in the IAU sky map."
+  },
+  "Lib": {
+    "genitive": "Librae",
+    "abbrev": "Lib",
+    "hemisphere": "Southern",
+    "description": "Libra is a zodiac constellation near Scorpius and Virgo.",
+    "zodiac": true
+  },
+  "Lup": {
+    "genitive": "Lupi",
+    "abbrev": "Lup",
+    "hemisphere": "Southern",
+    "description": "Lupus is a southern constellation in the IAU sky map."
+  },
+  "Lyn": {
+    "genitive": "Lyncis",
+    "abbrev": "Lyn",
+    "hemisphere": "Northern",
+    "description": "Lynx is a faint zigzag between Ursa Major and Gemini."
+  },
+  "Lyr": {
+    "genitive": "Lyrae",
+    "abbrev": "Lyr",
+    "hemisphere": "Northern",
+    "description": "Lyra contains Vega, one of the brightest stars and a Summer Triangle vertex.",
+    "notable": "Vega, M57 Ring Nebula"
+  },
+  "Men": {
+    "genitive": "Mensae",
+    "abbrev": "Men",
+    "hemisphere": "Southern",
+    "description": "Mensa includes part of the Large Magellanic Cloud near the south celestial pole."
+  },
+  "Mic": {
+    "genitive": "Microscopii",
+    "abbrev": "Mic",
+    "hemisphere": "Southern",
+    "description": "Microscopium is a southern constellation in the IAU sky map."
+  },
+  "Mon": {
+    "genitive": "Monocerotis",
+    "abbrev": "Mon",
+    "hemisphere": "Equatorial",
+    "description": "Monoceros is a equatorial constellation in the IAU sky map."
+  },
+  "Mus": {
+    "genitive": "Muscae",
+    "abbrev": "Mus",
+    "hemisphere": "Southern",
+    "description": "Musca is a southern constellation in the IAU sky map."
+  },
+  "Nor": {
+    "genitive": "Normae",
+    "abbrev": "Nor",
+    "hemisphere": "Southern",
+    "description": "Norma is a southern constellation in the IAU sky map."
+  },
+  "Oct": {
+    "genitive": "Octantis",
+    "abbrev": "Oct",
+    "hemisphere": "Southern",
+    "description": "Octans is a southern constellation in the IAU sky map."
+  },
+  "Oph": {
+    "genitive": "Ophiuchi",
+    "abbrev": "Oph",
+    "hemisphere": "Equatorial",
+    "description": "Ophiuchus stands on the ecliptic between Scorpius and Sagittarius."
+  },
+  "Ori": {
+    "genitive": "Orionis",
+    "abbrev": "Ori",
+    "hemisphere": "Equatorial",
+    "description": "Orion the Hunter, with Betelgeuse, Rigel, and the Orion Nebula (M42).",
+    "notable": "M42, M43, Betelgeuse, Rigel"
+  },
+  "Pav": {
+    "genitive": "Pavonis",
+    "abbrev": "Pav",
+    "hemisphere": "Southern",
+    "description": "Pavo is a southern constellation in the IAU sky map."
+  },
+  "Peg": {
+    "genitive": "Pegasi",
+    "abbrev": "Peg",
+    "hemisphere": "Equatorial",
+    "description": "Pegasus rises in autumn; the Great Square anchors the winged horse."
+  },
+  "Per": {
+    "genitive": "Persei",
+    "abbrev": "Per",
+    "hemisphere": "Northern",
+    "description": "Perseus lies along the Milky Way; hosts the Double Cluster and Algol.",
+    "notable": "Double Cluster, Algol"
+  },
+  "Phe": {
+    "genitive": "Phoenicis",
+    "abbrev": "Phe",
+    "hemisphere": "Southern",
+    "description": "Phoenix is a southern constellation in the IAU sky map."
+  },
+  "Pic": {
+    "genitive": "Pictoris",
+    "abbrev": "Pic",
+    "hemisphere": "Southern",
+    "description": "Pictor is a southern constellation in the IAU sky map."
+  },
+  "Psc": {
+    "genitive": "Piscium",
+    "abbrev": "Psc",
+    "hemisphere": "Equatorial",
+    "description": "Pisces is a faint zodiac band constellation of the autumn sky.",
+    "zodiac": true
+  },
+  "PsA": {
+    "genitive": "Piscis Austrini",
+    "abbrev": "PsA",
+    "hemisphere": "Southern",
+    "description": "Piscis Austrinus is a southern constellation in the IAU sky map."
+  },
+  "Pup": {
+    "genitive": "Puppis",
+    "abbrev": "Pup",
+    "hemisphere": "Southern",
+    "description": "Puppis is the stern of the mythic ship Argo Navis along the Milky Way."
+  },
+  "Pyx": {
+    "genitive": "Pyxidis",
+    "abbrev": "Pyx",
+    "hemisphere": "Equatorial",
+    "description": "Pyxis the Compass is a small southern constellation near Vela and Antlia."
+  },
+  "Ret": {
+    "genitive": "Reticuli",
+    "abbrev": "Ret",
+    "hemisphere": "Southern",
+    "description": "Reticulum is a southern constellation in the IAU sky map."
+  },
+  "Sge": {
+    "genitive": "Sagittae",
+    "abbrev": "Sge",
+    "hemisphere": "Equatorial",
+    "description": "Sagitta is a equatorial constellation in the IAU sky map."
+  },
+  "Sgr": {
+    "genitive": "Sagittarii",
+    "abbrev": "Sgr",
+    "hemisphere": "Southern",
+    "description": "Sagittarius points toward the galactic center and rich Milky Way star fields.",
+    "zodiac": true,
+    "notable": "Lagoon Nebula (M8), Trifid (M20), galactic center"
+  },
+  "Sco": {
+    "genitive": "Scorpii",
+    "abbrev": "Sco",
+    "hemisphere": "Southern",
+    "description": "Scorpius with red Antares lies near the Milky Way center.",
+    "zodiac": true,
+    "notable": "Antares, M4 globular cluster"
+  },
+  "Scl": {
+    "genitive": "Sculptoris",
+    "abbrev": "Scl",
+    "hemisphere": "Southern",
+    "description": "Sculptor is a southern constellation in the IAU sky map."
+  },
+  "Sct": {
+    "genitive": "Scuti",
+    "abbrev": "Sct",
+    "hemisphere": "Equatorial",
+    "description": "Scutum is a equatorial constellation in the IAU sky map."
+  },
+  "Ser": {
+    "genitive": "Serpentis",
+    "abbrev": "Ser",
+    "hemisphere": "Equatorial",
+    "description": "Serpens is split into head (Caput) and tail (Cauda) around Ophiuchus."
+  },
+  "Sex": {
+    "genitive": "Sextantis",
+    "abbrev": "Sex",
+    "hemisphere": "Equatorial",
+    "description": "Sextans is a equatorial constellation in the IAU sky map."
+  },
+  "Tau": {
+    "genitive": "Tauri",
+    "abbrev": "Tau",
+    "hemisphere": "Equatorial",
+    "description": "Taurus holds Aldebaran and the Pleiades (M45) star cluster.",
+    "zodiac": true,
+    "notable": "Pleiades (M45), Hyades, Aldebaran"
+  },
+  "Tel": {
+    "genitive": "Telescopii",
+    "abbrev": "Tel",
+    "hemisphere": "Southern",
+    "description": "Telescopium is a southern constellation in the IAU sky map."
+  },
+  "Tri": {
+    "genitive": "Trianguli",
+    "abbrev": "Tri",
+    "hemisphere": "Northern",
+    "description": "Triangulum is a northern constellation in the IAU sky map."
+  },
+  "TrA": {
+    "genitive": "Trianguli Australis",
+    "abbrev": "TrA",
+    "hemisphere": "Southern",
+    "description": "Triangulum Australe is a southern constellation in the IAU sky map."
+  },
+  "Tuc": {
+    "genitive": "Tucanae",
+    "abbrev": "Tuc",
+    "hemisphere": "Southern",
+    "description": "Tucana is a southern constellation in the IAU sky map."
+  },
+  "UMa": {
+    "genitive": "Ursae Majoris",
+    "abbrev": "UMa",
+    "hemisphere": "Northern",
+    "description": "The Great Bear; the Big Dipper asterism points toward Polaris.",
+    "notable": "Big Dipper, M81, M82"
+  },
+  "UMi": {
+    "genitive": "Ursae Minoris",
+    "abbrev": "UMi",
+    "hemisphere": "Northern",
+    "description": "The Little Bear; Polaris marks the north celestial pole."
+  },
+  "Vel": {
+    "genitive": "Velorum",
+    "abbrev": "Vel",
+    "hemisphere": "Southern",
+    "description": "Vela was split from the old ship Argo; rich in bright stars and remnants."
+  },
+  "Vir": {
+    "genitive": "Virginis",
+    "abbrev": "Vir",
+    "hemisphere": "Equatorial",
+    "description": "Virgo contains Spica and galaxy cluster fields toward the local supercluster.",
+    "zodiac": true
+  },
+  "Vol": {
+    "genitive": "Volantis",
+    "abbrev": "Vol",
+    "hemisphere": "Southern",
+    "description": "Volans is a southern constellation in the IAU sky map."
+  },
+  "Vul": {
+    "genitive": "Vulpeculae",
+    "abbrev": "Vul",
+    "hemisphere": "Equatorial",
+    "description": "Vulpecula is a equatorial constellation in the IAU sky map."
+  }
+}
