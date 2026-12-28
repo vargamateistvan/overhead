@@ -184,7 +184,7 @@ export function SkyDome({
   return (
     <main
       ref={rootRef}
-      className="flex h-full w-full items-center justify-center overflow-hidden pointer-events-auto touch-none"
+      className="flex h-full w-full items-start justify-center overflow-hidden pointer-events-auto touch-none"
     >
       <div
         ref={surfaceRef}
@@ -199,7 +199,7 @@ export function SkyDome({
           canvasPickTarget(e)
         }}
         onClick={(e) => canvasPickTarget(e)}
-        className={`sky-dome-surface relative aspect-square size-[min(100dvw,100dvh)] max-h-[100dvh] max-sm:max-h-full max-sm:size-auto will-change-transform ${
+        className={`sky-dome-surface relative aspect-square will-change-transform ${
           canPan ? (isGrabbing ? 'cursor-grabbing' : 'cursor-grab') : ''
         }`}
         style={{ transform }}

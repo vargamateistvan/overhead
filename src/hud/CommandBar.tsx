@@ -82,7 +82,7 @@ export function CommandBar(props: Props) {
   } = props
 
   return (
-    <header className="hud-shell lg:flex-row lg:items-start lg:justify-end lg:gap-2">
+    <header className="hud-shell">
       <ObserverStation
         place={place}
         latLonLine={latLonLine}

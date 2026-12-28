@@ -86,66 +86,150 @@ export function ObserverStation({
     sunAltDeg != null ? sunPhaseLabel(classifySunPhase(sunAltDeg)) : 'Sky phase unknown'
   const timeLabel = formatSimTimeLabel(simTime)
 
+  const metaLine = [latLonLine, skyLabel, timeLabel].filter(Boolean).join(' · ')
+
   return (
     <article className="pointer-events-auto hud-station hud-station-observer">
-      <div className="flex flex-col gap-2 p-2 sm:p-2.5">
-        <header className="flex items-start gap-2 min-w-0">
-          <LocationSourceIcon
-            usingDeviceLocation={usingDeviceLocation}
-            locationPinned={locationPinned}
-            locating={locating}
-          />
-          <div className="min-w-0 flex-1">
-            <p className="observer-kicker hud-kicker">Observer</p>
-            <h1 className="font-headline text-[14px] leading-tight font-semibold text-dark-on-surface truncate">
-              {place.label}
-            </h1>
-            <p className="observer-source-label mt-0.5 font-label text-[9px] text-dark-on-surface-variant truncate">
-              {sourceLabel}
-            </p>
-          </div>
-          {!needsLocationInput && !changeLocationOpen ? (
-            <button
-              type="button"
-              className="hud-ghost-btn shrink-0"
-              aria-label="Change location"
-              onClick={() => setChangeLocationOpen(true)}
-            >
-              <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
-                tune
-              </span>
-            </button>
-          ) : null}
-        </header>
-
-        {!showLocationForm ? (
-          <>
-            <div className="observer-stats grid grid-cols-2 gap-1.5 sm:gap-1.5">
-              <ObserverStat
-                label="Position"
-                value={latLonLine ?? 'Set location'}
-                className="observer-stat-position col-span-2"
-              />
-              <ObserverStat label="Simulation" value={timeLabel} />
-              <ObserverStat label="Conditions" value={skyLabel} />
+      <div className="flex flex-col gap-1.5 p-1.5 sm:p-2">
+        <div className="flex flex-col gap-1.5">
+          <header className="flex min-w-0 items-center gap-2">
+            <LocationSourceIcon
+              usingDeviceLocation={usingDeviceLocation}
+              locationPinned={locationPinned}
+              locating={locating}
+            />
+            <div className="min-w-0 flex-1">
+              <h1 className="truncate font-headline text-[13px] leading-tight font-semibold text-dark-on-surface sm:text-[14px]">
+                {place.label}
+              </h1>
+              <p className="observer-meta mt-0.5 font-mono text-[10px] leading-snug text-dark-on-surface-variant tabular-nums sm:whitespace-nowrap">
+                {showLocationForm ? sourceLabel : metaLine || sourceLabel}
+              </p>
             </div>
-
-            {aimReady && !motionPermissionGranted ? (
+            {!needsLocationInput && !changeLocationOpen ? (
               <button
                 type="button"
-                onClick={onAimPermission}
-                className="self-start text-left font-label text-[9px] text-dark-primary hover:underline"
+                className="hud-ghost-btn shrink-0"
+                aria-label="Change location"
+                onClick={() => setChangeLocationOpen(true)}
               >
-                {viewMode === 'aim'
-                  ? 'Enable device motion for aim mode'
-                  : 'Enable compass for sky rotation'}
+                <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                  tune
+                </span>
               </button>
             ) : null}
+          </header>
 
-            {!showLocationForm && locationError ? (
-              <p className="text-[9px] text-dark-tertiary leading-snug">{locationError}</p>
-            ) : null}
-          </>
+          {!showLocationForm ? (
+            <div className="hud-toolbar w-auto max-w-full" role="toolbar" aria-label="Display options">
+              <button
+                type="button"
+                onClick={() => onSkySearchOpenChange(!skySearchOpen)}
+                className={`hud-toolbar-btn hud-toolbar-btn-icon ${skySearchOpen ? 'hud-toolbar-btn-active' : ''}`}
+                aria-pressed={skySearchOpen}
+                aria-label="Search sky objects"
+                title="Search sky (/)"
+              >
+                <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                  search
+                </span>
+              </button>
+              <span className="hud-toolbar-divider" aria-hidden="true" />
+              <button
+                type="button"
+                onClick={onViewModeToggle}
+                className={`hud-toolbar-btn ${viewMode === 'aim' ? 'hud-toolbar-btn-active' : ''}`}
+                aria-pressed={viewMode === 'aim'}
+              >
+                <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                  {viewMode === 'aim' ? 'sensors' : 'radar'}
+                </span>
+                <span className="font-label text-[10px]">{viewMode === 'aim' ? 'Aim' : 'Map'}</span>
+              </button>
+              {viewMode === 'overhead' ? (
+                <>
+                  <span className="hud-toolbar-divider" aria-hidden="true" />
+                  <button
+                    type="button"
+                    aria-label={northUpActive ? 'Resume compass heading' : 'Point dome north'}
+                    title={northUpActive ? 'Resume compass heading' : 'Point dome north'}
+                    onClick={onResetHeadingNorth}
+                    className={`hud-toolbar-btn hud-toolbar-btn-icon ${northUpActive ? 'hud-toolbar-btn-active' : ''}`}
+                  >
+                    <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                      explore
+                    </span>
+                  </button>
+                </>
+              ) : null}
+              <span className="hud-toolbar-divider" aria-hidden="true" />
+              <button
+                type="button"
+                aria-label={nightVision ? 'Disable red night mode' : 'Enable red night mode'}
+                title={nightVision ? 'Disable red night mode' : 'Enable red night mode'}
+                onClick={onNightVisionToggle}
+                className={`hud-toolbar-btn hud-toolbar-btn-icon ${nightVision ? 'hud-toolbar-btn-active' : ''}`}
+                aria-pressed={nightVision}
+              >
+                <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                  nightlight
+                </span>
+              </button>
+              <span className="hud-toolbar-divider" aria-hidden="true" />
+              <button
+                type="button"
+                aria-label="Hide HUD panels"
+                onClick={onHudToggle}
+                className="hud-toolbar-btn hud-toolbar-btn-icon"
+                title="Hide HUD (H)"
+              >
+                <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                  visibility_off
+                </span>
+              </button>
+              <span className="hud-toolbar-divider" aria-hidden="true" />
+              <button
+                type="button"
+                aria-label={fullscreenActive ? 'Exit fullscreen' : 'Enter fullscreen'}
+                title={fullscreenActive ? 'Exit fullscreen' : 'Enter fullscreen'}
+                onClick={onFullscreenToggle}
+                className={`hud-toolbar-btn hud-toolbar-btn-icon ${fullscreenActive ? 'hud-toolbar-btn-active' : ''}`}
+                aria-pressed={fullscreenActive}
+              >
+                <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                  {fullscreenActive ? 'fullscreen_exit' : 'fullscreen'}
+                </span>
+              </button>
+              <span className="hud-toolbar-divider" aria-hidden="true" />
+              <button
+                type="button"
+                aria-label="Export sky dome as PNG"
+                title="Export sky dome as PNG"
+                onClick={onExportPng}
+                className="hud-toolbar-btn hud-toolbar-btn-icon"
+              >
+                <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                  download
+                </span>
+              </button>
+            </div>
+          ) : null}
+        </div>
+
+        {!showLocationForm && aimReady && !motionPermissionGranted ? (
+          <button
+            type="button"
+            onClick={onAimPermission}
+            className="self-start text-left font-label text-[10px] text-dark-primary hover:underline"
+          >
+            {viewMode === 'aim'
+              ? 'Enable device motion for aim mode'
+              : 'Enable compass for sky rotation'}
+          </button>
+        ) : null}
+
+        {!showLocationForm && locationError ? (
+          <p className="font-label text-[10px] leading-snug text-dark-tertiary">{locationError}</p>
         ) : null}
 
         {showLocationForm ? (
@@ -174,120 +258,8 @@ export function ObserverStation({
             onSelect={onSkySearchSelect}
           />
         ) : null}
-
-        {!showLocationForm ? (
-          <div className="hud-toolbar w-full" role="toolbar" aria-label="Display options">
-            <button
-              type="button"
-              onClick={() => onSkySearchOpenChange(!skySearchOpen)}
-              className={`hud-toolbar-btn hud-toolbar-btn-icon ${skySearchOpen ? 'hud-toolbar-btn-active' : ''}`}
-              aria-pressed={skySearchOpen}
-              aria-label="Search sky objects"
-              title="Search sky (/)"
-            >
-              <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
-                search
-              </span>
-            </button>
-            <span className="hud-toolbar-divider" aria-hidden="true" />
-            <button
-              type="button"
-              onClick={onViewModeToggle}
-              className={`hud-toolbar-btn ${viewMode === 'aim' ? 'hud-toolbar-btn-active' : ''}`}
-              aria-pressed={viewMode === 'aim'}
-            >
-              <span className="material-symbols-outlined text-[12px]" aria-hidden="true">
-                {viewMode === 'aim' ? 'sensors' : 'radar'}
-              </span>
-              <span className="font-label text-[10px]">{viewMode === 'aim' ? 'Aim' : 'Map'}</span>
-            </button>
-            {viewMode === 'overhead' ? (
-              <>
-                <span className="hud-toolbar-divider" aria-hidden="true" />
-                <button
-                  type="button"
-                  aria-label={northUpActive ? 'Resume compass heading' : 'Point dome north'}
-                  onClick={onResetHeadingNorth}
-                  className={`hud-toolbar-btn hud-toolbar-btn-icon ${northUpActive ? 'hud-toolbar-btn-active' : ''}`}
-                >
-                  <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
-                    explore
-                  </span>
-                </button>
-              </>
-            ) : null}
-            <span className="hud-toolbar-divider" aria-hidden="true" />
-            <button
-              type="button"
-              aria-label={nightVision ? 'Disable red night mode' : 'Enable red night mode'}
-              onClick={onNightVisionToggle}
-              className={`hud-toolbar-btn hud-toolbar-btn-icon ${nightVision ? 'hud-toolbar-btn-active' : ''}`}
-              aria-pressed={nightVision}
-            >
-              <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
-                nightlight
-              </span>
-            </button>
-            <span className="hud-toolbar-divider" aria-hidden="true" />
-            <button
-              type="button"
-              aria-label="Hide HUD panels"
-              onClick={onHudToggle}
-              className="hud-toolbar-btn hud-toolbar-btn-icon"
-              title="Hide HUD (H)"
-            >
-              <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
-                visibility_off
-              </span>
-            </button>
-            <span className="hud-toolbar-divider" aria-hidden="true" />
-            <button
-              type="button"
-              aria-label={fullscreenActive ? 'Exit fullscreen' : 'Enter fullscreen'}
-              onClick={onFullscreenToggle}
-              className={`hud-toolbar-btn hud-toolbar-btn-icon ${fullscreenActive ? 'hud-toolbar-btn-active' : ''}`}
-              aria-pressed={fullscreenActive}
-            >
-              <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
-                {fullscreenActive ? 'fullscreen_exit' : 'fullscreen'}
-              </span>
-            </button>
-            <span className="hud-toolbar-divider" aria-hidden="true" />
-            <button
-              type="button"
-              aria-label="Export sky dome as PNG"
-              onClick={onExportPng}
-              className="hud-toolbar-btn hud-toolbar-btn-icon"
-            >
-              <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
-                download
-              </span>
-            </button>
-          </div>
-        ) : null}
       </div>
     </article>
-  )
-}
-
-function ObserverStat({
-  label,
-  value,
-  className = '',
-}: {
-  label: string
-  value: string
-  className?: string
-}) {
-  return (
-    <div className={`observer-stat glass-inset px-1.5 py-1 max-sm:px-1 max-sm:py-0.5 ${className}`}>
-      <span className="observer-stat-label block font-label text-[9px] font-medium text-dark-on-surface-variant max-sm:inline">
-        {label}
-      </span>
-      <span className="observer-stat-value font-mono text-[10px] leading-snug font-semibold text-dark-on-surface tabular-nums break-words max-sm:break-normal">
-        {value}
-      </span>
-    </div>
   )
 }
 

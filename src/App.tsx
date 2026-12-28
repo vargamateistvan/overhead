@@ -468,7 +468,7 @@ export default function App() {
 
   return (
     <div
-      className={`app-root relative h-dvh w-full overflow-hidden ${
+      className={`app-root relative flex h-dvh w-full flex-col overflow-hidden ${
         nightVision
           ? 'bg-[radial-gradient(circle_at_50%_50%,rgb(40_0_0/0.35)_0%,rgb(8_0_0/0.75)_55%,rgb(0_0_0/1)_100%)]'
           : 'bg-[radial-gradient(circle_at_50%_50%,rgb(14_20_32/0.22)_0%,rgb(6_9_14/0.55)_62%,rgb(2_4_8/0.94)_100%)]'
@@ -523,7 +523,7 @@ export default function App() {
       />
 
       <div
-        className={`sky-stage pointer-events-none absolute inset-0 z-10 flex items-center justify-center overflow-hidden ${
+        className={`sky-stage pointer-events-none relative z-10 flex min-h-0 min-w-0 flex-1 items-start justify-center overflow-hidden ${
           nightVision ? 'night-vision-dome' : ''
         }`}
       >
@@ -555,6 +555,24 @@ export default function App() {
             if (needsPermission && !permissionGranted) void requestPermission()
           }}
         />
+
+        {!hudHidden ? (
+          <Inspector
+            className="hud-corner-panel hud-corner-panel-right"
+            target={inspectorTarget}
+            locked={lockedId != null && lockedId === effectiveSelected}
+            extraDetails={catalogDetails.length > 0 ? catalogDetails : undefined}
+            catalogLoading={starCatalogStatus === 'loading'}
+            onClose={() => {
+              setSelectedId(null)
+              setLockedId(null)
+            }}
+            onLockToggle={() => {
+              if (lockedId === effectiveSelected) setLockedId(null)
+              else if (effectiveSelected) setLockedId(effectiveSelected)
+            }}
+          />
+        ) : null}
       </div>
 
       <PlaybackBar
@@ -588,24 +606,6 @@ export default function App() {
           acStatus === 'limited' || acStatus === 'error' ? acMessage : undefined
         }
       />
-
-      {!hudHidden ? (
-        <Inspector
-          className="hud-corner-panel hud-corner-panel-right"
-          target={inspectorTarget}
-          locked={lockedId != null && lockedId === effectiveSelected}
-          extraDetails={catalogDetails.length > 0 ? catalogDetails : undefined}
-          catalogLoading={starCatalogStatus === 'loading'}
-          onClose={() => {
-            setSelectedId(null)
-            setLockedId(null)
-          }}
-          onLockToggle={() => {
-            if (lockedId === effectiveSelected) setLockedId(null)
-            else if (effectiveSelected) setLockedId(effectiveSelected)
-          }}
-        />
-      ) : null}
     </div>
   )
 }

@@ -67,7 +67,7 @@ export function InfoPanel({
   return (
     <aside
       aria-label="Sky information"
-      className={`hud-corner-panel hud-corner-panel-left info-panel-dock glass-scroll ${
+      className={`pointer-events-auto hud-corner-panel hud-corner-panel-left info-panel-dock glass-scroll ${
         mobileSkyEventsOpen ? '' : 'info-panel-events-collapsed'
       }`}
     >

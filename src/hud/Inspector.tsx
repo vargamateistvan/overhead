@@ -38,9 +38,7 @@ export function Inspector({
 
   return (
     <article
-      className={`pointer-events-auto hud-station flex w-full max-w-none shrink-0 flex-col gap-2 p-2 max-sm:rounded-none ${className} ${
-        target.details?.length ? 'sm:max-w-[15rem]' : 'sm:max-w-[13rem]'
-      }`}
+      className={`pointer-events-auto hud-station glass-scroll flex max-w-full shrink-0 flex-col gap-2 overflow-y-auto p-2 ${className}`}
     >
       <header className="flex items-start justify-between gap-gutter-sm">
         <div className="flex flex-col gap-gutter-xs">

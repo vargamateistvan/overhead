@@ -39,7 +39,7 @@ export function AstronomyEventsBox({
   const mobileCollapsed = mobileToggle && !mobileExpanded
 
   const shellClass = embedded
-    ? `astronomy-events-embedded pointer-events-auto hud-station flex w-full min-h-0 flex-col gap-0.5 p-1.5 max-sm:max-h-none max-sm:gap-1 max-sm:overflow-hidden max-sm:p-1 sm:min-h-[9rem] sm:max-h-[12rem] sm:gap-1 ${
+    ? `astronomy-events-embedded pointer-events-auto hud-station flex w-full min-h-0 flex-col gap-1 overflow-hidden p-1.5 sm:max-h-full sm:p-2 ${
         mobileCollapsed ? 'max-sm:flex-none' : 'max-sm:flex-1'
       }`
     : 'pointer-events-auto hud-station absolute z-20 hidden lg:flex w-[12.5rem] max-h-[min(42vh,22rem)] flex-col gap-1.5 p-2 left-[max(0.5rem,env(safe-area-inset-left,0px))] top-1/2 -translate-y-1/2'
@@ -80,11 +80,11 @@ export function AstronomyEventsBox({
           const body = (
             <>
               <span
-                className={`font-mono text-[10px] leading-snug font-semibold tabular-nums max-sm:text-[11px] ${eventKindAccent(ev.kind)}`}
+                className={`block font-mono text-[11px] leading-snug font-semibold tabular-nums ${eventKindAccent(ev.kind)}`}
               >
                 {ev.title}
               </span>
-              <span className="font-mono text-[9px] leading-snug text-dark-on-surface-variant tabular-nums max-sm:text-[10px] max-sm:line-clamp-2">
+              <span className="block font-mono text-[10px] leading-snug text-dark-on-surface-variant tabular-nums">
                 {when}
                 {ev.detail ? ` · ${ev.detail}` : ''}
               </span>
@@ -95,13 +95,13 @@ export function AstronomyEventsBox({
               {clickable ? (
                 <button
                   type="button"
-                  className="glass-inset w-full px-1.5 py-1 text-left transition-colors hover:bg-white/[0.06] max-sm:px-1.5 max-sm:py-1"
+                  className="glass-inset flex w-full flex-col gap-0.5 px-1.5 py-1 text-left transition-colors hover:bg-white/[0.06]"
                   onClick={() => onSelectEvent?.(ev)}
                 >
                   {body}
                 </button>
               ) : (
-                <div className="glass-inset px-1.5 py-1 max-sm:px-1.5 max-sm:py-1">{body}</div>
+                <div className="glass-inset flex flex-col gap-0.5 px-1.5 py-1">{body}</div>
               )}
             </li>
           )

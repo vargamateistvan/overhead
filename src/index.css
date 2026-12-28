@@ -150,7 +150,7 @@
   }
 
   .hud-station-observer {
-    @apply w-full sm:max-w-[20.5rem] lg:max-w-[22rem];
+    @apply w-full min-w-0 sm:w-max sm:max-w-[min(100%,34rem)];
   }
 
   .hud-layer-rail {
@@ -178,10 +178,8 @@
   }
 
   .hud-toolbar-btn {
-    @apply inline-flex min-w-0 flex-1 items-center justify-center gap-1 rounded-sm px-2 py-1 font-label text-[10px] text-dark-on-surface-variant transition-colors;
-    @apply max-sm:min-h-[1.2rem] max-sm:gap-0 max-sm:rounded-[3px] max-sm:px-0 max-sm:py-0 max-sm:text-[8px];
+    @apply inline-flex min-h-8 min-w-8 items-center justify-center gap-1 rounded-sm px-1.5 py-1 font-label text-[10px] text-dark-on-surface-variant transition-colors;
     @apply hover:bg-white/[0.06] hover:text-dark-on-surface;
-    @apply sm:flex-none;
   }
 
   .hud-toolbar-btn-icon {
@@ -354,8 +352,8 @@
   }
 
   .hud-layer-chip {
-    @apply inline-flex shrink-0 items-center gap-0.5 rounded-sm bg-white/[0.04] px-1.5 py-0.5 font-label text-[9px] leading-none text-dark-on-surface-variant transition-colors;
-    @apply max-sm:min-w-0 max-sm:flex-1 max-sm:justify-center max-sm:gap-0 max-sm:rounded-[3px] max-sm:px-0 max-sm:py-0.5;
+    @apply inline-flex shrink-0 items-center gap-1 rounded-sm bg-white/[0.04] px-2 py-1 font-label text-[10px] leading-none text-dark-on-surface-variant transition-colors;
+    @apply max-sm:min-w-0 max-sm:flex-1 max-sm:justify-center max-sm:gap-0 max-sm:rounded-[3px] max-sm:px-0 max-sm:py-1 max-sm:text-[9px];
     @apply hover:bg-white/[0.08] hover:text-dark-on-surface;
   }
 
@@ -403,16 +401,14 @@
   }
 
   .hud-shell {
-    @apply pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col gap-1.5 p-2 sm:gap-2 sm:p-2.5;
+    @apply pointer-events-none relative z-20 flex w-full shrink-0 flex-col items-stretch gap-1.5 p-2 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between sm:gap-3 sm:p-2.5;
     padding-top: max(0.5rem, env(safe-area-inset-top, 0px));
     padding-left: max(0.5rem, env(safe-area-inset-left, 0px));
     padding-right: max(0.5rem, env(safe-area-inset-right, 0px));
   }
 
   .hud-layer-rail-dock {
-    @apply ml-auto w-max min-w-0 max-w-full;
-    @apply max-sm:ml-0 max-sm:w-full max-sm:max-w-none;
-    @apply lg:shrink-0;
+    @apply w-full min-w-0 max-w-full sm:ml-auto sm:w-max sm:shrink-0;
   }
 
   .hud-footer {
@@ -422,20 +418,52 @@
   }
 
   .hud-corner-panel {
-    @apply absolute z-[24];
-    bottom: max(0.25rem, env(safe-area-inset-bottom, 0px));
+    @apply absolute z-[24] min-h-0;
+    bottom: 0.4rem;
   }
 
   .hud-corner-panel-left {
     left: max(0.5rem, env(safe-area-inset-left, 0px));
-    width: min(46vw, 16.5rem);
+    right: auto;
+    bottom: max(0.4rem, env(safe-area-inset-bottom, 0px));
+    width: min(18rem, calc(100vw - 1rem));
     max-height: min(50vh, 19rem);
+    z-index: 26;
   }
 
-  .hud-corner-panel-right {
-    right: max(0.5rem, env(safe-area-inset-right, 0px));
-    width: min(36vw, 13rem);
-    max-height: min(36vh, 10.5rem);
+  .sky-stage {
+    container-type: size;
+  }
+
+  .sky-dome-surface {
+    width: min(100cqw, 100cqh);
+    height: min(100cqw, 100cqh);
+    max-width: 100%;
+    max-height: 100%;
+  }
+
+  /* Wide stage: keep the object inspector in the right margin. */
+  @container (min-aspect-ratio: 3/2) {
+    .hud-corner-panel-right {
+      right: max(0.5rem, env(safe-area-inset-right, 0px));
+      width: min(16.5rem, calc((100cqi - 100cqb) / 2 - 0.85rem));
+      max-height: calc(100cqb - 0.8rem);
+      overflow: auto;
+    }
+  }
+
+  /* Narrow stage: keep notes under the circle instead of across its middle. */
+  @container (max-aspect-ratio: 3/2) {
+    .hud-corner-panel-right {
+      left: max(0.4rem, env(safe-area-inset-left, 0px));
+      right: max(0.4rem, env(safe-area-inset-right, 0px));
+      width: auto;
+      max-width: none;
+      bottom: 0.3rem;
+      /* Sit in the space under a top-aligned dome; keep a short strip if that space is tiny. */
+      max-height: min(11rem, max(7.5rem, calc(100cqb - min(100cqi, 100cqb) - 0.55rem)));
+      overflow: auto;
+    }
   }
 
   .info-panel-dock .astronomy-events-embedded {
@@ -443,145 +471,26 @@
   }
 
   .playback-dock {
-    @apply pointer-events-none absolute z-[25] flex justify-center;
-    bottom: max(0.25rem, env(safe-area-inset-bottom, 0px));
-    left: max(0.5rem, env(safe-area-inset-left, 0px));
-    right: max(0.5rem, env(safe-area-inset-right, 0px));
-    padding-left: min(9.25rem, 44vw);
-    padding-right: min(8rem, 36vw);
-  }
-
-  @media (min-width: 640px) {
-    .playback-dock {
-      padding-left: min(18.75rem, 34vw);
-      padding-right: min(14.25rem, 30vw);
-    }
+    @apply pointer-events-none relative z-[25] flex shrink-0 justify-center;
+    padding: 0.15rem max(0.5rem, env(safe-area-inset-right, 0px))
+      max(0.4rem, env(safe-area-inset-bottom, 0px)) max(0.5rem, env(safe-area-inset-left, 0px));
   }
 
   @media (max-width: 639px) {
-    /* Playback + info stack height for corner panels and dome inset */
-    :root {
-      --hud-playback-h: 4.35rem;
-      --hud-top-h: min(34vh, 8.75rem);
-      --hud-info-h: min(24vh, 6.5rem);
-      --hud-info-h-collapsed: 2.85rem;
-    }
-
-    .app-root:has(.info-panel-events-collapsed) {
-      --hud-info-h: var(--hud-info-h-collapsed);
-    }
-
-    .sky-stage {
-      padding-top: var(--hud-top-h);
-      padding-bottom: calc(var(--hud-playback-h) + var(--hud-info-h) + 0.35rem);
-    }
-
-    .sky-stage main {
-      container-type: size;
-      height: 100%;
-      width: 100%;
-    }
-
-    .sky-dome-surface {
-      width: min(100cqw, 100cqh);
-      height: auto;
-      max-height: 100%;
-      max-width: 100%;
-    }
-
     .hud-shell {
-      @apply gap-0.5 p-1;
+      @apply gap-1 p-1.5;
     }
 
     .hud-layer-rail-dock {
       @apply w-full max-w-none;
     }
 
-    .hud-station-observer {
-      @apply max-w-none;
-    }
-
-    .hud-station-observer > div {
-      @apply gap-0.5 p-1;
-    }
-
-    .hud-station-observer .hud-source-icon {
-      @apply h-6 w-6;
-    }
-
-    .hud-station-observer .observer-kicker {
-      @apply sr-only;
-    }
-
-    .hud-station-observer h1 {
-      @apply text-[12px] leading-none;
-    }
-
     .hud-station-observer .hud-toolbar .font-label {
       @apply hidden;
     }
 
-    .hud-station-observer .hud-toolbar-btn .material-symbols-outlined {
-      @apply text-[10px];
-    }
-
-    .hud-station-observer .hud-toolbar {
-      @apply min-h-0 p-px;
-    }
-
-    .hud-station-observer header .hud-ghost-btn {
-      @apply h-5 w-5 shrink-0 rounded-[3px] p-0;
-    }
-
-    .hud-station-observer header .hud-ghost-btn .material-symbols-outlined {
-      @apply text-[12px];
-    }
-
-    .hud-station-observer .observer-source-label {
-      @apply hidden;
-    }
-
-    .hud-station-observer .observer-stats {
-      @apply grid-cols-3 gap-0.5;
-    }
-
-    .hud-station-observer .observer-stat-position {
-      @apply col-span-3;
-    }
-
-    .hud-station-observer .observer-stat {
-      @apply flex flex-row items-baseline gap-0.5 px-1 py-0.5;
-    }
-
-    .hud-station-observer .observer-stat-label {
-      @apply shrink-0 text-[7px] leading-none;
-    }
-
-    .hud-station-observer .observer-stat-value {
-      @apply min-w-0 truncate text-[8px] font-medium leading-tight;
-    }
-
-    .hud-corner-panel-left {
-      left: max(0.5rem, env(safe-area-inset-left, 0px));
-      right: max(0.5rem, env(safe-area-inset-right, 0px));
-      width: auto;
-      transform: none;
-      bottom: calc(var(--hud-playback-h) + env(safe-area-inset-bottom, 0px));
-      max-height: var(--hud-info-h);
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .hud-corner-panel-right {
-      left: max(0.5rem, env(safe-area-inset-left, 0px));
-      right: max(0.5rem, env(safe-area-inset-right, 0px));
-      width: auto;
-      max-width: none;
-      transform: none;
-      bottom: calc(var(--hud-playback-h) + env(safe-area-inset-bottom, 0px));
-      max-height: min(38vh, 11rem);
-      z-index: 26;
+    .hud-station-observer .hud-source-icon {
+      @apply h-7 w-7;
     }
 
     .playback-transport-btn {
@@ -592,17 +501,8 @@
       @apply right-px top-px h-1 w-1;
     }
 
-    .app-root:has(.hud-corner-panel-right) .hud-corner-panel-left {
-      display: none;
-    }
-
-    .playback-dock {
-      padding-left: 0;
-      padding-right: 0;
-    }
-
     .playback-bar {
-      @apply max-w-none gap-0 rounded-none px-1 py-0.5;
+      @apply max-w-none px-2 py-1;
     }
 
     .playback-bar-layout {
@@ -629,8 +529,19 @@
       @apply hidden;
     }
 
+    .hud-corner-panel-left {
+      right: max(0.4rem, env(safe-area-inset-right, 0px));
+      width: auto;
+      bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+      max-height: min(32vh, 10.5rem);
+    }
+
+    .app-root:has(.hud-corner-panel-right) .hud-corner-panel-left {
+      display: none;
+    }
+
     .info-panel-dock {
-      @apply min-h-0 flex-1 flex-col gap-0.5 overflow-hidden border-t border-white/[0.06] bg-black/14 p-0.5;
+      @apply min-h-0 flex-col gap-1 overflow-y-auto bg-black/30 p-1.5;
     }
 
     .info-panel-events-slot {
@@ -673,7 +584,14 @@
   }
 
   .playback-bar {
-    @apply pointer-events-auto w-full max-w-[min(100%,32rem)] border-t border-white/[0.04] bg-black/6 px-2 py-1.5 backdrop-blur-sm sm:px-3 sm:py-2;
+    @apply pointer-events-auto w-full max-w-[min(100%,42rem)] rounded-sm bg-black/20 px-2 py-1.5 backdrop-blur-md sm:px-3 sm:py-2;
+  }
+
+  @media (min-width: 640px) {
+    .app-root:has(.info-panel-dock) .playback-bar {
+      /* Stay centered without sliding under the bottom-left events card. */
+      max-width: min(42rem, calc(100vw - 39rem));
+    }
   }
 
   .playback-transport {
@@ -681,7 +599,7 @@
   }
 
   .info-panel-dock {
-    @apply flex flex-col gap-0.5 overflow-hidden overscroll-contain border-t border-white/[0.04] bg-black/6 p-1 backdrop-blur-sm sm:gap-1 sm:overflow-y-auto sm:p-1.5;
+    @apply flex flex-col gap-1 overflow-hidden overscroll-contain rounded-sm bg-black/25 p-1.5 backdrop-blur-md sm:gap-1.5 sm:overflow-y-auto sm:p-2;
   }
 
   .playback-transport-btn {
