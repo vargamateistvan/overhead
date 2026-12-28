@@ -19,13 +19,13 @@ describe('orientationMath', () => {
 
   it('reads a flat phone pointing north, east, and west', () => {
     expect(tiltCompensatedHeadingDeg(0, 0, 0)).toBeCloseTo(0, 5)
-    expect(tiltCompensatedHeadingDeg(270, 0, 0)).toBeCloseTo(90, 5)
-    expect(tiltCompensatedHeadingDeg(90, 0, 0)).toBeCloseTo(270, 5)
+    expect(tiltCompensatedHeadingDeg(90, 0, 0)).toBeCloseTo(90, 5)
+    expect(tiltCompensatedHeadingDeg(270, 0, 0)).toBeCloseTo(270, 5)
   })
 
   it('keeps heading stable when the phone is tilted in portrait', () => {
     expect(tiltCompensatedHeadingDeg(0, 70, 0)).toBeCloseTo(0, 5)
-    expect(tiltCompensatedHeadingDeg(270, 70, 8)).toBeCloseTo(90, 0)
+    expect(tiltCompensatedHeadingDeg(90, 70, 8)).toBeCloseTo(90, 0)
   })
 
   it('uses the screen-up edge in landscape', () => {

@@ -83,7 +83,8 @@ function apply(m: Mat3, v: Vec3): Vec3 {
 
 /** W3C device → earth rotation. Earth: x east, y north, z up. */
 export function deviceToEarthMatrix(alpha: number, beta: number, gamma: number): Mat3 {
-  return multiply(rotZ(alpha), multiply(rotX(beta), rotY(gamma)))
+  // W3C alpha increases clockwise; rotZ uses math CCW-positive.
+  return multiply(rotZ(-alpha), multiply(rotX(beta), rotY(gamma)))
 }
 
 /** Screen-up axis in device coordinates for the current display rotation. */
