@@ -229,3 +229,26 @@ export function readDeviceAngles(
 export function isAbsoluteOrientationEvent(e: DeviceOrientationEvent): boolean {
   return (e as CompassEvent).absolute === true
 }
+
+/**
+ * Pick the compass target for overhead mode.
+ * iOS webkitCompassHeading is already north-referenced; gyro alpha there is not.
+ */
+export function fusedHeadingTargetDeg(
+  relativeHeading: number | null,
+  iosCompassDeg: number | null,
+  absoluteCompassDeg: number | null,
+  compassOffsetDeg: number | null,
+): number | null {
+  if (iosCompassDeg != null) return iosCompassDeg
+  if (relativeHeading != null && absoluteCompassDeg != null) {
+    const measured = shortestHeadingDeltaDeg(relativeHeading, absoluteCompassDeg)
+    const offset = compassOffsetDeg == null ? measured : compassOffsetDeg
+    return normalizeHeadingDeg(relativeHeading + offset)
+  }
+  if (relativeHeading != null && compassOffsetDeg != null) {
+    return normalizeHeadingDeg(relativeHeading + compassOffsetDeg)
+  }
+  if (relativeHeading != null) return relativeHeading
+  return absoluteCompassDeg
+}

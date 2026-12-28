@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  fusedHeadingTargetDeg,
   iosCompassHeading,
   lookDirectionFromOrientation,
   overheadHeadingDeg,
@@ -50,6 +51,15 @@ describe('orientationMath', () => {
 
   it('reports near-zero roll when the phone is held upright', () => {
     expect(screenRollDeg(0, 90, 0)).toBeCloseTo(0, 4)
+  })
+
+  it('prefers iOS compass over gyro fusion', () => {
+    expect(fusedHeadingTargetDeg(120, 45, 200, 80)).toBe(45)
+  })
+
+  it('fuses relative gyro with a learned compass offset on Android', () => {
+    expect(fusedHeadingTargetDeg(100, null, null, -20)).toBe(80)
+    expect(fusedHeadingTargetDeg(100, null, 80, null)).toBe(80)
   })
 
   it('adjusts iOS compass heading for screen rotation and rejects bad accuracy', () => {
