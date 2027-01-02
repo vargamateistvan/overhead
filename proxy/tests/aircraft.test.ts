@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest'
 import {
   aircraftCacheKey,
   clampNum,
+  capsuleRelayUrl,
   fiAircraftUrl,
   isAdsbAircraftJson,
   lolAircraftUrl,
-  lolCorsRelayUrl,
+  valTownRelayUrl,
 } from '../src/aircraft'
 
 describe('clampNum', () => {
@@ -40,8 +41,11 @@ describe('upstream URLs', () => {
     expect(fiAircraftUrl(37.77, -122.42, 25)).toBe(
       'https://opendata.adsb.fi/api/v3/lat/37.77/lon/-122.42/dist/25',
     )
-    expect(lolCorsRelayUrl(37.77, -122.42, 25)).toBe(
-      'https://proxy.cors.dev/https://api.adsb.lol/v2/lat/37.77/lon/-122.42/dist/25',
+    expect(valTownRelayUrl(37.77, -122.42, 25)).toBe(
+      'https://adsb-relay.val.run/?lat=37.77&lon=-122.42&radius=25',
+    )
+    expect(capsuleRelayUrl(37.77, -122.42, 25)).toBe(
+      'https://hello-http.val.run/v2/point/37.77/-122.42/25',
     )
   })
 })

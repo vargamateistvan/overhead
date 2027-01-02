@@ -28,9 +28,16 @@ export function fiAircraftUrl(lat: number, lon: number, dist: number): string {
   return `https://opendata.adsb.fi/api/v3/lat/${lat}/lon/${lon}/dist/${dist}`
 }
 
-/** cors.dev relays adsb.lol for browser Origins; used when Worker egress is 403. */
-export function lolCorsRelayUrl(lat: number, lon: number, dist: number): string {
-  return `https://proxy.cors.dev/${lolAircraftUrl(lat, lon, dist)}`
+/**
+ * Val Town relays fetch ADS-B off Cloudflare, so they are not hit by the
+ * Worker 403. cors.dev shares adsb.lol's unkeyed daily quota and 429s.
+ */
+export function valTownRelayUrl(lat: number, lon: number, dist: number): string {
+  return `https://adsb-relay.val.run/?lat=${lat}&lon=${lon}&radius=${dist}`
+}
+
+export function capsuleRelayUrl(lat: number, lon: number, dist: number): string {
+  return `https://hello-http.val.run/v2/point/${lat}/${lon}/${dist}`
 }
 
 /** adsb.lol / adsb.fi v3 responses are JSON objects with an `ac` array. */
@@ -52,9 +59,8 @@ const UPSTREAM_HEADERS = {
   Referer: 'https://globe.adsb.lol/',
 } as const
 
-const CORS_RELAY_HEADERS: HeadersInit = {
+const RELAY_HEADERS: HeadersInit = {
   Accept: 'application/json',
-  Origin: 'https://vargamateistvan.github.io',
 }
 
 /** OpenSky asks for an identifiable UA (https://opensky-network.org/about/faq). */
@@ -121,16 +127,11 @@ async function tryOpenSkyAsAdsb(
   return { response: null, status: lastStatus }
 }
 
-async function tryCorsRelayAsAdsb(
-  lat: number,
-  lon: number,
-  dist: number,
+async function tryJsonRelay(
+  url: string,
 ): Promise<{ response: Response | null; status: number }> {
   try {
-    const { res, body } = await fetchUpstreamText(
-      lolCorsRelayUrl(lat, lon, dist),
-      CORS_RELAY_HEADERS,
-    )
+    const { res, body } = await fetchUpstreamText(url, RELAY_HEADERS)
     if (res.ok && isAdsbAircraftJson(body)) {
       return { response: jsonUpstreamResponse(200, body, res.headers), status: res.status }
     }
@@ -138,6 +139,20 @@ async function tryCorsRelayAsAdsb(
   } catch {
     return { response: null, status: 0 }
   }
+}
+
+async function tryValTownRelays(
+  lat: number,
+  lon: number,
+  dist: number,
+): Promise<{ response: Response | null; status: number }> {
+  const [primary, fallback] = await Promise.all([
+    tryJsonRelay(valTownRelayUrl(lat, lon, dist)),
+    tryJsonRelay(capsuleRelayUrl(lat, lon, dist)),
+  ])
+  if (primary.response) return primary
+  if (fallback.response) return fallback
+  return { response: null, status: primary.status || fallback.status }
 }
 
 async function tryFiAsAdsb(
@@ -192,7 +207,7 @@ export async function fetchAircraftUpstream(
 ): Promise<Response> {
   const key = apiKey?.trim() || undefined
   const fiPromise = tryFiAsAdsb(lat, lon, dist)
-  const relayPromise = tryCorsRelayAsAdsb(lat, lon, dist)
+  const relayPromise = tryValTownRelays(lat, lon, dist)
   const openSkyPromise = tryOpenSkyAsAdsb(lat, lon, dist)
 
   const { res: lolRes, body: lolBody, keyed, firstStatus } = await fetchLolAircraft(
@@ -237,7 +252,7 @@ export async function fetchAircraftUpstream(
           ? 'adsb.lol blocked without ADSB_LOL_API_KEY — run GitHub workflow “Refresh adsb.lol API key” or mint locally'
           : lolRes.status === 403
             ? 'adsb.lol blocked this proxy even with ADSB_LOL_API_KEY — refresh the key, then retry adsb.fi / OpenSky fallbacks'
-            : 'adsb.lol, adsb.fi, and OpenSky unavailable from this proxy'
+            : 'adsb.lol, adsb.fi, Val Town relays, and OpenSky unavailable from this proxy'
 
   console.log(
     JSON.stringify({

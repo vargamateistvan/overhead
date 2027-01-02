@@ -4,7 +4,7 @@ Cloudflare Worker with CORS for the static [Overhead](https://github.com/) app. 
 
 | Route | Upstream | Cache TTL |
 |-------|----------|-----------|
-| `GET /aircraft?lat=&lon=&dist=` | adsb.lol, adsb.fi, cors.dev relay, OpenSky (fallback) | ~30s (stale fallback up to ~10m on 429) |
+| `GET /aircraft?lat=&lon=&dist=` | adsb.lol, adsb.fi, Val Town relays, OpenSky (fallback) | ~30s (stale fallback up to ~10m on 429) |
 | `GET /conditions?lat=&lon=` | Open-Meteo forecast | ~30m |
 | `GET /space-weather` | NOAA SWPC planetary K-index | ~30m |
 | `GET /star-info?hip=` | SIMBAD `sim-id` JSON | ~24h |
@@ -28,7 +28,7 @@ yarn wrangler secret put ADSB_LOL_API_KEY   # optional, recommended for producti
 
 Set `ALLOWED_ORIGIN` in [`wrangler.toml`](wrangler.toml) to your Pages URL(s), comma-separated. Localhost is always allowed for development.
 
-**Note:** **adsb.lol** and **adsb.fi** often return 403 to Cloudflare Worker egress. The proxy then relays **adsb.lol** through cors.dev, then tries **OpenSky**. The static app also falls back to the cors.dev relay if the worker returns an error. Set `ADSB_LOL_API_KEY` for richer ADS-B fields and higher rate limits when direct lol access works.
+**Note:** **adsb.lol** and **adsb.fi** often return 403 to Cloudflare Worker egress. The proxy then fetches **adsb-relay.val.run** and **hello-http.val.run**, which run off Cloudflare, then tries **OpenSky**. The static app also falls back to adsb-relay.val.run if the worker returns an error. cors.dev is not used: its shared egress hits adsb.lol's unkeyed daily quota. Set `ADSB_LOL_API_KEY` for richer ADS-B fields and higher rate limits when direct lol access works.
 
 **Local Vite:** if the remote worker returns an error, `yarn dev` retries via same-origin `/aircraft` (implemented in `vite.devAircraftProxy.ts`) using the same upstream chain.
 
