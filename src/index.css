@@ -83,6 +83,15 @@
     --color-dark-on-tertiary: #000000;
     --color-dark-outline: var(--night-red-muted);
     --color-dark-outline-variant: #280000;
+
+    --color-layer-aircraft: var(--night-red);
+    --color-layer-stars: var(--night-red);
+    --color-layer-constellations: var(--night-red-dim);
+    --color-layer-planets: var(--night-red);
+    --color-layer-satellites: var(--night-red);
+    --color-layer-milky-way: var(--night-red-dim);
+    --color-layer-meteors: var(--night-red);
+    --color-layer-comets: var(--night-red);
   }
 
   html.night-vision body {
@@ -847,12 +856,29 @@
 
   html.night-vision .hud-ghost-btn,
   html.night-vision .hud-toolbar-btn,
-  html.night-vision .hud-layer-chip,
   html.night-vision .hud-action-btn,
   html.night-vision .glass-btn,
   html.night-vision .glass-btn-icon,
   html.night-vision .glass-chip {
     @apply hover:text-dark-on-surface;
+  }
+
+  html.night-vision .hud-layer-chip {
+    background: color-mix(in srgb, var(--night-red) 6%, black);
+    color: var(--night-red-dim);
+    @apply hover:text-dark-on-surface;
+  }
+
+  html.night-vision .hud-layer-chip-on-aircraft,
+  html.night-vision .hud-layer-chip-on-stars,
+  html.night-vision .hud-layer-chip-on-constellations,
+  html.night-vision .hud-layer-chip-on-planets,
+  html.night-vision .hud-layer-chip-on-satellites,
+  html.night-vision .hud-layer-chip-on-milky-way,
+  html.night-vision .hud-layer-chip-on-meteors,
+  html.night-vision .hud-layer-chip-on-comets {
+    background: color-mix(in srgb, var(--night-red) 22%, black);
+    color: var(--night-red);
   }
 
   html.night-vision .hud-ghost-btn:hover,
@@ -863,6 +889,18 @@
   html.night-vision .glass-btn-icon:hover,
   html.night-vision .glass-chip:hover {
     background: color-mix(in srgb, var(--night-red) 14%, black);
+  }
+
+  html.night-vision .hud-layer-chip-on-aircraft:hover,
+  html.night-vision .hud-layer-chip-on-stars:hover,
+  html.night-vision .hud-layer-chip-on-constellations:hover,
+  html.night-vision .hud-layer-chip-on-planets:hover,
+  html.night-vision .hud-layer-chip-on-satellites:hover,
+  html.night-vision .hud-layer-chip-on-milky-way:hover,
+  html.night-vision .hud-layer-chip-on-meteors:hover,
+  html.night-vision .hud-layer-chip-on-comets:hover {
+    background: color-mix(in srgb, var(--night-red) 30%, black);
+    color: var(--night-red);
   }
 
   html.night-vision .hud-toolbar-btn-active,
@@ -890,5 +928,43 @@
 
   html.night-vision .hud-time-step:hover {
     background: color-mix(in srgb, var(--night-red) 14%, black);
+  }
+
+  html.night-vision .hud-time-step-active {
+    background: color-mix(in srgb, var(--night-red) 22%, black);
+    @apply text-dark-primary;
+  }
+
+  html.night-vision .playback-transport-btn-active {
+    background: color-mix(in srgb, var(--night-red) 22%, black);
+    color: var(--night-red);
+  }
+
+  html.night-vision .astronomy-event-jump:hover {
+    color: var(--night-red);
+    background: color-mix(in srgb, var(--night-red) 14%, black);
+  }
+
+  html.night-vision .glass-chip-selected {
+    background: color-mix(in srgb, var(--night-red) 18%, black);
+    color: var(--night-red);
+  }
+
+  html.night-vision .twilight-band-day,
+  html.night-vision .twilight-band-civil,
+  html.night-vision .twilight-band-nautical,
+  html.night-vision .twilight-band-astro {
+    background: color-mix(in srgb, var(--night-red) 32%, transparent);
+  }
+
+  html.night-vision .twilight-band-night {
+    background: color-mix(in srgb, var(--night-red) 10%, black);
+  }
+
+  html.night-vision .twilight-tick-sun,
+  html.night-vision .twilight-tick-civil,
+  html.night-vision .twilight-tick-nautical,
+  html.night-vision .twilight-tick-astro {
+    background: var(--night-red);
   }
 }
