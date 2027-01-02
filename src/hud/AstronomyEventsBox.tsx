@@ -75,34 +75,35 @@ export function AstronomyEventsBox({
       {!mobileCollapsed ? (
       <ul className="astronomy-events-list glass-scroll flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overscroll-y-contain max-sm:gap-1">
         {events.map((ev) => {
-          const clickable = Boolean(onSelectEvent)
           const when = formatAstronomyEventWhen(ev.at, nowMs)
-          const body = (
-            <>
-              <span
-                className={`block font-mono text-[11px] leading-snug font-semibold tabular-nums ${eventKindAccent(ev.kind)}`}
-              >
-                {ev.title}
-              </span>
-              <span className="block font-mono text-[10px] leading-snug text-dark-on-surface-variant tabular-nums">
-                {when}
-                {ev.detail ? ` · ${ev.detail}` : ''}
-              </span>
-            </>
-          )
           return (
             <li key={ev.id}>
-              {clickable ? (
-                <button
-                  type="button"
-                  className="glass-inset flex w-full flex-col gap-0.5 px-1.5 py-1 text-left transition-colors hover:bg-white/[0.06]"
-                  onClick={() => onSelectEvent?.(ev)}
-                >
-                  {body}
-                </button>
-              ) : (
-                <div className="glass-inset flex flex-col gap-0.5 px-1.5 py-1">{body}</div>
-              )}
+              <div className="glass-inset flex items-stretch gap-0.5 pr-0.5">
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5 px-1.5 py-1">
+                  <span
+                    className={`block font-mono text-[11px] leading-snug font-semibold tabular-nums ${eventKindAccent(ev.kind)}`}
+                  >
+                    {ev.title}
+                  </span>
+                  <span className="block font-mono text-[10px] leading-snug text-dark-on-surface-variant tabular-nums">
+                    {when}
+                    {ev.detail ? ` · ${ev.detail}` : ''}
+                  </span>
+                </div>
+                {onSelectEvent ? (
+                  <button
+                    type="button"
+                    className="astronomy-event-jump shrink-0 self-center"
+                    title={`Jump to ${ev.title}`}
+                    aria-label={`Jump to ${ev.title}`}
+                    onClick={() => onSelectEvent(ev)}
+                  >
+                    <span className="material-symbols-outlined text-[14px] leading-none" aria-hidden="true">
+                      schedule
+                    </span>
+                  </button>
+                ) : null}
+              </div>
             </li>
           )
         })}

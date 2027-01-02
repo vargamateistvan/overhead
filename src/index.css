@@ -719,6 +719,11 @@
     @apply rounded-sm bg-white/[0.012] backdrop-blur-sm;
   }
 
+  .astronomy-event-jump {
+    @apply inline-flex min-h-[1.65rem] min-w-[1.65rem] items-center justify-center rounded-sm text-dark-on-surface-variant transition-colors;
+    @apply hover:bg-white/[0.08] hover:text-dark-primary;
+  }
+
   .glass-btn {
     @apply inline-flex items-center justify-center rounded-full bg-white/[0.03] text-dark-on-surface-variant backdrop-blur-sm transition-colors;
     @apply hover:bg-white/[0.07] hover:text-dark-on-surface;
