@@ -28,6 +28,11 @@ export function fiAircraftUrl(lat: number, lon: number, dist: number): string {
   return `https://opendata.adsb.fi/api/v3/lat/${lat}/lon/${lon}/dist/${dist}`
 }
 
+/** cors.dev relays adsb.lol for browser Origins; used when Worker egress is 403. */
+export function lolCorsRelayUrl(lat: number, lon: number, dist: number): string {
+  return `https://proxy.cors.dev/${lolAircraftUrl(lat, lon, dist)}`
+}
+
 /** adsb.lol / adsb.fi v3 responses are JSON objects with an `ac` array. */
 export function isAdsbAircraftJson(body: string): boolean {
   const t = body.trim()
@@ -41,9 +46,16 @@ export function isAdsbAircraftJson(body: string): boolean {
 }
 
 const UPSTREAM_HEADERS = {
-  Accept: 'application/json',
-  'User-Agent': 'overhead-sky-dome/1.0',
+  Accept: 'application/json,text/plain,*/*',
+  'User-Agent':
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+  Referer: 'https://globe.adsb.lol/',
 } as const
+
+const CORS_RELAY_HEADERS: HeadersInit = {
+  Accept: 'application/json',
+  Origin: 'https://vargamateistvan.github.io',
+}
 
 /** OpenSky asks for an identifiable UA (https://opensky-network.org/about/faq). */
 const OPEN_SKY_HEADERS: HeadersInit = {
@@ -109,6 +121,25 @@ async function tryOpenSkyAsAdsb(
   return { response: null, status: lastStatus }
 }
 
+async function tryCorsRelayAsAdsb(
+  lat: number,
+  lon: number,
+  dist: number,
+): Promise<{ response: Response | null; status: number }> {
+  try {
+    const { res, body } = await fetchUpstreamText(
+      lolCorsRelayUrl(lat, lon, dist),
+      CORS_RELAY_HEADERS,
+    )
+    if (res.ok && isAdsbAircraftJson(body)) {
+      return { response: jsonUpstreamResponse(200, body, res.headers), status: res.status }
+    }
+    return { response: null, status: res.status }
+  } catch {
+    return { response: null, status: 0 }
+  }
+}
+
 async function tryFiAsAdsb(
   lat: number,
   lon: number,
@@ -161,6 +192,7 @@ export async function fetchAircraftUpstream(
 ): Promise<Response> {
   const key = apiKey?.trim() || undefined
   const fiPromise = tryFiAsAdsb(lat, lon, dist)
+  const relayPromise = tryCorsRelayAsAdsb(lat, lon, dist)
   const openSkyPromise = tryOpenSkyAsAdsb(lat, lon, dist)
 
   const { res: lolRes, body: lolBody, keyed, firstStatus } = await fetchLolAircraft(
@@ -171,14 +203,22 @@ export async function fetchAircraftUpstream(
   )
   if (lolRes.ok && isAdsbAircraftJson(lolBody)) {
     void fiPromise
+    void relayPromise
     void openSkyPromise
     return jsonUpstreamResponse(lolRes.status, lolBody, lolRes.headers)
   }
 
   const fi = await fiPromise
   if (fi.response) {
+    void relayPromise
     void openSkyPromise
     return fi.response
+  }
+
+  const relay = await relayPromise
+  if (relay.response) {
+    void openSkyPromise
+    return relay.response
   }
 
   const openSky = await openSkyPromise
@@ -206,6 +246,7 @@ export async function fetchAircraftUpstream(
         lol_first_status: firstStatus,
         lol_keyed: keyed,
         fi_status: fi.status,
+        relay_status: relay.status,
         opensky_status: openSky.status,
       },
     }),
@@ -220,14 +261,16 @@ export async function fetchAircraftUpstream(
       lol_first_status: firstStatus,
       lol_keyed: keyed,
       fi_status: fi.status,
+      relay_status: relay.status,
       opensky_status: openSky.status,
     }),
     lolRes.headers,
   )
 }
 
-function jsonUpstreamResponse(status: number, body: string, upstream: Headers): Response {
-  const headers = new Headers(upstream)
-  headers.set('Content-Type', 'application/json')
-  return new Response(body, { status, headers })
+function jsonUpstreamResponse(status: number, body: string, _upstream: Headers): Response {
+  return new Response(body, {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  })
 }

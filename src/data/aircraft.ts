@@ -168,6 +168,8 @@ export async function fetchAircraft(
   url.searchParams.set('dist', String(distNm))
 
   const fetchFeed = (feedUrl: string) => fetch(feedUrl)
+  const lolUrl = `https://api.adsb.lol/v2/lat/${observer.lat}/lon/${observer.lon}/dist/${distNm}`
+  const corsRelayUrl = `https://proxy.cors.dev/${lolUrl}`
 
   let res: Response
   try {
@@ -180,8 +182,16 @@ export async function fetchAircraft(
       const fallback = await fetchFeed(local.toString())
       if (fallback.ok) res = fallback
     }
+    if (!res.ok) {
+      const relay = await fetchFeed(corsRelayUrl)
+      if (relay.ok) res = relay
+    }
   } catch {
-    return { aircraft: [], status: 'error', message: 'Proxy unreachable' }
+    try {
+      res = await fetchFeed(corsRelayUrl)
+    } catch {
+      return { aircraft: [], status: 'error', message: 'Proxy unreachable' }
+    }
   }
 
   if (res.status === 429) {

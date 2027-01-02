@@ -5,6 +5,7 @@ import {
   fiAircraftUrl,
   isAdsbAircraftJson,
   lolAircraftUrl,
+  lolCorsRelayUrl,
 } from '../src/aircraft'
 
 describe('clampNum', () => {
@@ -38,6 +39,9 @@ describe('upstream URLs', () => {
     )
     expect(fiAircraftUrl(37.77, -122.42, 25)).toBe(
       'https://opendata.adsb.fi/api/v3/lat/37.77/lon/-122.42/dist/25',
+    )
+    expect(lolCorsRelayUrl(37.77, -122.42, 25)).toBe(
+      'https://proxy.cors.dev/https://api.adsb.lol/v2/lat/37.77/lon/-122.42/dist/25',
     )
   })
 })
