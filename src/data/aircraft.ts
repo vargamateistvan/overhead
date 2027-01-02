@@ -200,6 +200,7 @@ export async function fetchAircraft(
       const err = (await res.json()) as {
         detail?: string
         lol_status?: number
+        fi_status?: number
         opensky_status?: number
       }
       if (typeof err.detail === 'string') message = err.detail

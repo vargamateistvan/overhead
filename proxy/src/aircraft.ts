@@ -85,8 +85,8 @@ async function tryOpenSkyAsAdsb(
 ): Promise<{ response: Response | null; status: number }> {
   const url = openSkyStatesUrl(lat, lon, dist)
   const attempts: RequestInit[] = [
-    { cf: { cacheTtl: 30, cacheEverything: true } },
     {},
+    { cf: { cacheTtl: 30, cacheEverything: true } },
   ]
   let lastStatus = 0
   for (const extra of attempts) {
@@ -109,63 +109,83 @@ async function tryOpenSkyAsAdsb(
   return { response: null, status: lastStatus }
 }
 
+async function tryFiAsAdsb(
+  lat: number,
+  lon: number,
+  dist: number,
+): Promise<{ response: Response | null; status: number }> {
+  try {
+    const { res, body } = await fetchUpstreamText(
+      fiAircraftUrl(lat, lon, dist),
+      UPSTREAM_HEADERS,
+      FI_UPSTREAM_TIMEOUT_MS,
+    )
+    if (res.ok && isAdsbAircraftJson(body)) {
+      return { response: jsonUpstreamResponse(res.status, body, res.headers), status: res.status }
+    }
+    return { response: null, status: res.status }
+  } catch {
+    return { response: null, status: 0 }
+  }
+}
+
+async function fetchLolAircraft(
+  lat: number,
+  lon: number,
+  dist: number,
+  apiKey: string | undefined,
+): Promise<{ res: Response; body: string; keyed: boolean; firstStatus: number }> {
+  const keyed = Boolean(apiKey)
+  const lolHeaders: HeadersInit = { ...UPSTREAM_HEADERS }
+  if (apiKey) {
+    ;(lolHeaders as Record<string, string>)['x-api-key'] = apiKey
+  }
+
+  try {
+    let { res, body } = await fetchUpstreamText(lolAircraftUrl(lat, lon, dist), lolHeaders)
+    const firstStatus = res.status
+    if (res.status === 401 && apiKey) {
+      ;({ res, body } = await fetchUpstreamText(lolAircraftUrl(lat, lon, dist), UPSTREAM_HEADERS))
+    }
+    return { res, body, keyed, firstStatus }
+  } catch {
+    return { res: new Response('', { status: 504 }), body: '', keyed, firstStatus: 0 }
+  }
+}
+
 export async function fetchAircraftUpstream(
   lat: number,
   lon: number,
   dist: number,
   apiKey: string | undefined,
 ): Promise<Response> {
-  const lolHeaders: HeadersInit = { ...UPSTREAM_HEADERS }
-  if (apiKey) {
-    ;(lolHeaders as Record<string, string>)['x-api-key'] = apiKey
-  }
-
-  if (!apiKey) {
-    const openSkyOnly = await tryOpenSkyAsAdsb(lat, lon, dist)
-    if (openSkyOnly.response) return openSkyOnly.response
-  }
-
+  const key = apiKey?.trim() || undefined
+  const fiPromise = tryFiAsAdsb(lat, lon, dist)
   const openSkyPromise = tryOpenSkyAsAdsb(lat, lon, dist)
 
-  let { res: lolRes, body: lolBody } = await fetchUpstreamText(
-    lolAircraftUrl(lat, lon, dist),
-    lolHeaders,
+  const { res: lolRes, body: lolBody, keyed, firstStatus } = await fetchLolAircraft(
+    lat,
+    lon,
+    dist,
+    key,
   )
-  if (lolRes.status === 401 && apiKey) {
-    ;({ res: lolRes, body: lolBody } = await fetchUpstreamText(
-      lolAircraftUrl(lat, lon, dist),
-      UPSTREAM_HEADERS,
-    ))
-  }
   if (lolRes.ok && isAdsbAircraftJson(lolBody)) {
+    void fiPromise
     void openSkyPromise
     return jsonUpstreamResponse(lolRes.status, lolBody, lolRes.headers)
   }
-  if (lolRes.status === 429) {
-    const openSky = await openSkyPromise
-    if (openSky.response) return openSky.response
-    return jsonUpstreamResponse(429, lolBody || '{"msg":"rate limited"}', lolRes.headers)
+
+  const fi = await fiPromise
+  if (fi.response) {
+    void openSkyPromise
+    return fi.response
   }
 
   const openSky = await openSkyPromise
   if (openSky.response) return openSky.response
 
-  const skipFi = lolRes.status === 403 || lolRes.status === 401
-  let fiStatus: number | undefined
-  if (!skipFi) {
-    try {
-      const { res: fiRes, body: fiBody } = await fetchUpstreamText(
-        fiAircraftUrl(lat, lon, dist),
-        UPSTREAM_HEADERS,
-        FI_UPSTREAM_TIMEOUT_MS,
-      )
-      fiStatus = fiRes.status
-      if (fiRes.ok && isAdsbAircraftJson(fiBody)) {
-        return jsonUpstreamResponse(fiRes.status, fiBody, fiRes.headers)
-      }
-    } catch {
-      fiStatus = 0
-    }
+  if (lolRes.status === 429) {
+    return jsonUpstreamResponse(429, lolBody || '{"msg":"rate limited"}', lolRes.headers)
   }
 
   const detail =
@@ -173,9 +193,23 @@ export async function fetchAircraftUpstream(
       ? 'adsb.lol rate limited — set ADSB_LOL_API_KEY on the worker'
       : lolRes.status === 401
         ? 'adsb.lol API key invalid — run `yarn mint-adsb-lol-key` and `wrangler secret put ADSB_LOL_API_KEY`'
-        : lolRes.status === 403
+        : lolRes.status === 403 && !keyed
           ? 'adsb.lol blocked without ADSB_LOL_API_KEY — run GitHub workflow “Refresh adsb.lol API key” or mint locally'
-          : 'adsb.lol, adsb.fi, and OpenSky unavailable from this proxy'
+          : lolRes.status === 403
+            ? 'adsb.lol blocked this proxy even with ADSB_LOL_API_KEY — refresh the key, then retry adsb.fi / OpenSky fallbacks'
+            : 'adsb.lol, adsb.fi, and OpenSky unavailable from this proxy'
+
+  console.log(
+    JSON.stringify({
+      aircraft_upstream: {
+        lol_status: lolRes.status,
+        lol_first_status: firstStatus,
+        lol_keyed: keyed,
+        fi_status: fi.status,
+        opensky_status: openSky.status,
+      },
+    }),
+  )
 
   return jsonUpstreamResponse(
     502,
@@ -183,7 +217,9 @@ export async function fetchAircraftUpstream(
       error: 'upstream_unavailable',
       detail,
       lol_status: lolRes.status,
-      fi_status: fiStatus,
+      lol_first_status: firstStatus,
+      lol_keyed: keyed,
+      fi_status: fi.status,
       opensky_status: openSky.status,
     }),
     lolRes.headers,

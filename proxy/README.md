@@ -28,7 +28,7 @@ yarn wrangler secret put ADSB_LOL_API_KEY   # optional, recommended for producti
 
 Set `ALLOWED_ORIGIN` in [`wrangler.toml`](wrangler.toml) to your Pages URL(s), comma-separated. Localhost is always allowed for development.
 
-**Note:** `opendata.adsb.fi` often answers Cloudflare Worker IPs with an HTML 403 challenge. **adsb.lol** returns 403 from Cloudflare Workers without `ADSB_LOL_API_KEY`. The proxy then falls back to **OpenSky** (anonymous, bbox query) so aircraft still load; lol/fi remain preferred when they work. Set `ADSB_LOL_API_KEY` for richer ADS-B fields and higher rate limits.
+**Note:** **adsb.lol** returns 403 from Cloudflare Workers without `ADSB_LOL_API_KEY`. The proxy then falls back to **adsb.fi**, then **OpenSky** (anonymous, bbox query) so aircraft still load. `opendata.adsb.fi` can stall from Worker IPs, so that hop is capped at a few seconds. Set `ADSB_LOL_API_KEY` for richer ADS-B fields and higher rate limits.
 
 **Local Vite:** if the remote worker returns an error, `yarn dev` retries via same-origin `/aircraft` (implemented in `vite.devAircraftProxy.ts`) using the same upstream chain.
 
