@@ -184,7 +184,7 @@ export function SkyDome({
   return (
     <main
       ref={rootRef}
-      className="flex h-full w-full items-start justify-center overflow-hidden pointer-events-auto touch-none"
+      className="flex h-full w-full items-start justify-center overflow-visible pointer-events-auto touch-none"
     >
       <div
         ref={surfaceRef}

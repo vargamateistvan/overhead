@@ -525,7 +525,7 @@ export default function App() {
       />
 
       <div
-        className={`sky-stage pointer-events-none relative z-10 flex min-h-0 min-w-0 flex-1 items-start justify-center overflow-hidden ${
+        className={`sky-stage pointer-events-none relative z-10 flex min-h-0 min-w-0 flex-1 items-start justify-center overflow-visible ${
           nightVision ? 'night-vision-dome' : ''
         }`}
       >
